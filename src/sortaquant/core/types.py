@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum, auto
-from typing import Optional, List, Tuple
+from enum import Enum
+from typing import Optional
 
 
 class Side(Enum):
@@ -18,21 +18,6 @@ class Side(Enum):
     @property
     def opposite(self) -> Side:
         return Side.SELL if self == Side.BUY else Side.BUY
-
-
-class OrderType(Enum):
-    LIMIT = "LIMIT"
-    POST_ONLY = "POST_ONLY"
-    MARKET = "MARKET"
-
-
-class OrderStatus(Enum):
-    PENDING_NEW = "PENDING_NEW"
-    OPEN = "OPEN"
-    PENDING_CANCEL = "PENDING_CANCEL"
-    CANCELLED = "CANCELLED"
-    FILLED = "FILLED"
-    REJECTED = "REJECTED"
 
 
 class RegimeState(Enum):
@@ -99,25 +84,6 @@ class Trade:
     timestamp_ns: int
     trade_id: str = ""
     is_buyer_maker: bool = False
-
-
-@dataclass
-class Order:
-    order_id: str
-    symbol: str
-    side: Side
-    price: float
-    size: float
-    order_type: OrderType = OrderType.POST_ONLY
-    status: OrderStatus = OrderStatus.PENDING_NEW
-    filled_size: float = 0.0
-    remaining_size: float = 0.0
-    created_at_ns: int = 0
-    updated_at_ns: int = 0
-
-    def __post_init__(self):
-        if self.remaining_size == 0.0 and self.filled_size == 0.0:
-            self.remaining_size = self.size
 
 
 @dataclass

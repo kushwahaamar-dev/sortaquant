@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import math
-from typing import Iterator, List, Tuple
+from typing import List, Tuple
 import numpy as np
 
 from sortaquant.core.types import BBO, Side, Trade
@@ -54,7 +53,6 @@ class MarketReplayAdapter(BaseExchangeAdapter):
                 # R1: Calm, tight spread ~1 bps, mean-reversion
                 spread = price * 0.0001
                 drift = -0.1 * (price - start_price) + rng.normal(0, 0.5)
-                vol = 0.5
                 # Depths stay below typical trade size so FIFO ahead-volume can clear.
                 bid_sz = rng.uniform(0.8, 1.8)
                 ask_sz = rng.uniform(0.8, 1.8)
@@ -62,28 +60,24 @@ class MarketReplayAdapter(BaseExchangeAdapter):
                 # R2: Trending upward, steady drift, buyer aggression
                 spread = price * 0.00015
                 drift = 2.5 + rng.normal(0, 1.0)
-                vol = 1.0
                 bid_sz = rng.uniform(1.2, 2.5)
                 ask_sz = rng.uniform(0.4, 1.0)
             elif i < 400:
                 # R3: High vol, widening spread ~4 bps, volatile swings
                 spread = price * 0.0004
                 drift = rng.normal(0, 12.0)
-                vol = 8.0
                 bid_sz = rng.uniform(0.4, 1.2)
                 ask_sz = rng.uniform(0.4, 1.2)
             elif i < 460:
                 # R4: Structural Break / Flash Crash: massive downward cascade, spread blown out ~10 bps
                 spread = price * 0.0010
                 drift = -25.0 + rng.normal(0, 5.0)
-                vol = 20.0
                 bid_sz = rng.uniform(0.1, 0.4)
                 ask_sz = rng.uniform(2.0, 5.0)
             else:
                 # Recovery back to R1
                 spread = price * 0.00012
                 drift = rng.normal(0, 0.8)
-                vol = 0.6
                 bid_sz = rng.uniform(0.8, 1.8)
                 ask_sz = rng.uniform(0.8, 1.8)
 

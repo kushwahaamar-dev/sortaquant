@@ -6,6 +6,7 @@ The LLM may recommend tighter risk (m < 1.0) but can NEVER loosen hard stops or 
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import List, Optional
 from sortaquant.core.types import QuotePair, Fill, Side
@@ -135,6 +136,19 @@ class DeterministicRiskGovernor:
         self.is_drawdown_halted = True
         _ = reason
 
+    @staticmethod
+    def _empty_quotes(is_halted: bool, reasons: List[str]) -> GovernedQuotes:
+        return GovernedQuotes(
+            bid_price=None,
+            bid_size=0.0,
+            ask_price=None,
+            ask_size=0.0,
+            is_halted=is_halted,
+            q_max=0.0,
+            applied_risk_multiplier=0.0,
+            reasons=reasons,
+        )
+
     def evaluate_quotes(
         self,
         quotes: QuotePair,
@@ -149,62 +163,27 @@ class DeterministicRiskGovernor:
 
         if not self.watchdog.check(now_ns):
             reasons.append("HALT: Stale feed timeout exceeded (no WebSocket packet in 500ms)")
-            return GovernedQuotes(
-                bid_price=None,
-                bid_size=0.0,
-                ask_price=None,
-                ask_size=0.0,
-                is_halted=True,
-                q_max=0.0,
-                applied_risk_multiplier=0.0,
-                reasons=reasons,
-            )
+            return self._empty_quotes(True, reasons)
 
         self.update_pnl_and_drawdown(mid_price)
         if self.is_drawdown_halted:
             reasons.append(f"HALT: High-water mark drawdown >= {self.config.max_drawdown_pct*100:.1f}%")
-            return GovernedQuotes(
-                bid_price=None,
-                bid_size=0.0,
-                ask_price=None,
-                ask_size=0.0,
-                is_halted=True,
-                q_max=0.0,
-                applied_risk_multiplier=0.0,
-                reasons=reasons,
-            )
+            return self._empty_quotes(True, reasons)
 
         if self.is_streak_paused:
             if now_ns < self.streak_pause_until_ns:
                 reasons.append("PAUSE: Adverse markout loss streak circuit breaker active")
-                return GovernedQuotes(
-                    bid_price=None,
-                    bid_size=0.0,
-                    ask_price=None,
-                    ask_size=0.0,
-                    is_halted=True,
-                    q_max=0.0,
-                    applied_risk_multiplier=0.0,
-                    reasons=reasons,
-                )
+                return self._empty_quotes(True, reasons)
             self.is_streak_paused = False
             self.consecutive_loss_streak = 0
 
         if not self.rate_limiter.can_send(now_ns, cost=1.0):
             reasons.append("THROTTLED: Exchange message token bucket exhausted")
-            return GovernedQuotes(
-                bid_price=None,
-                bid_size=0.0,
-                ask_price=None,
-                ask_size=0.0,
-                is_halted=False,
-                q_max=0.0,
-                applied_risk_multiplier=0.0,
-                reasons=reasons,
-            )
+            return self._empty_quotes(False, reasons)
 
         m_rules = 0.5 if self.consecutive_loss_streak > 2 else 1.0
-        m_llm_clamped = min(1.0, max(0.0, llm_risk_multiplier))
+        m_llm = llm_risk_multiplier if math.isfinite(llm_risk_multiplier) else 0.0
+        m_llm_clamped = min(1.0, max(0.0, m_llm))
         applied_multiplier = min(m_rules, m_llm_clamped)
 
         q_max = self.inventory_limiter.compute_q_max(
@@ -215,8 +194,8 @@ class DeterministicRiskGovernor:
 
         bid_price = quotes.bid_price
         ask_price = quotes.ask_price
-        bid_size = quotes.bid_size * applied_multiplier
-        ask_size = quotes.ask_size * applied_multiplier
+        bid_size = max(0.0, quotes.bid_size) * applied_multiplier
+        ask_size = max(0.0, quotes.ask_size) * applied_multiplier
 
         if self.current_position >= q_max:
             bid_price = None

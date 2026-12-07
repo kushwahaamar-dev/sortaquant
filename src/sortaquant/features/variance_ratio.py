@@ -5,8 +5,9 @@ Tests for mean-reversion (VR < 1) vs trending/momentum dynamics (VR > 1) across 
 
 from __future__ import annotations
 
-from typing import List, Tuple
-import numpy as np
+from collections import deque
+import math
+from typing import Deque, Tuple
 
 
 class VarianceRatioEstimator:
@@ -15,45 +16,66 @@ class VarianceRatioEstimator:
     def __init__(self, window_size: int = 200, horizons: Tuple[int, ...] = (2, 5, 10)):
         self.window_size = window_size
         self.horizons = horizons
-        self._prices: List[float] = []
+        self._max_returns = max(1, window_size - 1)
+        self._log_prices: Deque[float] = deque(maxlen=window_size)
+        self._r1: Deque[float] = deque()
+        self._sum_r1: float = 0.0
+        self._sum_r1_sq: float = 0.0
+        self._updates: int = 0
 
     def update(self, price: float) -> None:
-        if price > 0:
-            self._prices.append(price)
-            if len(self._prices) > self.window_size:
-                self._prices.pop(0)
+        if price <= 0:
+            return
+        log_p = math.log(price)
+        if self._log_prices:
+            r_new = log_p - self._log_prices[-1]
+            if len(self._r1) >= self._max_returns:
+                r_old = self._r1.popleft()
+                self._sum_r1 -= r_old
+                self._sum_r1_sq -= r_old * r_old
+            self._r1.append(r_new)
+            self._sum_r1 += r_new
+            self._sum_r1_sq += r_new * r_new
+            self._updates += 1
+            if self._updates >= 1024:
+                self._sum_r1 = sum(self._r1)
+                self._sum_r1_sq = sum(r * r for r in self._r1)
+                self._updates = 0
+        self._log_prices.append(log_p)
 
     @property
     def ready(self) -> bool:
-        max_q = max(self.horizons)
-        return len(self._prices) >= max_q * 4
+        return len(self._log_prices) >= max(self.horizons) * 4
 
     def compute(self, horizon: int = 5) -> float:
-        """Computes VR(q) = Var(r^q) / (q * Var(r)).
-
-        VR < 1 indicates mean-reversion.
-        VR > 1 indicates trending/persistence.
-        VR == 1 indicates geometric random walk.
-        """
-        if len(self._prices) < horizon * 3:
+        """Computes VR(q) = Var(r^q) / (q * Var(r))."""
+        m = len(self._log_prices)
+        if m < horizon * 3:
             return 1.0
 
-        p = np.asarray(self._prices, dtype=np.float64)
-        log_p = np.log(p)
-        r1 = np.diff(log_p)
-
-        n = len(r1)
-        if n < horizon:
+        n = len(self._r1)
+        if n < horizon or n < 2:
             return 1.0
 
-        var1 = np.var(r1, ddof=1)
+        mean1 = self._sum_r1 / n
+        var1 = max(0.0, (self._sum_r1_sq - n * mean1 * mean1) / (n - 1))
         if var1 < 1e-12:
             return 1.0
 
-        # Horizon-q returns
-        rq = log_p[horizon:] - log_p[:-horizon]
-        var_q = np.var(rq, ddof=1)
+        lp = list(self._log_prices)
+        nq = m - horizon
+        if nq < 2:
+            return 1.0
 
-        vr = float(var_q / (horizon * var1))
-        # Clip to realistic market bounds
-        return float(np.clip(vr, 0.1, 5.0))
+        sum_q = 0.0
+        sum_q_sq = 0.0
+        for i in range(nq):
+            rq = lp[i + horizon] - lp[i]
+            sum_q += rq
+            sum_q_sq += rq * rq
+
+        mean_q = sum_q / nq
+        var_q = max(0.0, (sum_q_sq - nq * mean_q * mean_q) / (nq - 1))
+
+        vr = var_q / (horizon * var1)
+        return min(5.0, max(0.1, vr))

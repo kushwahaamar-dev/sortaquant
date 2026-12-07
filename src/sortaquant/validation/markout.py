@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, List
 import numpy as np
 
 from sortaquant.core.types import RegimeState, Side
@@ -46,43 +46,26 @@ class MarkoutAnalyzer:
         buy_count = sum(1 for f in fills if f.side == Side.BUY)
         sell_count = sum(1 for f in fills if f.side == Side.SELL)
 
-        # Adverse selection calculation:
-        # A fill on bid (BUY) suffers adverse selection if price drops after fill: (P_fill - P_future)
-        # In bps:
-        def calc_as(horizon_getter):
-            vals = []
-            for f in fills:
-                fut_price = horizon_getter(f)
-                if fut_price is not None:
-                    # Directional drift relative to fill:
-                    # If we BOUGHT at 100 and price dropped to 99.9, loss is 0.1 (toxic)
-                    # If we SOLD at 100 and price rose to 100.1, loss is 0.1 (toxic)
-                    if f.side == Side.BUY:
-                        drift = (f.price - fut_price) / f.price
-                    else:
-                        drift = (fut_price - f.price) / f.price
-                    vals.append(drift * 10_000.0)
+        def _as_mean(subset: List[SimulatedFillRecord], attr: str) -> float:
+            vals = [
+                (f.price - getattr(f, attr)) / f.price * f.side.sign * 10_000.0
+                for f in subset
+                if getattr(f, attr) is not None
+            ]
             return float(np.mean(vals)) if vals else 0.0
 
-        as_100ms = calc_as(lambda f: f.markout_100ms_mid)
-        as_1s = calc_as(lambda f: f.markout_1s_mid)
-        as_5s = calc_as(lambda f: f.markout_5s_mid)
-        as_30s = calc_as(lambda f: f.markout_30s_mid)
+        as_100ms = _as_mean(fills, "markout_100ms_mid")
+        as_1s = _as_mean(fills, "markout_1s_mid")
+        as_5s = _as_mean(fills, "markout_5s_mid")
+        as_30s = _as_mean(fills, "markout_30s_mid")
 
-        # Gate 1 check: AS_1s < 0.5 * spread
         is_healthy = as_1s < self.target_half_spread_bps
 
         per_regime: Dict[str, float] = {}
         for r in RegimeState:
             r_fills = [f for f in fills if f.regime == r]
             if r_fills:
-                vals = []
-                for f in r_fills:
-                    fut = f.markout_1s_mid
-                    if fut is not None:
-                        drift = (f.price - fut) / f.price if f.side == Side.BUY else (fut - f.price) / f.price
-                        vals.append(drift * 10_000.0)
-                per_regime[r.name] = float(np.mean(vals)) if vals else 0.0
+                per_regime[r.name] = _as_mean(r_fills, "markout_1s_mid")
 
         return MarkoutReport(
             total_fills=len(fills),

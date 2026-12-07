@@ -47,4 +47,4 @@ class DynamicInventoryLimit:
         q_gross = self.config.max_gross_notional / mid_price
 
         q_max = min(q_var, q_depth, q_gross)
-        return float(max(0.001, q_max))
+        return float(max(0.0, q_max))
