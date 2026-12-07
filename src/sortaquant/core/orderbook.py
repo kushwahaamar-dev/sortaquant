@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import heapq
 from typing import Dict, List, Optional, Tuple
 from sortaquant.core.types import BookLevel, BBO, Side
 
@@ -58,27 +59,30 @@ class OrderBookL2:
         timestamp_ns: int = 0,
         sequence_id: int = 0,
     ) -> None:
-        self._bids.clear()
-        self._asks.clear()
-        self.apply_delta(bids, asks, timestamp_ns, sequence_id)
+        self._bids = {p: s for p, s in bids if s > 1e-12}
+        self._asks = {p: s for p, s in asks if s > 1e-12}
+        if timestamp_ns > 0:
+            self._last_update_ns = timestamp_ns
+        if sequence_id > 0:
+            self._sequence_id = sequence_id
 
     def get_bids(self, levels: Optional[int] = None) -> List[BookLevel]:
-        sorted_prices = sorted(self._bids.keys(), reverse=True)
         if levels is not None:
-            sorted_prices = sorted_prices[:levels]
-        return [BookLevel(price=p, size=self._bids[p]) for p in sorted_prices]
+            top = heapq.nlargest(levels, self._bids.items())
+            return [BookLevel(price=p, size=s) for p, s in top]
+        return [BookLevel(price=p, size=self._bids[p]) for p in sorted(self._bids, reverse=True)]
 
     def get_asks(self, levels: Optional[int] = None) -> List[BookLevel]:
-        sorted_prices = sorted(self._asks.keys())
         if levels is not None:
-            sorted_prices = sorted_prices[:levels]
-        return [BookLevel(price=p, size=self._asks[p]) for p in sorted_prices]
+            top = heapq.nsmallest(levels, self._asks.items())
+            return [BookLevel(price=p, size=s) for p, s in top]
+        return [BookLevel(price=p, size=self._asks[p]) for p in sorted(self._asks)]
 
     def get_bbo(self) -> Optional[BBO]:
         if not self._bids or not self._asks:
             return None
-        best_bid = max(self._bids.keys())
-        best_ask = min(self._asks.keys())
+        best_bid = max(self._bids)
+        best_ask = min(self._asks)
         return BBO(
             bid_price=best_bid,
             bid_size=self._bids[best_bid],
@@ -88,10 +92,8 @@ class OrderBookL2:
         )
 
     def get_depth_volume(self, levels: int = 5) -> Tuple[float, float]:
-        bids = self.get_bids(levels)
-        asks = self.get_asks(levels)
-        bid_vol = sum(b.size for b in bids)
-        ask_vol = sum(a.size for a in asks)
+        bid_vol = sum(s for _, s in heapq.nlargest(levels, self._bids.items()))
+        ask_vol = sum(s for _, s in heapq.nsmallest(levels, self._asks.items()))
         return bid_vol, ask_vol
 
     def get_imbalance(self, levels: int = 5) -> float:
@@ -106,33 +108,3 @@ class OrderBookL2:
         if bbo is None:
             return None
         return bbo.micro_price
-
-    def get_vwap_mid(self, notional: float) -> Optional[float]:
-        if not self._bids or not self._asks:
-            return None
-        # Compute bid vwap
-        cum_notional = 0.0
-        bid_cash = 0.0
-        for b in self.get_bids():
-            level_val = b.price * b.size
-            if cum_notional + level_val >= notional:
-                rem = notional - cum_notional
-                bid_cash += rem
-                break
-            bid_cash += level_val
-            cum_notional += level_val
-
-        # Compute ask vwap
-        cum_notional = 0.0
-        ask_cash = 0.0
-        for a in self.get_asks():
-            level_val = a.price * a.size
-            if cum_notional + level_val >= notional:
-                rem = notional - cum_notional
-                ask_cash += rem
-                break
-            ask_cash += level_val
-            cum_notional += level_val
-
-        bbo = self.get_bbo()
-        return bbo.mid_price if bbo else None

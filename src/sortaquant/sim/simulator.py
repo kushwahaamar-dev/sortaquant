@@ -89,6 +89,7 @@ class TickSimulator:
         self._last_mid: float = 0.0
         self._prev_mid: Optional[float] = None
         self.fills: List[SimulatedFillRecord] = []
+        self._pending_markout_idx: int = 0
         self.pnl_history: List[Tuple[int, float]] = []
 
         self._active_bid_id: Optional[str] = None
@@ -228,87 +229,77 @@ class TickSimulator:
                 )
             )
 
-    def _update_quotes_in_queue(self, governed, bbo: BBO) -> None:
-        """Places or replaces quotes with sampled ack delay before they are matchable.
-
-        Discrete tick rounding keeps queue priority across small mid noise so FIFO
-        ahead-volume can actually be consumed between requotes.
-        """
+    def _sync_side_order(
+        self,
+        side: Side,
+        active_id: Optional[str],
+        quote_price: Optional[float],
+        quote_size: float,
+        touch_price: float,
+        touch_size: float,
+        timestamp_ns: int,
+        ack_ns: int,
+    ) -> Optional[str]:
         tick = 0.01
+        if quote_price is None or quote_size <= 0:
+            if active_id:
+                self.queue_tracker.cancel_order(active_id)
+            return None
+
+        px = round(quote_price / tick) * tick
+        existing = self.queue_tracker.get_order(active_id) if active_id else None
+        if existing is not None and abs(existing.price - px) <= tick / 2:
+            existing.remaining_size = quote_size
+            existing.size = quote_size
+            return active_id
+
+        if active_id:
+            self.queue_tracker.cancel_order(active_id)
+        self._order_counter += 1
+        prefix = "bid" if side == Side.BUY else "ask"
+        new_id = f"{prefix}_{self._order_counter}"
+        touch = round(touch_price / tick) * tick
+        improves = (px > touch + tick / 2) if side == Side.BUY else (px < touch - tick / 2)
+        if improves:
+            depth_ahead = 0.0
+        elif abs(px - touch) <= tick / 2:
+            depth_ahead = touch_size
+        else:
+            depth_ahead = max(touch_size, 5.0)
+        self.queue_tracker.place_order(
+            order_id=new_id,
+            side=side,
+            price=px,
+            size=quote_size,
+            existing_level_depth=depth_ahead,
+            timestamp_ns=timestamp_ns,
+            ack_delay_ns=ack_ns,
+        )
+        return new_id
+
+    def _update_quotes_in_queue(self, governed, bbo: BBO) -> None:
+        """Places or replaces quotes with sampled ack delay before they are matchable."""
         ack_ns = self.latency_model.sample_latency_ns()
-
-        def _round_px(px: float) -> float:
-            return round(px / tick) * tick
-
-        if governed.bid_price is None or governed.bid_size <= 0:
-            if self._active_bid_id:
-                self.queue_tracker.cancel_order(self._active_bid_id)
-                self._active_bid_id = None
-        else:
-            bid_px = _round_px(governed.bid_price)
-            existing = self.queue_tracker.get_order(self._active_bid_id) if self._active_bid_id else None
-            if existing is not None and abs(existing.price - bid_px) <= tick / 2:
-                existing.remaining_size = governed.bid_size
-                existing.size = governed.bid_size
-            else:
-                if self._active_bid_id:
-                    self.queue_tracker.cancel_order(self._active_bid_id)
-                self._order_counter += 1
-                new_id = f"bid_{self._order_counter}"
-                self._active_bid_id = new_id
-                touch = _round_px(bbo.bid_price)
-                if bid_px > touch + tick / 2:
-                    depth_ahead = 0.0
-                elif abs(bid_px - touch) <= tick / 2:
-                    depth_ahead = bbo.bid_size
-                else:
-                    depth_ahead = max(bbo.bid_size, 5.0)
-                self.queue_tracker.place_order(
-                    order_id=new_id,
-                    side=Side.BUY,
-                    price=bid_px,
-                    size=governed.bid_size,
-                    existing_level_depth=depth_ahead,
-                    timestamp_ns=bbo.timestamp_ns,
-                    ack_delay_ns=ack_ns,
-                )
-
-        if governed.ask_price is None or governed.ask_size <= 0:
-            if self._active_ask_id:
-                self.queue_tracker.cancel_order(self._active_ask_id)
-                self._active_ask_id = None
-        else:
-            ask_px = _round_px(governed.ask_price)
-            existing = self.queue_tracker.get_order(self._active_ask_id) if self._active_ask_id else None
-            if existing is not None and abs(existing.price - ask_px) <= tick / 2:
-                existing.remaining_size = governed.ask_size
-                existing.size = governed.ask_size
-            else:
-                if self._active_ask_id:
-                    self.queue_tracker.cancel_order(self._active_ask_id)
-                self._order_counter += 1
-                new_id = f"ask_{self._order_counter}"
-                self._active_ask_id = new_id
-                touch = _round_px(bbo.ask_price)
-                if ask_px < touch - tick / 2:
-                    depth_ahead = 0.0
-                elif abs(ask_px - touch) <= tick / 2:
-                    depth_ahead = bbo.ask_size
-                else:
-                    depth_ahead = max(bbo.ask_size, 5.0)
-                self.queue_tracker.place_order(
-                    order_id=new_id,
-                    side=Side.SELL,
-                    price=ask_px,
-                    size=governed.ask_size,
-                    existing_level_depth=depth_ahead,
-                    timestamp_ns=bbo.timestamp_ns,
-                    ack_delay_ns=ack_ns,
-                )
+        self._active_bid_id = self._sync_side_order(
+            Side.BUY, self._active_bid_id, governed.bid_price, governed.bid_size,
+            bbo.bid_price, bbo.bid_size, bbo.timestamp_ns, ack_ns,
+        )
+        self._active_ask_id = self._sync_side_order(
+            Side.SELL, self._active_ask_id, governed.ask_price, governed.ask_size,
+            bbo.ask_price, bbo.ask_size, bbo.timestamp_ns, ack_ns,
+        )
 
     def _update_markouts(self, current_mid: float, now_ns: int) -> None:
         """Evaluates forward mid-price markouts and feeds 1s adverse results to the governor."""
-        for f in self.fills:
+        fills = self.fills
+        n = len(fills)
+        idx = self._pending_markout_idx
+        while idx < n and fills[idx].markout_30s_mid is not None:
+            idx += 1
+        self._pending_markout_idx = idx
+
+        for i in range(idx, n):
+            f = fills[i]
             dt = now_ns - f.timestamp_ns
             if f.markout_100ms_mid is None and dt >= 100_000_000:
                 f.markout_100ms_mid = current_mid
@@ -342,25 +333,17 @@ class TickSimulator:
             else realized
         )
 
-        mo_100 = [
-            (f.markout_100ms_mid - f.price) / f.price * (1 if f.side == Side.BUY else -1) * 10_000
-            for f in self.fills
-            if f.markout_100ms_mid is not None
-        ]
-        mo_1s = [
-            (f.markout_1s_mid - f.price) / f.price * (1 if f.side == Side.BUY else -1) * 10_000
-            for f in self.fills
-            if f.markout_1s_mid is not None
-        ]
-        mo_5s = [
-            (f.markout_5s_mid - f.price) / f.price * (1 if f.side == Side.BUY else -1) * 10_000
-            for f in self.fills
-            if f.markout_5s_mid is not None
-        ]
+        def _avg_markout(attr: str) -> float:
+            vals = [
+                (getattr(f, attr) - f.price) / f.price * f.side.sign * 10_000.0
+                for f in self.fills
+                if getattr(f, attr) is not None
+            ]
+            return float(np.mean(vals)) if vals else 0.0
 
-        avg_mo_100 = float(np.mean(mo_100)) if mo_100 else 0.0
-        avg_mo_1s = float(np.mean(mo_1s)) if mo_1s else 0.0
-        avg_mo_5s = float(np.mean(mo_5s)) if mo_5s else 0.0
+        avg_mo_100 = _avg_markout("markout_100ms_mid")
+        avg_mo_1s = _avg_markout("markout_1s_mid")
+        avg_mo_5s = _avg_markout("markout_5s_mid")
 
         pnls = [p for _, p in self.pnl_history] if self.pnl_history else [0.0]
         hwm = np.maximum.accumulate(pnls)

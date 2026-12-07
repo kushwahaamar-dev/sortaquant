@@ -5,12 +5,14 @@ Measures order toxicity and adverse selection probability by tracking order imba
 
 from __future__ import annotations
 
-from typing import List, Optional
-import numpy as np
+from collections import deque
+from typing import Deque, Optional
 from sortaquant.core.types import Side, Trade
 
 
 class VPINBucket:
+    __slots__ = ("bucket_size", "buy_volume", "sell_volume")
+
     def __init__(self, bucket_size: float):
         self.bucket_size = bucket_size
         self.buy_volume: float = 0.0
@@ -36,13 +38,13 @@ class VPINEstimator:
         self.bucket_size = bucket_size
         self.num_buckets = num_buckets
         self._current_bucket = VPINBucket(bucket_size)
-        self._completed_buckets: List[VPINBucket] = []
+        self._completed_buckets: Deque[VPINBucket] = deque()
+        self._total_imbalance: float = 0.0
         self._last_price: Optional[float] = None
         self._last_side: Side = Side.BUY
 
     def add_trade(self, trade: Trade) -> Optional[float]:
         """Processes an incoming trade. Returns current VPIN if ready."""
-        # Classify trade side via tick rule if not explicitly known
         trade_side = trade.side
         if trade_side is None:
             if self._last_price is not None:
@@ -59,7 +61,6 @@ class VPINEstimator:
         self._last_side = trade_side
 
         remaining_vol = trade.size
-
         while remaining_vol > 1e-9:
             space_left = self.bucket_size - self._current_bucket.total_volume
             vol_to_add = min(remaining_vol, space_left)
@@ -72,9 +73,11 @@ class VPINEstimator:
             remaining_vol -= vol_to_add
 
             if self._current_bucket.is_full:
+                if len(self._completed_buckets) >= self.num_buckets:
+                    old = self._completed_buckets.popleft()
+                    self._total_imbalance -= old.imbalance
                 self._completed_buckets.append(self._current_bucket)
-                if len(self._completed_buckets) > self.num_buckets:
-                    self._completed_buckets.pop(0)
+                self._total_imbalance += self._current_bucket.imbalance
                 self._current_bucket = VPINBucket(self.bucket_size)
 
         return self.vpin
@@ -86,14 +89,10 @@ class VPINEstimator:
     @property
     def vpin(self) -> float:
         """Computes VPIN = sum(|V_B - V_S|) / (N * V)."""
-        if not self._completed_buckets:
-            return 0.0
-
         n = len(self._completed_buckets)
-        tot_imbalance = sum(b.imbalance for b in self._completed_buckets)
+        if n == 0:
+            return 0.0
         tot_volume = n * self.bucket_size
-
         if tot_volume <= 1e-9:
             return 0.0
-
-        return float(min(1.0, max(0.0, tot_imbalance / tot_volume)))
+        return min(1.0, max(0.0, self._total_imbalance / tot_volume))

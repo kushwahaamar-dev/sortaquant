@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from typing import Optional
 from sortaquant.core.types import BBO, QuotePair, RegimeState
 from sortaquant.quoting.microprice import FairValueEstimator
 from sortaquant.quoting.gueant_lehalle import GueantLehalleModel
@@ -108,8 +107,10 @@ class QuotingEngine:
         bid_price = min(bid_price, bbo.bid_price)
         ask_price = max(ask_price, bbo.ask_price)
 
-        # 7. Quote sizes adapted to regime, inventory, and risk multiplier
-        base_size = self.base_quote_size * regime_output.blended_size_mult * risk_multiplier
+        # 7. Quote sizes adapted to regime, inventory, and risk multiplier (clamped to [0, 1])
+        m_safe = risk_multiplier if math.isfinite(risk_multiplier) else 0.0
+        clamped_m = min(1.0, max(0.0, m_safe))
+        base_size = self.base_quote_size * regime_output.blended_size_mult * clamped_m
 
         # Inventory damping on size: if long, reduce bid size and increase ask size
         bid_size_scale = max(0.1, 1.0 - inventory * 0.2)

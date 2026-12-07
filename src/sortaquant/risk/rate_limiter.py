@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import time
-
 
 class TokenBucketRateLimiter:
     """Controls outgoing order and cancel message rates to conform to exchange limits."""

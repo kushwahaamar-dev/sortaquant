@@ -5,9 +5,18 @@ Measures net shifts in limit order book supply and demand to predict short-horiz
 
 from __future__ import annotations
 
-from typing import List, Optional, Tuple
-import numpy as np
+from collections import deque
+import math
+from typing import Deque, List, Optional
 from sortaquant.core.types import BBO, BookLevel
+
+
+def _side_ofi_delta(p: float, p_prev: float, q: float, q_prev: float, is_bid: bool) -> float:
+    if p > p_prev:
+        return q if is_bid else -q_prev
+    if p == p_prev:
+        return q - q_prev
+    return -q_prev if is_bid else q
 
 
 class OFIEstimator:
@@ -19,43 +28,36 @@ class OFIEstimator:
         self._prev_bbo: Optional[BBO] = None
         self._prev_bids: Optional[List[BookLevel]] = None
         self._prev_asks: Optional[List[BookLevel]] = None
-        self._ofi_history: List[float] = []
+        self._ofi_history: Deque[float] = deque()
+        self._sum: float = 0.0
+        self._sum_sq: float = 0.0
+        self._updates: int = 0
 
     def update_bbo(self, current_bbo: BBO) -> float:
         """Computes Level-1 OFI between previous and current BBO."""
-        if self._prev_bbo is None:
+        prev = self._prev_bbo
+        if prev is None:
             self._prev_bbo = current_bbo
             return 0.0
 
-        p_b = current_bbo.bid_price
-        p_b_prev = self._prev_bbo.bid_price
-        q_b = current_bbo.bid_size
-        q_b_prev = self._prev_bbo.bid_size
-
-        if p_b > p_b_prev:
-            delta_b = q_b
-        elif p_b == p_b_prev:
-            delta_b = q_b - q_b_prev
-        else:
-            delta_b = -q_b_prev
-
-        p_a = current_bbo.ask_price
-        p_a_prev = self._prev_bbo.ask_price
-        q_a = current_bbo.ask_size
-        q_a_prev = self._prev_bbo.ask_size
-
-        if p_a > p_a_prev:
-            delta_a = -q_a_prev
-        elif p_a == p_a_prev:
-            delta_a = q_a - q_a_prev
-        else:
-            delta_a = q_a
-
+        delta_b = _side_ofi_delta(current_bbo.bid_price, prev.bid_price, current_bbo.bid_size, prev.bid_size, True)
+        delta_a = _side_ofi_delta(current_bbo.ask_price, prev.ask_price, current_bbo.ask_size, prev.ask_size, False)
         ofi = delta_b - delta_a
         self._prev_bbo = current_bbo
-        self._ofi_history.append(ofi)
-        if len(self._ofi_history) > self.window_size:
-            self._ofi_history.pop(0)
+
+        hist = self._ofi_history
+        if len(hist) >= self.window_size:
+            old = hist.popleft()
+            self._sum -= old
+            self._sum_sq -= old * old
+        hist.append(ofi)
+        self._sum += ofi
+        self._sum_sq += ofi * ofi
+        self._updates += 1
+        if self._updates >= 1024:
+            self._sum = sum(hist)
+            self._sum_sq = sum(x * x for x in hist)
+            self._updates = 0
 
         return ofi
 
@@ -78,28 +80,12 @@ class OFIEstimator:
         n_levels = min(len(bids), len(asks), len(self._prev_bids), len(self._prev_asks), max_levels)
 
         for k in range(n_levels):
-            weight = np.exp(-self.multi_level_decay * k)
+            weight = math.exp(-self.multi_level_decay * k)
             cur_b, prev_b = bids[k], self._prev_bids[k]
             cur_a, prev_a = asks[k], self._prev_asks[k]
-
-            # Bid side contribution
-            if cur_b.price > prev_b.price:
-                delta_b = cur_b.size
-            elif cur_b.price == prev_b.price:
-                delta_b = cur_b.size - prev_b.size
-            else:
-                delta_b = -prev_b.size
-
-            # Ask side contribution
-            if cur_a.price > prev_a.price:
-                delta_a = -prev_a.size
-            elif cur_a.price == prev_a.price:
-                delta_a = cur_a.size - prev_a.size
-            else:
-                delta_a = cur_a.size
-
-            level_ofi = delta_b - delta_a
-            total_ofi += weight * level_ofi
+            delta_b = _side_ofi_delta(cur_b.price, prev_b.price, cur_b.size, prev_b.size, True)
+            delta_a = _side_ofi_delta(cur_a.price, prev_a.price, cur_a.size, prev_a.size, False)
+            total_ofi += weight * (delta_b - delta_a)
 
         self._prev_bids = bids[:max_levels]
         self._prev_asks = asks[:max_levels]
@@ -108,16 +94,16 @@ class OFIEstimator:
     @property
     def rolling_ofi(self) -> float:
         """Returns the cumulative rolling OFI over the sliding window."""
-        if not self._ofi_history:
-            return 0.0
-        return float(np.sum(self._ofi_history))
+        return self._sum if self._ofi_history else 0.0
 
     @property
     def ofi_zscore(self) -> float:
-        if len(self._ofi_history) < 5:
+        n = len(self._ofi_history)
+        if n < 5:
             return 0.0
-        arr = np.asarray(self._ofi_history, dtype=np.float64)
-        std = np.std(arr)
+        mean = self._sum / n
+        var = max(0.0, self._sum_sq / n - mean * mean)
+        std = math.sqrt(var)
         if std < 1e-12:
             return 0.0
-        return float((arr[-1] - np.mean(arr)) / std)
+        return (self._ofi_history[-1] - mean) / std
