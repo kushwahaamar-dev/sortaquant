@@ -206,8 +206,14 @@ def _date(day: Day) -> str:
 
 def verdict_text(estimate: Estimate | None, days: Days, generous: Estimate | None = None) -> str:
     n = len(days.days)
-    if estimate is None or n == 0:
+    if n == 0:
         return "Can't tell. No session that counts has been recorded yet."
+    if estimate is None:
+        return (
+            f"Can't tell. Only {n} day so far; an interval needs at least two days."
+            if n == 1
+            else ("Can't tell. Nothing was traded on the days so far.")
+        )
     kind = classify(estimate, n, generous)
     scope = rule.SCOPE.format(first=_date(days.days[0]), last=_date(days.days[-1]))
     fields: dict[str, Any] = {

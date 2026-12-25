@@ -1,0 +1,151 @@
+"""Fills docs/STUDY.md.tmpl and README.md.tmpl with numbers read from files, and writes STUDY.md and README.md.
+
+    uv run python scripts/render_docs.py          write both
+    uv run python scripts/render_docs.py --check  fail if either is out of date (tests do this)
+
+A placeholder is {{name}}. Numbers come from the rule, docs/coverage.json, docs/power.json, docs/exploratory.json and the
+captured command output in docs/examples. Nothing is typed in twice.
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from sortaquant import instrument_list, rule
+from sortaquant.stats import ALLOWANCE, DEPENDENCE
+
+ROOT = Path(__file__).resolve().parent.parent
+TARGETS = {"docs/STUDY.md.tmpl": "docs/STUDY.md", "README.md.tmpl": "README.md"}
+
+
+def load(name: str) -> dict:  # type: ignore[type-arg]
+    return json.loads((ROOT / "docs" / name).read_text())
+
+
+def table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    return "\n".join(lines + ["| " + " | ".join(row) + " |" for row in rows])
+
+
+def coverage_table() -> str:
+    cells = load("coverage.json")["cells"]
+    rows = []
+    for method, label in (("t", "plain t interval"), ("t_allow", "the rule's interval"), ("boot", "resampling days")):
+        for heavy in (False, True):
+            for phi in (0.0, 0.4, 0.7):
+                picked = {c["days"]: c for c in cells if (c["method"], c["heavy_tails"], c["phi"]) == (method, heavy, phi)}
+                rows.append(
+                    [label, "heavy" if heavy else "normal", f"{phi:.1f}"]
+                    + [f"{100 * picked[d]['covered']:.1f}%" for d in (5, 10, 21)]
+                )
+    return table(["interval", "tails", "carry-over", "5 days", "10 days", "21 days"], rows)
+
+
+def power_table() -> str:
+    power = load("power.json")
+    days = sorted({r["days"] for r in power["mde"]})
+    rows = []
+    for drift in sorted({r["drift_sd_bp"] for r in power["mde"]}):
+        got = {r["days"]: r["mde_bp"] for r in power["mde"] if r["drift_sd_bp"] == drift}
+        rows.append([f"{drift:g}"] + ["over 6" if got[d] is None else f"{got[d]:.2f}" for d in days])
+    return table(["day-to-day wander (bp)"] + [f"{d} days" for d in days], rows)
+
+
+def fee_rows() -> str:
+
+    classes: dict[str, list[str]] = {}
+    for symbol, _, fee_class in instrument_list():
+        classes.setdefault(fee_class, []).append(symbol)
+    rates = {"bitcoin": "1.5 / 2.5", "major": "25 / 40", "other": "50 / 90", "stablecoin": "0 / 0"}
+    return table(
+        ["fee group", "maker / taker from 15 January (bp)", "pairs"],
+        [[name, rates[name], ", ".join(classes[name])] for name in ("bitcoin", "major", "other", "stablecoin")],
+    )
+
+
+def mde(power: dict, days: int) -> str:  # type: ignore[type-arg]
+    """The smallest edge shown at 80% power when days wander by 1 bp."""
+    return next(f"{r['mde_bp']:.2f}" for r in power["mde"] if r["drift_sd_bp"] == 1.0 and r["days"] == days)
+
+
+def values() -> dict[str, str]:
+    expl = load("exploratory.json")
+    power = load("power.json")
+    chunk_bp = power["chunk_bp"]
+    pooled = 1e4 * sum(c["net_quote"] for c in expl["chunks"]) / sum(c["traded_quote"] for c in expl["chunks"])
+    say = {
+        "yes": rule.WORDING["yes"],
+        "no": rule.WORDING["no"],
+        "cant_tell": rule.WORDING["cant_tell"],
+    }
+    out = {
+        "min_days": str(rule.MIN_DAYS),
+        "level": f"{100 * rule.LEVEL:.0f}",
+        "alpha": f"{rule.ALPHA:g}",
+        "session_minutes": str(rule.SESSION_MINUTES),
+        "session_hours": ", ".join(f"{h:02d}:07" for h in rule.SESSION_HOURS_UTC),
+        "dependence": f"{DEPENDENCE:g}",
+        "allowance": f"{ALLOWANCE:.2f}",
+        "max_stale": f"{100 * rule.MAX_STALE_SHARE:.0f}",
+        "tag": rule.STUDY_TAG,
+        "coverage_table": coverage_table(),
+        "power_table": power_table(),
+        "fee_table": fee_rows(),
+        "pair_count": str(len(instrument_list())),
+        "chunk_minutes": str(expl["chunk_minutes"]),
+        "chunk_count": str(len(chunk_bp)),
+        "chunk_bp_list": ", ".join(f"{b:+.2f}" for b in chunk_bp),
+        "chunk_sd": f"{power['chunk_sd_bp']:.2f}",
+        "exploratory_bp": f"{pooled:+.2f}",
+        "exploratory_fills": f"{sum(c['maker_fills'] for c in expl['chunks']):,}",
+        "exploratory_traded": f"{sum(c['traded_quote'] for c in expl['chunks']):,.0f}",
+        "day_noise": f"{power['day_noise_sd_bp']:.2f}",
+        "mde_19": mde(power, 19),
+        "mde_5": mde(power, 5),
+        "no_share": ", ".join(
+            f"{int(d)} days {100 * s:.0f}%"
+            for d, s in power["share_of_runs_saying_no_when_the_edge_is_minus_2_4_bp_and_drift_is_1_bp"].items()
+        ),
+        "say_yes": say["yes"],
+        "say_no": say["no"],
+        "say_cant": say["cant_tell"],
+        "scope": rule.SCOPE,
+    }
+    for path in sorted((ROOT / "docs" / "examples").glob("*.txt")):
+        out[f"example_{path.stem}"] = path.read_text().rstrip("\n")
+    return out
+
+
+def render(text: str, table_values: dict[str, str]) -> str:
+    def fill(match: re.Match[str]) -> str:
+        key = match.group(1)
+        if key not in table_values:
+            raise KeyError(f"no value for {{{{{key}}}}}")
+        return table_values[key]
+
+    return re.sub(r"\{\{(\w+)\}\}", fill, text)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    table_values = values()
+    stale = []
+    for source, target in TARGETS.items():
+        text = render((ROOT / source).read_text(), table_values)
+        if args.check:
+            if (ROOT / target).read_text() != text:
+                stale.append(target)
+        else:
+            (ROOT / target).write_text(text)
+    if stale:
+        print("out of date:", ", ".join(stale))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -5,6 +5,7 @@ import glob
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from sortaquant import replay_files
 
@@ -27,7 +28,23 @@ def _replay(args: argparse.Namespace) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(session + "\n")
     print(f"wrote {args.out}")
+    print(_describe(json.loads(session)))
     return 0
+
+
+def _describe(session: dict[str, Any]) -> str:
+    """Two lines about a session file: what the robot did, and what it came to per unit traded."""
+    pairs = session["pairs"]
+    makers = [f for f in session["fills"] if f["kind"] == "maker"]
+    traded = sum(float(f["price"]) * float(f["qty"]) for f in makers)
+    net = sum(float(p["net_quote"]) for p in pairs)
+    minutes = (session["end_us"] - session["start_us"]) / 60e6
+    result = f"{net / traded * 1e4:+.2f} basis points of {traded:,.0f} traded" if traded else "nothing traded"
+    return (
+        f"{len(pairs)} pairs over {minutes:.1f} minutes: {len(makers)} maker fills, "
+        f"{sum(p['unwind_fills'] for p in pairs)} unwind fills\n"
+        f"net {net:+.2f} in quote money after fees and unwinding, {result}"
+    )
 
 
 def _live(args: argparse.Namespace) -> int:
