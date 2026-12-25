@@ -37,6 +37,17 @@ fn the_same_input_gives_the_same_bytes() {
 }
 
 #[test]
+fn the_bytes_match_the_golden_hash_that_python_and_the_page_are_held_to() {
+    use sha2::{Digest, Sha256};
+    let hash: String = Sha256::digest(run("{}", 7).as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
+    let path = repo("engine/tests/golden/session-seed7.sha256");
+    if std::env::var("SQ_UPDATE_GOLDEN").is_ok() {
+        std::fs::write(&path, format!("{hash}\n")).unwrap();
+    }
+    assert_eq!(std::fs::read_to_string(&path).unwrap().trim(), hash, "run with SQ_UPDATE_GOLDEN=1 if the change is meant");
+}
+
+#[test]
 fn cash_and_position_follow_from_the_fill_rows() {
     let result: SessionResult = serde_json::from_str(&run("{}", 7)).unwrap();
     assert!(result.fills.len() > 20, "the generated tape should produce fills, got {}", result.fills.len());

@@ -1,34 +1,40 @@
 [project]
 name = "sortaquant"
-version = "0.1.0"
-description = "RAIM: Regime-Adaptive, Inventory-Aware Market Making Engine"
+version = "0.2.0"
+description = "A paper market maker on Binance.US order books, and the record of how it does."
 readme = "README.md"
-authors = [
-    { name = "Amar Kushwaha", email = "247959358+kushwahaamar-dev@users.noreply.github.com" }
-]
+license = { text = "MIT" }
+authors = [{ name = "Amar Kushwaha", email = "247959358+kushwahaamar-dev@users.noreply.github.com" }]
 requires-python = ">=3.11"
-dependencies = [
-    "numpy>=1.26.0",
-    "scipy>=1.11.0",
-    "pydantic>=2.6.0",
-    "websockets>=12.0",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "pytest-cov>=4.1.0",
-]
+dependencies = []
 
 [project.scripts]
 sortaquant = "sortaquant.cli:main"
 
+[dependency-groups]
+dev = ["jsonschema>=4.23", "types-jsonschema", "maturin>=1.7,<2", "mypy>=1.13", "pytest>=8", "ruff>=0.8"]
+
 [build-system]
-requires = ["uv_build>=0.9.24,<0.10.0"]
-build-backend = "uv_build"
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+manifest-path = "py/Cargo.toml"
+python-source = "python"
+module-name = "sortaquant._engine"
+features = ["pyo3/extension-module"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["old"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["python", "tests", "scripts"]
+exclude = ["old/"]
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
 testpaths = ["tests"]
-

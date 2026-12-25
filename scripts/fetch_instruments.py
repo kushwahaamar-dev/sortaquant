@@ -10,15 +10,82 @@ import sys
 import urllib.request
 
 URL = "https://api.binance.us/api/v3/exchangeInfo"
-PAIRS = """btcusdt btcusd btcusdc ethusdt ethusd xrpusdt xrpusd zecusdt zecusd solusdt solusd pumpusdt adausdt adausd
-dogeusdt dogeusd ltcusdt hbarusdt hbarusd xlmusdt xlmusd algousdt suiusdt suiusd linkusdt linkusd bnbusd bnbusdt
-avaxusdt avaxusd hypeusd vetusdt dashusdt usdtusd usdcusd usdcusdt""".split()
+PAIRS = [
+    "btcusdt",
+    "btcusd",
+    "btcusdc",
+    "ethusdt",
+    "ethusd",
+    "xrpusdt",
+    "xrpusd",
+    "zecusdt",
+    "zecusd",
+    "solusdt",
+    "solusd",
+    "pumpusdt",
+    "adausdt",
+    "adausd",
+    "dogeusdt",
+    "dogeusd",
+    "ltcusdt",
+    "hbarusdt",
+    "hbarusd",
+    "xlmusdt",
+    "xlmusd",
+    "algousdt",
+    "suiusdt",
+    "suiusd",
+    "linkusdt",
+    "linkusd",
+    "bnbusd",
+    "bnbusdt",
+    "avaxusdt",
+    "avaxusd",
+    "hypeusd",
+    "vetusdt",
+    "dashusdt",
+    "usdtusd",
+    "usdcusd",
+    "usdcusdt",
+]
 # Binance.com bookTicker streams the recorder keeps, by base asset.
-LEADER_BASES = set("btc eth xrp zec sol pump ada doge ltc hbar xlm algo sui link bnb avax vet dash".split())
+LEADER_BASES = set(
+    [
+        "btc",
+        "eth",
+        "xrp",
+        "zec",
+        "sol",
+        "pump",
+        "ada",
+        "doge",
+        "ltc",
+        "hbar",
+        "xlm",
+        "algo",
+        "sui",
+        "link",
+        "bnb",
+        "avax",
+        "vet",
+        "dash",
+    ]
+)
 # Categories from the fee notice effective 2027-01-15.
 STABLE = {"USDTUSD", "USDCUSD", "USDCUSDT"}
 BITCOIN = {"BTCUSD", "BTCUSDT", "BTCUSDC"}
-MAJOR = {"ETHUSD", "ETHUSDT", "ETHUSDC", "SOLUSD", "SOLUSDT", "SOLUSDC", "BNBUSD", "BNBUSDT", "XRPUSD", "XRPUSDT"}
+MAJOR = {
+    "ETHUSD",
+    "ETHUSDT",
+    "ETHUSDC",
+    "SOLUSD",
+    "SOLUSDT",
+    "SOLUSDC",
+    "BNBUSD",
+    "BNBUSDT",
+    "XRPUSD",
+    "XRPUSDT",
+}
 
 
 def fee_class(symbol: str) -> str:
@@ -59,7 +126,7 @@ def main() -> None:
         )
     out = {
         "source": URL,
-        "fetched": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+        "fetched": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
         "instruments": rows,
     }
     path = sys.argv[1] if len(sys.argv) > 1 else f"engine/data/instruments-{out['fetched']}.json"
