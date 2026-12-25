@@ -1,0 +1,9 @@
+$ sortaquant live --minutes 5 --code-hash HASH --out results/run.json
+  1.0 min  frames us=10142 com=18859
+  2.0 min  frames us=20807 com=38737
+  3.0 min  frames us=32306 com=59186
+  4.0 min  frames us=45571 com=86511
+  5.0 min  frames us=53796 com=104146
+wrote results/run.json
+configurations run 2, skipped 28, frames {'us': 53796, 'com': 104146}
+replay from the saved frames gave the same session files

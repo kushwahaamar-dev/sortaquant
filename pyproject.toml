@@ -12,7 +12,7 @@ dependencies = ["numpy>=1.26", "websockets>=13"]
 sortaquant = "sortaquant.cli:main"
 
 [dependency-groups]
-dev = ["jsonschema>=4.23", "types-jsonschema", "pyyaml>=6", "types-pyyaml", "maturin>=1.7,<2", "mypy>=1.13", "pytest>=8", "ruff>=0.8"]
+dev = ["jsonschema>=4.23", "types-jsonschema", "referencing", "pyyaml>=6", "types-pyyaml", "maturin>=1.7,<2", "mypy>=1.13", "pytest>=8", "ruff>=0.8"]
 
 [build-system]
 requires = ["maturin>=1.7,<2"]

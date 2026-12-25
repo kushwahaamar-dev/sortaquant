@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run",
+  "description": "One scheduled session: every configuration's result for the same stretch of market. The headline run also carries its fills and minute rows. Session rows are as in session-1.schema.json.",
+  "type": "object",
+  "required": ["format", "version", "code_hash", "start_us", "end_us", "feed", "check", "skipped", "runs"],
+  "properties": {
+    "format": { "const": "sortaquant-run" },
+    "version": { "const": 1 },
+    "code_hash": { "type": "string" },
+    "engine_version": { "type": "string" },
+    "instruments_fetched": { "type": "string" },
+    "start_us": { "type": "integer" },
+    "end_us": { "type": "integer" },
+    "markout_horizons_us": { "type": "array", "items": { "type": "integer" }, "minItems": 5, "maxItems": 5 },
+    "bad_lines": { "type": "integer", "minimum": 0 },
+    "feed": { "type": "array", "items": { "$ref": "session-1.schema.json#/$defs/FeedRow" } },
+    "check": {
+      "type": "object",
+      "required": ["configs", "frames", "identical", "differs"],
+      "properties": {
+        "configs": { "type": "integer" },
+        "frames": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "identical": { "type": "boolean" },
+        "differs": { "type": "array", "items": { "type": "string" } },
+        "unreadable_frames": { "type": "integer" }
+      }
+    },
+    "skipped": { "type": "object", "additionalProperties": { "type": "string" } },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "config", "config_hash", "pairs", "summary"],
+        "properties": {
+          "name": { "type": "string" },
+          "config": { "type": "object" },
+          "config_hash": { "type": "string", "minLength": 64, "maxLength": 64 },
+          "pairs": { "type": "array", "items": { "$ref": "session-1.schema.json#/$defs/PairResult" } },
+          "summary": {
+            "type": "object",
+            "required": ["fills", "quoting"],
+            "properties": {
+              "fills": { "type": "object" },
+              "quoting": { "type": "object" }
+            }
+          },
+          "fills": { "type": "array", "items": { "$ref": "session-1.schema.json#/$defs/FillRow" } },
+          "minutes": { "type": "array", "items": { "$ref": "session-1.schema.json#/$defs/MinuteRow" } }
+        }
+      }
+    }
+  }
+}
