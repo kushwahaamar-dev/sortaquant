@@ -268,6 +268,21 @@ mod tests {
     }
 
     #[test]
+    fn sorting_moves_every_part_of_a_state_together() {
+        let mut model = Hmm {
+            start: [0.1, 0.2, 0.7],
+            trans: [[0.8, 0.1, 0.1], [0.2, 0.6, 0.2], [0.3, 0.3, 0.4]],
+            mean: [[2.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [0.5, 0.0, 0.0]],
+            var: [[1.0; DIM], [2.0; DIM], [3.0; DIM]],
+        };
+        model.sort_by_volatility();
+        assert_eq!(model.mean.map(|m| m[0]), [-1.0, 0.5, 2.0]);
+        assert_eq!(model.start, [0.2, 0.7, 0.1]);
+        assert_eq!(model.var.map(|v| v[0]), [2.0, 3.0, 1.0]);
+        assert_eq!(model.trans, [[0.6, 0.2, 0.2], [0.3, 0.4, 0.3], [0.1, 0.1, 0.8]]);
+    }
+
+    #[test]
     fn the_filter_follows_the_true_state() {
         let (xs, _) = sample(20_000, 11);
         let (model, _) = Hmm::fit(&[xs], 80);
