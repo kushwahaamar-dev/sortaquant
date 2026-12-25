@@ -1,8 +1,9 @@
 fn main() {
-    // On the macOS used here the linker writes a string table that is not 8-byte aligned into the library, and
-    // Python then refuses to load it ("mis-aligned LINKEDIT string pool"). Binding at load time lays the file out
-    // differently and it loads. The cause was not traced further; `uv run pytest` fails at import if it comes back.
+    // On the macOS used here the linker (ld-prime) writes a string table that is not 8-byte aligned into the
+    // library whenever the number of indirect symbols is odd, and Python then refuses to load it
+    // ("mis-aligned LINKEDIT string pool"). A deployment target of 13 makes it use chained fixups, which have
+    // no indirect symbol table. `uv run pytest` fails at import if the problem comes back.
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
-        println!("cargo:rustc-link-arg-cdylib=-Wl,-bind_at_load");
+        println!("cargo:rustc-link-arg-cdylib=-Wl,-platform_version,macos,13.0.0,13.0.0");
     }
 }

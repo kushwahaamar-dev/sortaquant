@@ -26,7 +26,6 @@ features = ["pyo3/extension-module"]
 
 [tool.ruff]
 line-length = 110
-extend-exclude = ["old"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
@@ -38,7 +37,6 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 [tool.mypy]
 strict = true
 files = ["python", "tests", "scripts"]
-exclude = ["old/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
