@@ -12,3 +12,6 @@
 - Statistics in `stats.py`: ratio-of-sums intervals with days as the unit, paired comparisons, Holm's correction. Coverage is tested by simulation at 5, 10 and 21 days.
 - Commands `record`, `replay`, `live`, `study`, `add` and `final`. The live runner runs every configuration the engine can build at once and replays its own saved frames at the end to check the result.
 - `.github/workflows/forward.yml` and `scripts/forward.sh`: four sessions a day from the tag `study-1`, committed to the branch `results`, ending at the fee change on 15 January 2027.
+
+## The page
+- `site/`: a static page that runs the engine (WebAssembly) in the visitor's browser on Binance.US's public stream, next to the record from the `results` branch. Adds `Engine::snapshot` and `Engine::fills_from` (read-only) for it.

@@ -62,6 +62,16 @@ impl Session {
         self.engine.on_event(engine::events::Event::Tick { ts: now_us as i64 });
     }
 
+    /// What the robot is doing right now, as JSON, or "null" before the first message.
+    pub fn snapshot(&self) -> Result<String, JsError> {
+        serde_json::to_string(&self.engine.snapshot()).map_err(|e| JsError::new(&e.to_string()))
+    }
+
+    /// Fill rows from index `from` on, as JSON. Markouts of recent rows fill in over five minutes.
+    pub fn fills_from(&self, from: usize) -> Result<String, JsError> {
+        serde_json::to_string(self.engine.fills_from(from)).map_err(|e| JsError::new(&e.to_string()))
+    }
+
     /// Ends the session and returns the session file as JSON.
     pub fn finish(self) -> Result<String, JsError> {
         engine::to_json(&self.engine.finish()).map_err(js)

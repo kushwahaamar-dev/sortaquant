@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sortaquant: can a small market maker still make money?</title>
+<meta name="description" content="A paper-money robot tries to earn the spread on Binance.US's live order book, in your browser, next to the public record of how it does.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 16h24M4 16l24-9M4 16l24-3M4 16l24 3M4 16l24 10' stroke='%23257de0' fill='none' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Set the theme before the page paints, so there is no flash.
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#robot">Skip to the robot</a>
+<header class="top">
+  <a class="brand" href="#top">sortaquant</a>
+  <nav aria-label="Sections">
+    <a href="#robot">The robot</a>
+    <a href="#record">The record</a>
+    <a href="#how">How it works</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark"><span aria-hidden="true">&#9680;</span></button>
+</header>
+
+<main id="top">
+<noscript><p class="notice">This page runs a small program in your browser, so it needs JavaScript. Without it you only get the words. A market maker is someone who always offers to both buy and sell, and earns the small gap between the two prices.</p></noscript>
+
+<section class="hero" aria-labelledby="h1">
+  <p class="eyebrow">Paper money, real prices</p>
+  <h1 id="h1">Can a small market maker still make money?</h1>
+  <p class="lede">A robot is trying right now, in your browser, on the live order book of Binance.US. It has no real money and places no real orders. Each thin line below is one time it was filled, followed for the five minutes afterwards.</p>
+
+  <figure class="fan-figure">
+    <div class="fan-top">
+      <ul class="key" aria-label="Key">
+        <li><span class="swatch buy" aria-hidden="true"></span>bought</li>
+        <li><span class="swatch sell" aria-hidden="true"></span>sold</li>
+        <li><span class="swatch past" aria-hidden="true"></span>recorded fills</li>
+        <li><span class="swatch avg" aria-hidden="true"></span>average, with its uncertainty</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="show-record" checked> show the record behind</label>
+    </div>
+    <canvas id="fan" tabindex="0" role="img" aria-labelledby="fan-summary" aria-describedby="fan-help"></canvas>
+    <p id="fan-help" class="help">Hover over the chart, or focus it and use the left and right arrow keys, to read the average at each moment.</p>
+    <p id="fan-readout" class="readout" aria-live="polite"></p>
+    <figcaption>
+      Every line starts at zero at the moment of a fill and follows the price afterwards. Up means the price moved in the robot&rsquo;s favour, down means against it. The unit is the basis point, a hundredth of a percent. The vertical axis stretches small moves so that a one-point average and a twenty-point swing both show. The thick line is the average and the band around it shows how uncertain the average is. The band is naive, because fills that come close together are not independent. If the average sinks below zero, the robot tends to be filled just before the price moves against it.
+    </figcaption>
+    <p id="fan-summary" class="sr-only"></p>
+  </figure>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <form id="controls" class="controls" aria-label="Choose what the robot does">
+    <label class="field">Pair
+      <select id="pair"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="opt-leader"> <span>Watch the leader <small id="hint-leader"></small></span></label>
+    <label class="check"><input type="checkbox" id="opt-brain"> <span>Use the brain <small id="hint-brain"></small></span></label>
+    <label class="check"><input type="checkbox" id="opt-january"> <span>January&rsquo;s fees <small id="hint-january"></small></span></label>
+    <label class="field">Measure against
+      <select id="reference">
+        <option value="own">the pair&rsquo;s own price</option>
+        <option value="leader">the leading price</option>
+      </select>
+    </label>
+  </form>
+  <p id="pair-note" class="help"></p>
+</section>
+
+<section id="robot" class="robot" aria-labelledby="h-robot">
+  <h2 id="h-robot">What the robot is doing</h2>
+  <p id="sentence" class="sentence" aria-live="polite">Starting.</p>
+  <div class="robot-grid">
+    <div class="panel">
+      <h3>The order book</h3>
+      <p class="help">The waiting orders of other people, from the lowest asking price down to the highest bid. Bars show how many dollars are waiting at each price.</p>
+      <div class="book" id="book" aria-label="Order book" role="group">
+        <ol id="asks" class="side asks" reversed></ol>
+        <p id="spread" class="spread"></p>
+        <ol id="bids" class="side bids"></ol>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Its two orders</h3>
+      <dl id="quotes" class="quotes"></dl>
+      <p class="help">Nobody outside the exchange can know the place in the line, so it is shown as a range. The back of the range is the strict rule: only real trades move the robot forward. The front is the best case.</p>
+      <h3>Its account</h3>
+      <dl class="account">
+        <div><dt>Holds</dt><dd id="holding">nothing</dd></div>
+        <div><dt>Result so far</dt><dd id="result">0 cents</dd></div>
+      </dl>
+      <p id="result-note" class="help"></p>
+    </div>
+    <div class="panel wide">
+      <h3>Its fills, and what the price did next</h3>
+      <ol id="fills" class="fills" aria-label="Latest fills"></ol>
+      <p id="fills-empty" class="help">No fill yet.</p>
+    </div>
+  </div>
+  <details class="data">
+    <summary>The numbers behind the fan</summary>
+    <div class="scroll"><table id="fan-table"><caption>Average price move after a fill, in basis points, with the interval.</caption><thead><tr><th scope="col">After</th><th scope="col">Your fills</th><th scope="col">Recorded fills</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</section>
+
+<section id="record" class="record" aria-labelledby="h-record">
+  <h2 id="h-record">The record</h2>
+  <p class="plain">The live robot above is for looking at. The record is for judging. The plan is that once the code is final it is tagged <code>study-1</code>, and a scheduled job on GitHub then runs exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of fills to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so nobody can edit the record afterwards. The job stops by itself on 15 January 2027, the day the fees change.</p>
+  <p id="record-status" class="status block" role="status"></p>
+  <div id="verdict" class="verdict"></div>
+  <div class="scroll" id="table-wrap">
+    <table id="record-table" class="pairs">
+      <caption id="record-caption"></caption>
+      <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Fills</th><th scope="col" class="num">Typical time between fills</th><th scope="col" class="num">Price 1 s after a fill</th><th scope="col" class="num" id="result-head">Result per day</th><th scope="col" class="num">Days</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p id="record-notes" class="help"></p>
+</section>
+
+<section id="how" class="how" aria-labelledby="h-how">
+  <h2 id="h-how">How it works, and what it cannot know</h2>
+  <div class="cols">
+    <div>
+      <h3>The robot</h3>
+      <p>A market maker puts an order to buy a little under the middle price and an order to sell a little over it. When both get filled it keeps the gap. This robot does the simplest version: it joins the best price on both sides, with orders of about 50 dollars. It never holds more than about 100 dollars of the coin. When it gets close to that, it sells everything at once to whoever is asking, and pays the exchange&rsquo;s fee for doing so.</p>
+      <p>Its orders reach the exchange 100 milliseconds after it decides, as a real order from a home connection would. If it wants to move an order, the old one is cancelled and the new one joins the back of the line.</p>
+      <h3>Why most fills hurt</h3>
+      <p>Your buy order is filled when somebody sells into it. That person may know the price is about to drop. If many fills come just before a fall, the robot loses more on each one than the gap earns. The picture at the top is a way of looking for that.</p>
+    </div>
+    <div>
+      <h3>What this page cannot know</h3>
+      <ul class="plainlist">
+        <li><strong>Paper fills do not move the market.</strong> A real order would be seen by others and change what they do.</li>
+        <li><strong>The place in the queue is a guess.</strong> The exchange does not publish it. The page shows the range between the best and the strictest assumption.</li>
+        <li><strong>One exchange.</strong> Binance.US is not the whole market, and its prices can differ from other places for a moment.</li>
+        <li><strong>Holidays.</strong> The study runs through Christmas week and New Year, when trading can be thinner than usual.</li>
+        <li><strong>Your own connection.</strong> The messages reach you a little late, and by a different delay than they reach the study&rsquo;s computer. Your numbers will differ from the record.</li>
+        <li><strong>Fees change.</strong> Until 15 January 2027 makers pay nothing on Binance.US. After that Bitcoin pairs cost 1.5 basis points to make and 2.5 to take, the major coins 25 and 40, and other pairs 50 and 90. Stablecoin pairs stay free. The January switch above uses these.</li>
+      </ul>
+      <p class="fine">This is a study, not advice. Nothing here is a promise or a recommendation, and every amount on this page is paper money.</p>
+    </div>
+  </div>
+  <details class="words">
+    <summary>New to this? The words on this page</summary>
+    <dl>
+      <dt>Order book</dt><dd>The list of orders waiting on the exchange: people who want to buy at a stated price, and people who want to sell at a stated price.</dd>
+      <dt>Bid, ask, spread</dt><dd>The bid is the highest price anyone is waiting to pay. The ask is the lowest price anyone is waiting to accept. The spread is the gap between them.</dd>
+      <dt>Maker and taker</dt><dd>A maker puts an order on the book and waits. A taker accepts an order that is already there and trades at once. Exchanges usually charge takers more.</dd>
+      <dt>Fill</dt><dd>One of the robot&rsquo;s orders being traded, in whole or in part.</dd>
+      <dt>Queue</dt><dd>Orders at the same price are served in the order they arrived. Being at the front of the queue means being filled first.</dd>
+      <dt>Basis point</dt><dd>A hundredth of a percent. A price of 50,000 dollars moving by one basis point moves by 5 dollars.</dd>
+      <dt>Markout</dt><dd>How far the price has moved some time after a fill, counted in the robot&rsquo;s favour. It is what each line of the fan shows.</dd>
+      <dt>Leader</dt><dd>Binance.com is a larger exchange whose price tends to move a moment before Binance.US does. &ldquo;Watch the leader&rdquo; lets the robot pull an order when the leader has moved past it.</dd>
+      <dt>Brain</dt><dd>A rule that tries to recognise the kinds of market where being filled costs the most, and stays out of them.</dd>
+      <dt>Paper money</dt><dd>The robot&rsquo;s trades are only calculated. No order is ever sent to any exchange.</dd>
+    </dl>
+  </details>
+</section>
+</main>
+
+<footer>
+  <p>Code and data on <a href="https://github.com/kushwahaamar-dev/sortaquant">GitHub</a>. The engine on this page is the same Rust code that makes the record, compiled to WebAssembly. Prices come straight from Binance&rsquo;s public streams to your browser; nothing is stored or sent anywhere.</p>
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

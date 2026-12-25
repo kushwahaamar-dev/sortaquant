@@ -62,3 +62,7 @@ target/
 .mypy_cache/
 .ruff_cache/
 target-*/
+
+# Built by scripts/build_site.sh
+site/pkg/
+site/data/
