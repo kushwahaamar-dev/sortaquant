@@ -30,7 +30,7 @@ class LatencyModel:
         """Samples a realistic latency duration in milliseconds."""
         sample = float(self._rng.lognormal(mean=self.mu, sigma=self.sigma_jitter))
         if self.stress_2x:
-            sample *= 2.0  # 2x Stress testing mode
+            sample *= 2.0
         return max(0.5, sample)
 
     def sample_latency_ns(self) -> int:

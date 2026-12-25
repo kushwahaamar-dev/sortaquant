@@ -48,7 +48,6 @@ class MarketReplayAdapter(BaseExchangeAdapter):
         for i in range(n_ticks):
             t_ns = base_t_ns + i * 100_000_000  # 100ms per tick
 
-            # Determine regime characteristics
             if i < 150:
                 # R1: Calm, tight spread ~1 bps, mean-reversion
                 spread = price * 0.0001
@@ -95,7 +94,6 @@ class MarketReplayAdapter(BaseExchangeAdapter):
             )
             bbos.append(bbo)
 
-            # Generate trade matching regime flow
             if i % 2 == 0:
                 trade_side = Side.BUY if (drift > 0 or rng.random() > 0.6) else Side.SELL
                 trade_p = ask_p if trade_side == Side.BUY else bid_p

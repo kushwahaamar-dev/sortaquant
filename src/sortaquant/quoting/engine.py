@@ -54,7 +54,6 @@ class QuotingEngine:
         risk_multiplier: float = 1.0,
     ) -> QuotePair:
         """Generates dynamic two-sided quotes adapted to regime and inventory."""
-        # 1. Check if regime engine enforces complete quote pull
         if regime_output.is_halted or regime_output.active_regime == RegimeState.R4_BREAK:
             return QuotePair(
                 bid_price=None,
@@ -67,13 +66,10 @@ class QuotingEngine:
                 metadata={"status": "HALTED", "reason": regime_output.reason},
             )
 
-        # 2. Fair value with microprice and OFI drift
         fair_value = self.fair_value_estimator.estimate_fair_value(bbo, ofi_value=ofi_value)
 
-        # 3. Dynamic risk aversion scaled by regime and risk multiplier
         effective_gamma = self.base_gamma * regime_output.blended_risk_aversion_mult
 
-        # 4. Compute optimal base quotes
         min_half = max(self.tick_size, bbo.spread * 0.4) * regime_output.blended_spread_mult
         opt = self.model.compute_quotes(
             fair_value=fair_value,
@@ -86,7 +82,6 @@ class QuotingEngine:
         raw_bid = opt.optimal_bid
         raw_ask = opt.optimal_ask
 
-        # 5. Regime-specific quote adjustments
         # In R2 (Trending / Informed): Asymmetric quote skewing
         if regime_output.active_regime == RegimeState.R2_TRENDING:
             # If positive OFI (upward flow): fade ask (widen ask) to avoid toxic fills
@@ -95,7 +90,6 @@ class QuotingEngine:
             elif ofi_value < 0:
                 raw_bid -= bbo.spread * 0.5
 
-        # 6. Discrete tick rounding
         bid_price = self.round_price(raw_bid, is_bid=True)
         ask_price = self.round_price(raw_ask, is_bid=False)
 
@@ -107,7 +101,7 @@ class QuotingEngine:
         bid_price = min(bid_price, bbo.bid_price)
         ask_price = max(ask_price, bbo.ask_price)
 
-        # 7. Quote sizes adapted to regime, inventory, and risk multiplier (clamped to [0, 1])
+        # Quote sizes adapted to regime, inventory, and risk multiplier (clamped to [0, 1])
         m_safe = risk_multiplier if math.isfinite(risk_multiplier) else 0.0
         clamped_m = min(1.0, max(0.0, m_safe))
         base_size = self.base_quote_size * regime_output.blended_size_mult * clamped_m

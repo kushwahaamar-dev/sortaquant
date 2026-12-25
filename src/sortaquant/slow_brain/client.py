@@ -47,7 +47,6 @@ class TradingViewMCPClient:
         now_s = time.time()
         now_ns = int(now_s * 1e9)
 
-        # 1. Check Cache (60s TTL)
         async with self._lock:
             if cache_key in self._cache:
                 expiry, cached_data = self._cache[cache_key]
@@ -59,7 +58,6 @@ class TradingViewMCPClient:
                         timestamp_ns=now_ns,
                     )
 
-        # 2. Acquire concurrency semaphore and enforce spacing
         async with self._semaphore:
             async with self._lock:
                 elapsed = now_s - self._last_call_time_s
@@ -67,12 +65,10 @@ class TradingViewMCPClient:
                     await asyncio.sleep(self.min_call_spacing_s - elapsed)
                 self._last_call_time_s = time.time()
 
-            # 3. Simulate or dispatch MCP execution
             try:
                 # Dispatch tool call (in real deployment, via stdio/mcp json-rpc)
                 res_data = await self._execute_mcp_call(tool_name, arguments)
 
-                # Store in cache
                 async with self._lock:
                     self._cache[cache_key] = (time.time() + self.cache_ttl_s, res_data)
 

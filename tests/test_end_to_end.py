@@ -1,8 +1,5 @@
 """Comprehensive End-to-End System Integration Test for RAIM."""
 
-import pytest
-import numpy as np
-
 from sortaquant.adapters.replay import MarketReplayAdapter
 from sortaquant.core.types import RegimeState
 from sortaquant.sim.simulator import TickSimulator
@@ -13,7 +10,6 @@ from sortaquant.validation.markout import MarkoutAnalyzer
 
 def test_raim_full_end_to_end_lifecycle():
     """Validates complete integration across all four regimes and deterministic safety governors."""
-    # 1. Initialize Slow Brain
     slow_brain = SlowBrainAdapter(tau_decay_s=300.0)
     slow_brain.update_state(
         SlowBrainState(
@@ -27,7 +23,7 @@ def test_raim_full_end_to_end_lifecycle():
         )
     )
 
-    # 2. Initialize Fast Body Simulator on Zero-Maker-Fee pair (BTC/FDUSD)
+    # Fast body simulator on a zero-maker-fee pair (BTC/FDUSD)
     sim = TickSimulator(
         symbol="BTCFDUSD",
         maker_fee_bps=0.0,
@@ -35,10 +31,10 @@ def test_raim_full_end_to_end_lifecycle():
         slow_brain=slow_brain,
     )
 
-    # 3. Generate synthetic market transitioning through R1 -> R2 -> R3 -> R4 -> R1
+    # Synthetic market transitioning through R1 -> R2 -> R3 -> R4 -> R1
     bbos, trades = MarketReplayAdapter.generate_synthetic_regime_dataset(n_ticks=500, seed=123)
 
-    # 4. Stream events in causal order (trades before the next BBO)
+    # Stream events in causal order (trades before the next BBO)
     regimes_visited = set()
     halt_observed = False
     trade_idx = 0
@@ -56,7 +52,6 @@ def test_raim_full_end_to_end_lifecycle():
         sim.step_trade(trades[trade_idx])
         trade_idx += 1
 
-    # 5. Verify system lifecycle invariants
     summary = sim.summarize()
 
     # Invariant A: Must have visited multiple regimes
@@ -74,7 +69,6 @@ def test_raim_full_end_to_end_lifecycle():
     report = analyzer.generate_report(sim.fills)
     assert report.total_fills > 0
 
-    # Invariant E: Gate 1 Economic edge preserved
-    # Net edge = half_spread - (fee + E[AS]) > 0
+    # Invariant E: trades happened and no maker fees were paid on the zero-fee pair
     assert summary.total_trades > 0
     assert summary.maker_fees_paid == 0.0

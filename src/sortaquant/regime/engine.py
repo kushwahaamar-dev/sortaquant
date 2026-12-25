@@ -59,7 +59,6 @@ class RegimeEngine:
         event_risk: int = 0,
     ) -> RegimeOutput:
         """Processes a new tick feature vector and updates regime posterior."""
-        # 1. Update HMM forward filter
         self._current_pi = self.hmm.forward_filter_step(
             current_pi=self._current_pi,
             x=features_vec,
@@ -67,12 +66,11 @@ class RegimeEngine:
             event_risk=event_risk,
         )
 
-        # 2. Update BOCPD with standardized return / feature
         bocpd_alarm = self.bocpd.update(return_for_bocpd)
 
         pi_r4 = float(self._current_pi[3])
 
-        # 3. Discrete Action Hysteresis
+        # Discrete action hysteresis
         # Quote pull: pi(R4) > 0.70 or BOCPD alarm
         if pi_r4 >= self.halt_threshold_r4 or bocpd_alarm:
             self._is_halted = True
@@ -95,16 +93,9 @@ class RegimeEngine:
         else:
             reason = "NORMAL"
 
-        # 4. MAP Regime
         map_idx = int(np.argmax(self._current_pi))
         active_regime = RegimeState(map_idx)
 
-        # 5. Continuous Parameter Blending
-        # State base params: [risk_aversion_mult, spread_mult, size_mult]
-        # R1 (Calm): [1.0, 1.0, 1.0]
-        # R2 (Trend): [1.2, 1.1, 0.85]
-        # R3 (HighVol): [2.5, 2.0, 0.40]
-        # R4 (Break): [5.0, 4.0, 0.0]
         regime_weights = self._current_pi
 
         # Add conservative bias for R3/R4
