@@ -1,5 +1,6 @@
 import asyncio
 import json
+import socket
 import threading
 from pathlib import Path
 
@@ -9,7 +10,18 @@ from sortaquant.live import LiveSink, feed_lines, run_live, verify
 from sortaquant.runfile import HEADLINE, matrix, session_path, split_buildable
 
 SYMBOLS = ["BTCUSD", "ETHUSDT", "USDCUSD"]
-US_PORT, COM_PORT = 42050, 42051
+PORTS = range(42050, 42060)
+
+
+def free_ports(count: int) -> list[int]:
+    """Ports in the range set aside for this project that nobody is listening on right now."""
+    free = []
+    for port in PORTS:
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", port)) != 0:
+                free.append(port)
+    assert len(free) >= count, "ports 42050 to 42059 are all busy"
+    return free[:count]
 
 
 def receive_time_us(line: str) -> int:
@@ -67,10 +79,12 @@ class FakeExchange:
     """Serves recorded frames on two local ports. The first Binance.US connection is cut after a few frames."""
 
     def __init__(self, us: list[str], com: list[str]) -> None:
+        self.ports = dict(zip(("us", "com"), free_ports(2), strict=True))
         self.frames = {"us": us, "com": com}
         self.connections = {"us": 0, "com": 0}
         self.loop = asyncio.new_event_loop()
         self.ready = threading.Event()
+        self.stopped = asyncio.Event()
         self.thread = threading.Thread(target=self._run, daemon=True)
 
     def _run(self) -> None:
@@ -93,11 +107,11 @@ class FakeExchange:
             return handler
 
         async with (
-            websockets.serve(await handler_for("us"), "127.0.0.1", US_PORT),
-            websockets.serve(await handler_for("com"), "127.0.0.1", COM_PORT),
+            websockets.serve(await handler_for("us"), "127.0.0.1", self.ports["us"]),
+            websockets.serve(await handler_for("com"), "127.0.0.1", self.ports["com"]),
         ):
             self.ready.set()
-            await asyncio.sleep(3600)
+            await self.stopped.wait()
 
     def __enter__(self) -> "FakeExchange":
         self.thread.start()
@@ -105,13 +119,14 @@ class FakeExchange:
         return self
 
     def __exit__(self, *_: object) -> None:
-        self.loop.call_soon_threadsafe(self.loop.stop)
+        self.loop.call_soon_threadsafe(self.stopped.set)
+        self.thread.join(5)
 
 
 def test_live_runner_survives_a_dropped_connection_and_matches_its_own_replay() -> None:
     us, com = generate_test_tape(SYMBOLS, 600, 9)
-    urls = {"us": f"ws://127.0.0.1:{US_PORT}/stream?streams=", "com": f"ws://127.0.0.1:{COM_PORT}/stream?streams="}
     with FakeExchange(frames(us), frames(com)) as exchange:
+        urls = {venue: f"ws://127.0.0.1:{port}/stream?streams=" for venue, port in exchange.ports.items()}
         run = run_live(0.12, "h", urls)
     assert exchange.connections["us"] >= 2, "the runner should have reconnected"
     reasons = [gap["reason"] for gap in run["feed"][0]["gaps"]]
@@ -133,7 +148,7 @@ def test_a_session_that_differs_from_its_replay_is_reported(tmp_path: Path) -> N
     sink.close()
     live = dict(zip(configs, fleet.finish(), strict=True))
     assert verify(configs, live, "h", sink)["identical"] is True
-    tampered = {name: text.replace('"maker_fills": 1', '"maker_fills": 2', 1) for name, text in live.items()}
+    tampered = {name: text.replace('"bad_lines": 0', '"bad_lines": 1') for name, text in live.items()}
     assert tampered != live
     result = verify(configs, tampered, "h", sink)
     assert result["identical"] is False and result["differs"] == ["plain-strict-free"]

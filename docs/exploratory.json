@@ -1,0 +1,42 @@
+{
+ "config": "plain-strict-free",
+ "chunk_minutes": 10,
+ "chunks": [
+  {
+   "net_quote": -7.99838642852,
+   "traded_quote": 33895.1337427,
+   "maker_fills": 2308,
+   "start_us": 1798194149735370
+  },
+  {
+   "net_quote": -11.40579667448,
+   "traded_quote": 47659.7693748,
+   "maker_fills": 3012,
+   "start_us": 1798194749735370
+  },
+  {
+   "net_quote": -6.10548208368,
+   "traded_quote": 24077.9311484,
+   "maker_fills": 1739,
+   "start_us": 1798195349735370
+  },
+  {
+   "net_quote": -5.72788161934,
+   "traded_quote": 21713.7432876,
+   "maker_fills": 1595,
+   "start_us": 1798195949735370
+  },
+  {
+   "net_quote": -7.840654236800001,
+   "traded_quote": 34214.9377462,
+   "maker_fills": 2294,
+   "start_us": 1798196549735370
+  },
+  {
+   "net_quote": -4.59886552798,
+   "traded_quote": 22471.3563815,
+   "maker_fills": 1563,
+   "start_us": 1798197149735370
+  }
+ ]
+}
