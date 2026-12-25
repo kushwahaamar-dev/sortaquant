@@ -20,3 +20,19 @@ def brain_trace_files(
 
 def brain_synthetic_checks(seed: int) -> tuple[float, list[tuple[float, float]]]:
     """Change-point alarm starts per calm hour, and the share of 8, 6 and 4 sigma steps caught within 3 s."""
+
+def config_problem(config_json: str) -> str | None:
+    """None if the configuration can run, otherwise why it cannot."""
+
+def instrument_list() -> list[tuple[str, str | None, str]]:
+    """Symbol, leading Binance.com symbol and fee class of every pair."""
+
+class Fleet:
+    """Engines fed the same live lines, one per configuration."""
+
+    def __init__(self, configs: list[str], code_hash: str) -> None: ...
+    def feed_line(self, venue: str, line: str) -> bool:
+        """Feed one recorder-format line from "us" or "com". False when the line could not be read."""
+
+    def finish(self) -> list[str]:
+        """End every session and return the session files as JSON."""

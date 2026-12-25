@@ -1,0 +1,71 @@
+# sortaquant
+
+Can a small market maker still make money? A robot places paper orders on real Binance.US order books, and this repository keeps the record.
+
+Binance.US charges makers nothing until 15 January 2027, which makes this a good time to ask. The rule for the study is in [docs/STUDY.md](docs/STUDY.md). It was written before the confirmatory data exists, and a scheduled GitHub Actions workflow collects that data from the tag `{{tag}}` four times a day. Each session commits only its own results to the branch `results`.
+
+## What the exploratory tape says so far
+
+On the first {{chunk_count}} stretches of {{chunk_minutes}} minutes of recorded tape (not the confirmatory data), the plain maker with the strict queue rule made {{exploratory_bp}} basis points of what it traded, on {{exploratory_fills}} fills worth about {{exploratory_traded}} dollars of paper trading. One basis point is a hundredth of a percent. That is a loss, and it is the number the study is built to confirm or overturn. It is not a result.
+
+## Commands
+
+Install with [uv](https://docs.astral.sh/uv/) (it builds the Rust engine; you need a Rust toolchain):
+
+    uv sync
+
+All output below was produced by `scripts/capture_examples.sh`, and a test fails if this file and that output disagree.
+
+### record
+
+Saves both public streams as gzip files, one per venue and hour. No keys, no orders.
+
+```
+{{example_record}}
+```
+
+### replay
+
+Runs recorded files through one configuration and writes a session file.
+
+```
+{{example_replay}}
+```
+
+### live
+
+Reads both streams, runs every configuration the engine can build on paper at once, and writes one run file. At the end it replays the frames it saved, in a temporary folder, through each configuration and compares the result with what it wrote live. The frames are then deleted. The command fails if they differ.
+
+```
+{{example_live}}
+```
+
+### study
+
+Reads run files from a checkout of the `results` branch and prints the answer under the rule. This run was five minutes long, so the rule drops it (a session counts only if it lasted at least 45 minutes).
+
+```
+{{example_study}}
+```
+
+`sortaquant add` and `sortaquant final` are what the workflow uses to place a run file and to write the verdict once, after 15 January.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `engine/` | The Rust engine. No clock, no network, no files. |
+| `py/`, `python/sortaquant/` | Python package: replay, the live runner, statistics, the rule, the command line. |
+| `web/` | WebAssembly bindings. |
+| `schema/` | JSON Schema of the session file and `index.json`, generated from the Rust types. |
+| `docs/` | The study rule, and the coverage, power and exploratory numbers it quotes. |
+| `scripts/` | Checks, the scheduled session (`forward.sh`), publishing to `results`, and the scripts that make the numbers in `docs/`. |
+| `.github/workflows/forward.yml` | The schedule. Pinned actions, contents write permission only, no secrets, no manual trigger. |
+
+## Checks
+
+`scripts/check.sh` runs formatting, clippy, the Rust tests, the wasm build, ruff, mypy in strict mode and the Python tests. The raw tape is not published, so tests use a generated tape.
+
+## What is in the record and what is not
+
+The `results` branch holds fills, quotes per minute, markouts and feed health. It holds no raw market data, and none is published anywhere. The code has no keys and cannot place an order.

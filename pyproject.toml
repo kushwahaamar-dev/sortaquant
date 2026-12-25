@@ -6,13 +6,13 @@ readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Amar Kushwaha", email = "247959358+kushwahaamar-dev@users.noreply.github.com" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy>=1.26", "websockets>=13"]
 
 [project.scripts]
 sortaquant = "sortaquant.cli:main"
 
 [dependency-groups]
-dev = ["jsonschema>=4.23", "types-jsonschema", "maturin>=1.7,<2", "mypy>=1.13", "numpy>=1.26", "pytest>=8", "ruff>=0.8"]
+dev = ["jsonschema>=4.23", "types-jsonschema", "referencing", "pyyaml>=6", "types-pyyaml", "maturin>=1.7,<2", "mypy>=1.13", "numpy>=1.26", "pytest>=8", "ruff>=0.8"]
 
 [build-system]
 requires = ["maturin>=1.7,<2"]

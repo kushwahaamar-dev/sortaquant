@@ -1,0 +1,5 @@
+$ sortaquant study --results results_branch
+sessions counted 0 of 1, dropped: {'too short': 1}
+days 0
+
+Can't tell. No session that counts has been recorded yet.
