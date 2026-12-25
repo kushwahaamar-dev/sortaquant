@@ -1,0 +1,46 @@
+"""The rule of the study, in one place. docs/STUDY.md states the same values and a test compares the two."""
+
+STUDY_TAG = "study-1"
+FEE_CHANGE_US = 1_800_014_400_000_000
+"""2027-01-15 12:00 UTC, which is 7:00 in New York: Binance.US charges its new fees from then."""
+SESSION_MINUTES = 50
+SESSION_HOURS_UTC = (3, 9, 15, 21)
+"""Hours at which a session is scheduled; the workflow starts it a few minutes past the hour."""
+
+HEADLINE = "plain-strict-free"
+JANUARY = "plain-strict-jan"
+LEVEL = 0.95
+METHOD = "t"
+"""Student's t on days, from the ratio's per-day pulls. See docs/STUDY.md for the coverage test behind it."""
+ALPHA = 0.05
+"""Family error rate for the pair-by-pair table, held with Holm's procedure over the pairs that traded."""
+MIN_DAYS = 10
+"""Fewer days than this and the answer is "can't tell" whatever the interval says."""
+
+MIN_SESSION_US = 45 * 60 * 1_000_000
+MAX_STALE_SHARE = 0.10
+"""A session counts only if it lasted at least 45 minutes, the live replay matched, and the depth feed was lost for at most
+this share of pair-time."""
+
+COMPARISONS = (
+    ("leader-strict-free", "plain-strict-free"),
+    ("brain-strict-free", "plain-strict-free"),
+    ("brain-strict-free", "calm-strict-free"),
+    ("brain-strict-free", "coin-strict-free"),
+)
+"""Each pair is (A, B): how much better A did than B, on the same days."""
+
+WORDING = {
+    "yes": "Yes. Over {days} days the plain maker earned {bp:+.2f} basis points of the money it traded "
+    "(95% interval {lo:+.2f} to {hi:+.2f}), after fees and after selling off what it held. "
+    "{scope}",
+    "no": "No. Over {days} days the plain maker lost {loss:.2f} basis points of the money it traded "
+    "(95% interval {lo:+.2f} to {hi:+.2f}), after fees and after selling off what it held, and the whole interval is "
+    "below zero. {scope}",
+    "cant_tell": "Can't tell. Over {days} days the plain maker made {bp:+.2f} basis points of the money it traded "
+    "(95% interval {lo:+.2f} to {hi:+.2f}), and that interval {why}. {more}{scope}",
+}
+SCOPE = (
+    "This is paper money on Binance.US from {first} to {last}, with the strict queue rule, a 100 millisecond delay, "
+    "orders of 50 dollars, and making free of fees."
+)
