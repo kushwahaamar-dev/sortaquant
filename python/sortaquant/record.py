@@ -1,6 +1,7 @@
 """Records the public streams to gzip files, one per venue and UTC hour, in the format the engine replays.
 
-Each line is {"r": receive time in ns, "m": the raw message} or {"r": ..., "gap": reason} when a connection was lost or opened.
+Each line is {"r": receive time in ns, "m": the raw message} or {"r": ..., "gap": reason} when a connection
+was lost or opened.
 """
 
 import asyncio
@@ -28,7 +29,7 @@ class TapeSink(Sink):
                 current[1].close()
             path = self.folder / f"binance_{venue}" / f"{stamp}-{self.started}.jsonl.gz"
             path.parent.mkdir(parents=True, exist_ok=True)
-            current = (stamp, gzip.open(path, "at", compresslevel=5))
+            current = (stamp, gzip.open(path, "at", compresslevel=5))  # noqa: SIM115 - open until the hour changes
             self._open[venue] = current
         current[1].write(line + "\n")
 

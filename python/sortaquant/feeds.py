@@ -1,6 +1,7 @@
 """The two public streams, read-only: Binance.US for the books and trades, Binance.com for the leading price.
 
-Both come over one combined websocket each. A dropped connection is written down as a gap and reopened after a pause that
+Both come over one combined websocket each. A dropped connection is written down as a gap and reopened after
+a pause that
 doubles up to 30 seconds. Nothing here can place an order: the streams are public and the code has no keys.
 """
 
@@ -44,7 +45,7 @@ class Sink:
         return self._last_us
 
     def message(self, venue: str, raw: str) -> None:
-        self.line(venue, '{"r":%d,"m":%s}' % (self.stamp() * 1000, raw))
+        self.line(venue, f'{{"r":{self.stamp() * 1000},"m":{raw}}}')
 
     def gap(self, venue: str, reason: str) -> None:
         self.line(venue, json.dumps({"r": self.stamp() * 1000, "gap": reason[:200]}))

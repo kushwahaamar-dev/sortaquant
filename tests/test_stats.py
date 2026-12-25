@@ -20,7 +20,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.mark.parametrize(
     ("p", "df", "expected"),
-    [(0.975, 1, 12.7062), (0.975, 4, 2.7764), (0.975, 10, 2.2281), (0.975, 20, 2.0860), (0.995, 9, 3.2498), (0.9, 2, 1.8856)],
+    [
+        (0.975, 1, 12.7062),
+        (0.975, 4, 2.7764),
+        (0.975, 10, 2.2281),
+        (0.975, 20, 2.0860),
+        (0.995, 9, 3.2498),
+        (0.9, 2, 1.8856),
+    ],
 )
 def test_t_quantile_matches_published_tables(p: float, df: int, expected: float) -> None:
     assert t_quantile(p, df) == pytest.approx(expected, abs=5e-4)
@@ -84,8 +91,10 @@ def test_every_made_up_world_is_reproducible() -> None:
 
 @pytest.mark.parametrize("days", [5, 10, 21])
 def test_the_rule_interval_holds_its_promise_at_each_number_of_days(days: int) -> None:
-    """With the day-to-day carry-over the rule allows for (0.3, here 0.4 to be unkind), tails as heavy as t with 3 degrees of
-    freedom, 95% intervals must cover between 92% and 98% of the time. 1,500 runs give a standard error under 0.6 points."""
+    """With the day-to-day carry-over the rule allows for (0.3, here 0.4 to be unkind), tails as heavy as t
+    with 3 degrees of
+    freedom, 95% intervals must cover between 92% and 98% of the time. 1,500 runs give a standard error
+    under 0.6 points."""
     result = coverage(World(phi=0.4, heavy_tails=True), days, 1500, rule.METHOD, seed=11)
     assert 0.92 <= result.covered <= 0.98, result
 

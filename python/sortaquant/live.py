@@ -1,7 +1,10 @@
-"""The live runner: reads both streams, runs every configuration on paper at once, and checks itself at the end.
+"""The live runner: reads both streams, runs every configuration on paper at once, and checks itself at the
+end.
 
-All raw frames go to a temporary folder as they arrive, in the recorder's format. When the time is up each configuration is
-replayed from those frames and its session file must match the one made live, byte for byte. The frames are then deleted;
+All raw frames go to a temporary folder as they arrive, in the recorder's format. When the time is up each
+configuration is
+replayed from those frames and its session file must match the one made live, byte for byte. The frames are
+then deleted;
 only results leave this module.
 """
 
@@ -11,7 +14,7 @@ import heapq
 import json
 import tempfile
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import IO
@@ -32,7 +35,8 @@ class LiveSink(Sink):
         self.fleet = fleet
         self.paths = {venue: folder / f"{venue}.jsonl.gz" for venue in ENDPOINTS}
         self._files: dict[str, IO[str]] = {
-            venue: gzip.open(path, "wt", compresslevel=1) for venue, path in self.paths.items()
+            venue: gzip.open(path, "wt", compresslevel=1)  # noqa: SIM115 - open until close()
+            for venue, path in self.paths.items()
         }
         self.counts = dict.fromkeys(ENDPOINTS, 0)
         self.unreadable = 0
@@ -59,11 +63,17 @@ def verify(configs: dict[str, str], live: dict[str, str], code_hash: str, sink: 
     with ProcessPoolExecutor(max_workers=REPLAY_PROCESSES) as pool:
         replayed = list(pool.map(_replay, jobs))
     differs = [name for name, again in zip(configs, replayed, strict=True) if again != live[name]]
-    return {"configs": len(configs), "frames": dict(sink.counts), "identical": not differs, "differs": differs}
+    return {
+        "configs": len(configs),
+        "frames": dict(sink.counts),
+        "identical": not differs,
+        "differs": differs,
+    }
 
 
 def tape_lines(paths: list[str]) -> Iterator[tuple[int, str]]:
-    """(receive time in microseconds, line) from recorded files. A file cut off in the middle just ends there."""
+    """(receive time in microseconds, line) from recorded files. A file cut off in the middle just ends
+    there."""
     for path in paths:
         try:
             with gzip.open(path, "rt") as file:
@@ -89,7 +99,7 @@ async def _watch(sink: LiveSink, seconds: float) -> None:
         print(f"{spent / 60:5.1f} min  frames us={sink.counts['us']} com={sink.counts['com']}", flush=True)
 
 
-async def _collect(sink: LiveSink, seconds: float, urls: dict[str, str | None]) -> None:
+async def _collect(sink: LiveSink, seconds: float, urls: Mapping[str, str | None]) -> None:
     pumps = [asyncio.create_task(pump(venue, sink, urls.get(venue))) for venue in ENDPOINTS]
     try:
         await _watch(sink, seconds)
@@ -102,7 +112,7 @@ async def _collect(sink: LiveSink, seconds: float, urls: dict[str, str | None]) 
 def run_live(
     minutes: float,
     code_hash: str,
-    urls: dict[str, str | None] | None = None,
+    urls: Mapping[str, str | None] | None = None,
     tape: tuple[list[str], list[str]] | None = None,
 ) -> JsonDict:
     """One session: the run file as a dict. `tape` swaps the streams for recorded files."""

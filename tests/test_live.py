@@ -76,7 +76,8 @@ def frames(lines: list[str]) -> list[str]:
 
 
 class FakeExchange:
-    """Serves recorded frames on two local ports. The first Binance.US connection is cut after a few frames."""
+    """Serves recorded frames on two local ports. The first Binance.US connection is cut after a few
+    frames."""
 
     def __init__(self, us: list[str], com: list[str]) -> None:
         self.ports = dict(zip(("us", "com"), free_ports(2), strict=True))

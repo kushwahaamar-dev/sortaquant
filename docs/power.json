@@ -1,0 +1,124 @@
+{
+ "chunk_minutes": 10,
+ "chunks": 6,
+ "chunk_bp": [
+  -2.36,
+  -2.393,
+  -2.536,
+  -2.638,
+  -2.292,
+  -2.047
+ ],
+ "chunk_sd_bp": 0.205,
+ "day_noise_sd_bp": 0.046,
+ "reps": 600,
+ "mde": [
+  {
+   "drift_sd_bp": 0.25,
+   "days": 5,
+   "mde_bp": 0.451
+  },
+  {
+   "drift_sd_bp": 0.25,
+   "days": 10,
+   "mde_bp": 0.451
+  },
+  {
+   "drift_sd_bp": 0.25,
+   "days": 15,
+   "mde_bp": 0.451
+  },
+  {
+   "drift_sd_bp": 0.25,
+   "days": 19,
+   "mde_bp": 0.451
+  },
+  {
+   "drift_sd_bp": 0.25,
+   "days": 21,
+   "mde_bp": 0.451
+  },
+  {
+   "drift_sd_bp": 0.5,
+   "days": 5,
+   "mde_bp": 0.901
+  },
+  {
+   "drift_sd_bp": 0.5,
+   "days": 10,
+   "mde_bp": 0.651
+  },
+  {
+   "drift_sd_bp": 0.5,
+   "days": 15,
+   "mde_bp": 0.651
+  },
+  {
+   "drift_sd_bp": 0.5,
+   "days": 19,
+   "mde_bp": 0.651
+  },
+  {
+   "drift_sd_bp": 0.5,
+   "days": 21,
+   "mde_bp": 0.651
+  },
+  {
+   "drift_sd_bp": 1.0,
+   "days": 5,
+   "mde_bp": 1.803
+  },
+  {
+   "drift_sd_bp": 1.0,
+   "days": 10,
+   "mde_bp": 1.303
+  },
+  {
+   "drift_sd_bp": 1.0,
+   "days": 15,
+   "mde_bp": 1.053
+  },
+  {
+   "drift_sd_bp": 1.0,
+   "days": 19,
+   "mde_bp": 1.053
+  },
+  {
+   "drift_sd_bp": 1.0,
+   "days": 21,
+   "mde_bp": 1.053
+  },
+  {
+   "drift_sd_bp": 2.0,
+   "days": 5,
+   "mde_bp": 3.605
+  },
+  {
+   "drift_sd_bp": 2.0,
+   "days": 10,
+   "mde_bp": 2.605
+  },
+  {
+   "drift_sd_bp": 2.0,
+   "days": 15,
+   "mde_bp": 2.105
+  },
+  {
+   "drift_sd_bp": 2.0,
+   "days": 19,
+   "mde_bp": 2.105
+  },
+  {
+   "drift_sd_bp": 2.0,
+   "days": 21,
+   "mde_bp": 1.855
+  }
+ ],
+ "share_of_runs_saying_no_when_the_edge_is_minus_2_4_bp_and_drift_is_1_bp": {
+  "5": 0.925,
+  "10": 0.9866666666666667,
+  "15": 0.9916666666666667,
+  "19": 0.9966666666666667,
+  "21": 0.995
+ }
+}

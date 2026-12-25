@@ -5,7 +5,8 @@
     summary.json, SUMMARY.md        the answer so far, rebuilt from the run files every time
     FINAL.md                        the verdict, written once when the study window has closed
 
-Everything except `sessions/` and FINAL.md is derived, so two runs that race can each rebuild it from the files on disk.
+Everything except `sessions/` and FINAL.md is derived, so two runs that race can each rebuild it from the
+files on disk.
 """
 
 import json

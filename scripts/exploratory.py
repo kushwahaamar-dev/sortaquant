@@ -1,6 +1,7 @@
 """Replays recorded tape in short chunks, each as its own fresh session, and writes docs/exploratory.json.
 
-The chunks are the only data the study's power argument rests on. They are development data: the rule is written with
+The chunks are the only data the study's power argument rests on. They are development data: the rule is
+written with
 them in view and the confirmatory sessions are not.
 
     uv run python scripts/exploratory.py --us <files> --com <files> [--chunk-minutes 10]
@@ -14,21 +15,18 @@ from pathlib import Path
 from sortaquant import replay_lines
 from sortaquant.live import tape_lines
 from sortaquant.rule import HEADLINE
-from sortaquant.runfile import matrix
+from sortaquant.runfile import JsonDict, matrix
 
 CODE_HASH = "exploratory"
 
 
-def chunk_stats(session: dict[str, object]) -> dict[str, float]:
+def chunk_stats(session: JsonDict) -> dict[str, float]:
     pairs = session["pairs"]
-    net = sum(float(p["net_quote"]) for p in pairs)  # type: ignore[attr-defined,union-attr]
-    traded = sum(
-        float(f["price"]) * float(f["qty"]) for f in session["fills"] if f["kind"] == "maker"  # type: ignore[attr-defined,union-attr]
-    )
+    makers = [f for f in session["fills"] if f["kind"] == "maker"]
     return {
-        "net_quote": net,
-        "traded_quote": traded,
-        "maker_fills": sum(p["maker_fills"] for p in pairs),  # type: ignore[attr-defined,union-attr]
+        "net_quote": sum(float(p["net_quote"]) for p in pairs),
+        "traded_quote": sum(float(f["price"]) * float(f["qty"]) for f in makers),
+        "maker_fills": sum(p["maker_fills"] for p in pairs),
     }
 
 
@@ -57,7 +55,10 @@ def main() -> None:
         stats["start_us"] = first + index * size_us
         chunks.append(stats)
         print(stats, flush=True)
-    args.out.write_text(json.dumps({"config": HEADLINE, "chunk_minutes": args.chunk_minutes, "chunks": chunks}, indent=1) + "\n")
+    args.out.write_text(
+        json.dumps({"config": HEADLINE, "chunk_minutes": args.chunk_minutes, "chunks": chunks}, indent=1)
+        + "\n"
+    )
 
 
 if __name__ == "__main__":

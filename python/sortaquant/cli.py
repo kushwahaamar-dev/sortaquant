@@ -39,7 +39,10 @@ def _live(args: argparse.Namespace) -> int:
     check = run["check"]
     print(f"wrote {args.out}")
     print(f"configurations run {check['configs']}, skipped {len(run['skipped'])}, frames {check['frames']}")
-    print("replay from the saved frames gave " + ("the same session files" if check["identical"] else f"DIFFERENT files for {check['differs']}"))
+    print(
+        "replay from the saved frames gave "
+        + ("the same session files" if check["identical"] else f"DIFFERENT files for {check['differs']}")
+    )
     return 0 if check["identical"] else 1
 
 
@@ -79,7 +82,9 @@ def main(argv: list[str] | None = None) -> int:
 
     replay = commands.add_parser("replay", help="replay recorded files through one configuration")
     replay.add_argument("--us", nargs="+", required=True, help="Binance.US files, or patterns, in time order")
-    replay.add_argument("--com", nargs="+", required=True, help="Binance.com files, or patterns, in time order")
+    replay.add_argument(
+        "--com", nargs="+", required=True, help="Binance.com files, or patterns, in time order"
+    )
     replay.add_argument("--config", type=Path, help="configuration as JSON; defaults to the plain strategy")
     replay.add_argument("--code-hash", required=True, help="git commit of the code being run")
     replay.add_argument("--out", type=Path, required=True)

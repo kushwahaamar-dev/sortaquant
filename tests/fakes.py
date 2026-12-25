@@ -26,12 +26,14 @@ def make_run(
                 "config": {},
                 "config_hash": "c" * 64,
                 "pairs": [
-                    {"symbol": s, "maker_fills": 5, "net_quote": str(net[s]), "trade_id_holes": 0} for s in net
+                    {"symbol": s, "maker_fills": 5, "net_quote": str(net[s]), "trade_id_holes": 0}
+                    for s in net
                 ],
                 "summary": {
                     "fills": {s: {"maker": {"n": 5, "notional": traded[s]}} for s in net},
                     "quoting": {
-                        s: {"minutes": minutes, "stale_us": int(stale_share * (end_us - start_us))} for s in net
+                        s: {"minutes": minutes, "stale_us": int(stale_share * (end_us - start_us))}
+                        for s in net
                     },
                 },
             }
@@ -47,7 +49,12 @@ def make_run(
         "markout_horizons_us": [100_000, 1_000_000, 5_000_000, 30_000_000, 300_000_000],
         "feed": [],
         "bad_lines": 0,
-        "check": {"configs": len(names), "frames": {"us": 1, "com": 1}, "identical": identical, "differs": []},
+        "check": {
+            "configs": len(names),
+            "frames": {"us": 1, "com": 1},
+            "identical": identical,
+            "differs": [],
+        },
         "skipped": {},
         "runs": runs,
     }

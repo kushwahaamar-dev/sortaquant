@@ -25,7 +25,14 @@ def remote(tmp_path: Path) -> Path:
 
 
 def env_for(remote: Path, **extra: str) -> dict[str, str]:
-    return {**os.environ, "REMOTE": remote.as_uri(), "CODE_HASH": "tag", "SORTAQUANT": str(REAL), "PUBLISH_PAUSE": "0", **extra}
+    return {
+        **os.environ,
+        "REMOTE": remote.as_uri(),
+        "CODE_HASH": "tag",
+        "SORTAQUANT": str(REAL),
+        "PUBLISH_PAUSE": "0",
+        **extra,
+    }
 
 
 def run_file(tmp_path: Path, name: str, day: int, hour: int = 3) -> Path:
@@ -44,7 +51,10 @@ def results_of(remote: Path, tmp_path: Path) -> Path:
 
 def publish(remote: Path, *args: str, **extra: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(ROOT / "scripts/publish_result.sh"), *args], env=env_for(remote, **extra), capture_output=True, text=True
+        [str(ROOT / "scripts/publish_result.sh"), *args],
+        env=env_for(remote, **extra),
+        capture_output=True,
+        text=True,
     )
 
 
@@ -53,7 +63,10 @@ def test_the_first_run_creates_the_branch(remote: Path, tmp_path: Path) -> None:
     assert done.returncode == 0, done.stderr
     clone = results_of(remote, tmp_path)
     assert (clone / "sessions/2027/01/01/0300.json").exists()
-    assert json.loads((clone / "index.json").read_text())["sessions"][0]["path"] == "sessions/2027/01/01/0300.json"
+    assert (
+        json.loads((clone / "index.json").read_text())["sessions"][0]["path"]
+        == "sessions/2027/01/01/0300.json"
+    )
     assert (clone / "summary.json").exists()
     assert git("log", "--format=%an", cwd=clone).strip() == "sortaquant forward"
 
@@ -80,7 +93,9 @@ def test_two_runs_publishing_at_once_both_land(remote: Path, tmp_path: Path) -> 
 def test_a_push_that_loses_the_race_is_repeated_from_a_fresh_copy(remote: Path, tmp_path: Path) -> None:
     marker = tmp_path / "rejected-once"
     hook = remote / "hooks" / "pre-receive"
-    hook.write_text(f'#!/bin/sh\nif [ ! -e "{marker}" ]; then touch "{marker}"; echo "stale" >&2; exit 1; fi\n')
+    hook.write_text(
+        f'#!/bin/sh\nif [ ! -e "{marker}" ]; then touch "{marker}"; echo "stale" >&2; exit 1; fi\n'
+    )
     hook.chmod(0o755)
     done = publish(remote, "add", str(run_file(tmp_path, "a.json", 0)))
     assert done.returncode == 0 and "attempt 2" in done.stdout, done.stdout + done.stderr
@@ -112,7 +127,9 @@ exec "$REAL_SORTAQUANT" "$@"
 """
 
 
-def forward(remote: Path, tmp_path: Path, now: int, status: int = 0) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+def forward(
+    remote: Path, tmp_path: Path, now: int, status: int = 0
+) -> tuple[subprocess.CompletedProcess[str], list[str]]:
     stub = tmp_path / "stub.sh"
     stub.write_text(STUB)
     stub.chmod(0o755)
@@ -144,7 +161,9 @@ def test_forward_publishes_a_failed_check_and_still_fails(remote: Path, tmp_path
     assert (results_of(remote, tmp_path) / "sessions/2027/01/01/0300.json").exists()
 
 
-def test_forward_after_the_window_publishes_the_verdict_once_and_runs_nothing(remote: Path, tmp_path: Path) -> None:
+def test_forward_after_the_window_publishes_the_verdict_once_and_runs_nothing(
+    remote: Path, tmp_path: Path
+) -> None:
     done, calls = forward(remote, tmp_path, now=rule.FEE_CHANGE_US // 1_000_000 + 3 * 3600)
     assert done.returncode == 0, done.stderr
     assert not any(call.startswith("live") for call in calls)
@@ -153,7 +172,9 @@ def test_forward_after_the_window_publishes_the_verdict_once_and_runs_nothing(re
     assert again.returncode == 0 and "nothing to publish" in again.stdout
 
 
-def test_a_session_that_could_not_finish_before_the_fees_change_is_not_started(remote: Path, tmp_path: Path) -> None:
+def test_a_session_that_could_not_finish_before_the_fees_change_is_not_started(
+    remote: Path, tmp_path: Path
+) -> None:
     done, calls = forward(remote, tmp_path, now=rule.FEE_CHANGE_US // 1_000_000 - 54 * 60)
     assert done.returncode == 0 and not any(call.startswith("live") for call in calls)
 

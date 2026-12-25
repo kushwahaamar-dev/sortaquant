@@ -1,0 +1,42 @@
+name: forward
+
+# The confirmatory study. Four sessions a day, each running the code of the tag study-1 against the live public streams
+# with paper money, until 15 January 2027. Each session commits its own result file to the branch `results`.
+# There is no manual trigger on purpose: a run nobody scheduled would be a run someone chose.
+on:
+  schedule:
+    - cron: "7 3,9,15,21 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forward
+  cancel-in-progress: false
+
+jobs:
+  session:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/tags/study-1
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Build the engine
+        run: uv sync --frozen
+
+      - name: Run the session and publish its result
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export CODE_HASH="$(git rev-parse HEAD)"
+          export REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          scripts/forward.sh

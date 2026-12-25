@@ -27,6 +27,23 @@ def test_a_clearly_losing_maker_gets_no_and_the_words_follow_the_rule() -> None:
     assert summary["verdict"] == "no"
     assert summary["verdict_text"].startswith("No. Over 15 days the plain maker lost 2.")
     assert "Binance.US from 1 January 2027 to 15 January 2027" in summary["verdict_text"]
+    assert summary["generous"] is None
+
+
+def test_a_loss_that_vanishes_under_the_generous_queue_rule_is_not_a_no() -> None:
+    names = ("plain-strict-free", "plain-touch-free")
+    traded = {"BTCUSD": 10_000.0}
+    rng = np.random.default_rng(2)
+    runs = []
+    for d in range(15):
+        strict = {"BTCUSD": (-2.4 + 0.3 * rng.standard_normal()) / 1e4 * 10_000}
+        touch = {"BTCUSD": (0.0 + 0.3 * rng.standard_normal()) / 1e4 * 10_000}
+        run = make_run(START_US + d * DAY_US, strict, traded, names)
+        run["runs"][1]["pairs"][0]["net_quote"] = str(touch["BTCUSD"])
+        runs.append(run)
+    summary = summarize(runs)
+    assert summary["verdict"] == "cant_tell"
+    assert "more generous guess about the queue" in summary["verdict_text"]
 
 
 def test_a_clearly_winning_maker_gets_yes() -> None:
@@ -61,7 +78,9 @@ def test_dropped_sessions_are_counted_by_reason_and_never_replaced() -> None:
         "too short": day_run(2, 1.0, minutes=20),
         "feed lost too long": day_run(3, 1.0, stale_share=0.5),
         "other code": day_run(4, 1.0, code_hash="someone else"),
-        "after the fee change": make_run(rule.FEE_CHANGE_US + 3_600_000_000, {"BTCUSD": 1.0}, {"BTCUSD": 1.0}),
+        "after the fee change": make_run(
+            rule.FEE_CHANGE_US + 3_600_000_000, {"BTCUSD": 1.0}, {"BTCUSD": 1.0}
+        ),
         "no headline run": day_run(5, 1.0, names=("plain-strict-jan",)),
     }
     for reason, run in cases.items():

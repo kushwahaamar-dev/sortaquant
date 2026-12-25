@@ -1,6 +1,7 @@
-"""How often the study's intervals hold the truth on made-up days, at 5, 10 and 21 days. Writes docs/coverage.json.
+"""How often the study's intervals hold the truth on made-up days, at 5, 10 and 21 days. Writes
+docs/coverage.json.
 
-    uv run python scripts/coverage.py [--reps 4000]
+uv run python scripts/coverage.py [--reps 4000]
 """
 
 import argparse

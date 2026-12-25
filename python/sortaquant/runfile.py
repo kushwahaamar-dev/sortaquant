@@ -1,7 +1,9 @@
 """The file one scheduled run commits: every configuration's result for the same 50 minutes of market.
 
-One configuration, the headline (`plain`, strict queue, free making), keeps its full session: every fill with its markouts and
-every minute row. The others keep per-pair totals and sums of markouts, which is what the statistics need and keeps a run
+One configuration, the headline (`plain`, strict queue, free making), keeps its full session: every fill
+with its markouts and
+every minute row. The others keep per-pair totals and sums of markouts, which is what the statistics need
+and keeps a run
 file to a few megabytes. Raw market data is never in it.
 """
 
@@ -69,7 +71,8 @@ def summarize(session: JsonDict) -> JsonDict:
     quoting: dict[str, JsonDict] = {}
     for minute in session["minutes"]:
         entry = quoting.setdefault(
-            minute["pair"], {"minutes": 0, "bid_quote_us": 0, "ask_quote_us": 0, "stale_us": 0, "orders_sent": 0}
+            minute["pair"],
+            {"minutes": 0, "bid_quote_us": 0, "ask_quote_us": 0, "stale_us": 0, "orders_sent": 0},
         )
         entry["minutes"] += 1
         for key in ("bid_quote_us", "ask_quote_us", "stale_us", "orders_sent"):
@@ -77,9 +80,7 @@ def summarize(session: JsonDict) -> JsonDict:
     return {"fills": pairs, "quoting": quoting}
 
 
-def build_run(
-    sessions: dict[str, str], skipped: dict[str, str], check: JsonDict, code_hash: str
-) -> JsonDict:
+def build_run(sessions: dict[str, str], skipped: dict[str, str], check: JsonDict, code_hash: str) -> JsonDict:
     """The run file from each configuration's session JSON, as the engine wrote it."""
     parsed = {name: json.loads(text) for name, text in sessions.items()}
     reference = parsed.get(HEADLINE) or next(iter(parsed.values()))
@@ -125,7 +126,8 @@ def _civil(days: int) -> tuple[int, int, int]:
 
 
 def session_path(start_us: int) -> str:
-    """Where a run that started at `start_us` goes on the results branch (the same rule as the engine's layout)."""
+    """Where a run that started at `start_us` goes on the results branch (the same rule as the engine's
+    layout)."""
     seconds = start_us // 1_000_000
     year, month, day = _civil(seconds // 86_400)
     minute_of_day = seconds % 86_400 // 60

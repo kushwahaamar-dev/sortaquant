@@ -1,9 +1,10 @@
-"""Intervals and tests for the study. The unit is a UTC day: money earned and money traded are added up per day,
+"""Intervals and tests for the study. The unit is a UTC day: money earned and money traded are added up per
+day,
 and everything below treats the days as the sample. See docs/STUDY.md for why."""
 
 import math
-from functools import lru_cache
 from dataclasses import dataclass
+from functools import cache
 
 import numpy as np
 from numpy.typing import NDArray
@@ -13,7 +14,8 @@ Floats = NDArray[np.float64]
 BP = 1e4
 DEPENDENCE = 0.3
 ALLOWANCE = math.sqrt((1 + DEPENDENCE) / (1 - DEPENDENCE))
-"""Standard errors are widened as if each day's pull were an AR(1) series with this carry-over from day to day."""
+"""Standard errors are widened as if each day's pull were an AR(1) series with this carry-over from day to
+day."""
 
 
 def _betacf(a: float, b: float, x: float) -> float:
@@ -49,7 +51,9 @@ def _inc_beta(a: float, b: float, x: float) -> float:
         return 0.0
     if x >= 1.0:
         return 1.0
-    front = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x))
+    front = math.exp(
+        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b) + a * math.log(x) + b * math.log1p(-x)
+    )
     if x < (a + 1) / (a + b + 2):
         return front * _betacf(a, b, x) / a
     return 1.0 - front * _betacf(b, a, 1.0 - x) / b
@@ -63,7 +67,7 @@ def t_cdf(x: float, df: float) -> float:
     return 1.0 - tail if x > 0 else tail
 
 
-@lru_cache(maxsize=None)
+@cache
 def t_quantile(p: float, df: float) -> float:
     """The x with P(T <= x) = p, found by bisection."""
     if not 0.0 < p < 1.0:
@@ -108,7 +112,9 @@ def _check(*arrays: Floats) -> None:
         raise ValueError("no money was traded")
 
 
-def _estimate(ratio: float, pulls: Floats, level: float, method: str, rng: np.random.Generator | None) -> Estimate:
+def _estimate(
+    ratio: float, pulls: Floats, level: float, method: str, rng: np.random.Generator | None
+) -> Estimate:
     days = len(pulls)
     se = _standard_error(pulls, method)
     tstat = ratio / se if se > 0 else math.copysign(math.inf, ratio)
@@ -147,7 +153,8 @@ def ratio_estimate(
 ) -> Estimate:
     """Net basis points per unit traded over all the days, with a two-sided interval.
 
-    `net` is money earned per day and `traded` is money traded per day. The interval comes from each day's pull on the ratio,
+    `net` is money earned per day and `traded` is money traded per day. The interval comes from each day's
+    pull on the ratio,
     treated as a sample of days: Student's t ("t") or resampling days ("boot").
     """
     _check(net, traded)

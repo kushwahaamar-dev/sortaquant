@@ -1,7 +1,10 @@
-"""Made-up days for testing the statistics: how often an interval holds the truth, and how small an edge a few weeks can show.
+"""Made-up days for testing the statistics: how often an interval holds the truth, and how small an edge a
+few weeks can show.
 
-The made-up days have what real ones are expected to have: volume that comes in streaks, an edge that drifts from day to day
-and is worse on busy days, and tails heavier than a bell curve. None of it is estimated from data; the settings are stated
+The made-up days have what real ones are expected to have: volume that comes in streaks, an edge that drifts
+from day to day
+and is worse on busy days, and tails heavier than a bell curve. None of it is estimated from data; the
+settings are stated
 wherever a result is quoted.
 """
 
@@ -19,7 +22,8 @@ class World:
     phi: float = 0.4
     """Day-to-day carry-over of both volume and edge, as in an AR(1) series."""
     heavy_tails: bool = True
-    """Student's t with 3 degrees of freedom for the edge shocks, instead of normal. Volume stays log-normal."""
+    """Student's t with 3 degrees of freedom for the edge shocks, instead of normal. Volume stays log-
+    normal."""
     edge_bp: float = 0.0
     drift_sd_bp: float = 1.0
     """How far the edge wanders from day to day, as a standard deviation."""
@@ -33,8 +37,8 @@ class World:
 
 def _shocks(rng: np.random.Generator, shape: tuple[int, ...], heavy: bool) -> Floats:
     if heavy:
-        return rng.standard_t(3, size=shape) / np.sqrt(3.0)
-    return rng.standard_normal(shape)
+        return np.asarray(rng.standard_t(3, size=shape) / np.sqrt(3.0), dtype=np.float64)
+    return np.asarray(rng.standard_normal(shape), dtype=np.float64)
 
 
 def _ar1(shocks: Floats, phi: float) -> Floats:
@@ -48,15 +52,18 @@ def _ar1(shocks: Floats, phi: float) -> Floats:
 
 
 def make_days(rng: np.random.Generator, world: World, days: int, series: int = 1) -> tuple[Floats, Floats]:
-    """`series` independent runs of `days` days: (money earned, money traded), each of shape (series, days)."""
+    """`series` independent runs of `days` days: (money earned, money traded), each of shape (series,
+    days)."""
     shape = (series, days)
     volume_shock = _shocks(rng, shape, heavy=False)
     edge_shock = world.busy_day_corr * volume_shock + np.sqrt(1 - world.busy_day_corr**2) * _shocks(
         rng, shape, world.heavy_tails
     )
     traded = np.exp(world.volume_sd * _ar1(volume_shock, world.phi))
-    edge = world.edge_bp + world.drift_sd_bp * _ar1(edge_shock, world.phi) + world.noise_sd_bp * _shocks(
-        rng, shape, world.heavy_tails
+    edge = (
+        world.edge_bp
+        + world.drift_sd_bp * _ar1(edge_shock, world.phi)
+        + world.noise_sd_bp * _shocks(rng, shape, world.heavy_tails)
     )
     return edge / 1e4 * traded, traded
 
@@ -79,7 +86,8 @@ class Coverage:
 def coverage(
     world: World, days: int, reps: int, method: str = "t", level: float = 0.95, seed: int = 0
 ) -> Coverage:
-    """How often the interval from `ratio_estimate` holds the true value, over `reps` made-up runs of `days` days."""
+    """How often the interval from `ratio_estimate` holds the true value, over `reps` made-up runs of `days`
+    days."""
     rng = np.random.default_rng(seed)
     truth = true_edge_bp(world)
     net, traded = make_days(rng, world, days, series=reps)
