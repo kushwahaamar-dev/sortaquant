@@ -26,16 +26,6 @@ class RegimeState(Enum):
     R3_HIGHVOL = 2
     R4_BREAK = 3
 
-    @property
-    def label(self) -> str:
-        names = {
-            RegimeState.R1_CALM: "Calm / Mean-Reverting",
-            RegimeState.R2_TRENDING: "Trending / Informed",
-            RegimeState.R3_HIGHVOL: "High-Vol / Stress",
-            RegimeState.R4_BREAK: "Structural Break / Flash Crash",
-        }
-        return names[self]
-
 
 @dataclass(frozen=True)
 class BookLevel:

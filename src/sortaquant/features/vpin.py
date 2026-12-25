@@ -40,32 +40,15 @@ class VPINEstimator:
         self._current_bucket = VPINBucket(bucket_size)
         self._completed_buckets: Deque[VPINBucket] = deque()
         self._total_imbalance: float = 0.0
-        self._last_price: Optional[float] = None
-        self._last_side: Side = Side.BUY
 
     def add_trade(self, trade: Trade) -> Optional[float]:
         """Processes an incoming trade. Returns current VPIN if ready."""
-        trade_side = trade.side
-        if trade_side is None:
-            if self._last_price is not None:
-                if trade.price > self._last_price:
-                    trade_side = Side.BUY
-                elif trade.price < self._last_price:
-                    trade_side = Side.SELL
-                else:
-                    trade_side = self._last_side
-            else:
-                trade_side = Side.BUY
-
-        self._last_price = trade.price
-        self._last_side = trade_side
-
         remaining_vol = trade.size
         while remaining_vol > 1e-9:
             space_left = self.bucket_size - self._current_bucket.total_volume
             vol_to_add = min(remaining_vol, space_left)
 
-            if trade_side == Side.BUY:
+            if trade.side == Side.BUY:
                 self._current_bucket.buy_volume += vol_to_add
             else:
                 self._current_bucket.sell_volume += vol_to_add

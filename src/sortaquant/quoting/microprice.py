@@ -13,11 +13,7 @@ class FairValueEstimator:
 
     def compute_micro_price(self, bbo: BBO) -> float:
         """Stoikov (2018) micro-price: M + ((V_b - V_a)/(V_b + V_a)) * (Spread / 2)."""
-        tot_vol = bbo.bid_size + bbo.ask_size
-        if tot_vol <= 1e-12:
-            return bbo.mid_price
-        imbalance = (bbo.bid_size - bbo.ask_size) / tot_vol
-        return bbo.mid_price + imbalance * (bbo.spread * 0.5)
+        return bbo.micro_price
 
     def estimate_fair_value(self, bbo: BBO, ofi_value: float = 0.0) -> float:
         """Computes v_hat = MicroPrice + beta_OFI * OFI."""

@@ -9,7 +9,7 @@
 ## Phase 2: Microstructure Feature Extraction (Day 1-2)
 - [x] **Task 2.1**: Bipower Variation Volatility (`sortaquant/features/bipower.py`): Jump-robust continuous volatility estimator (Barndorff-Nielsen & Shephard 2004).
 - [x] **Task 2.2**: Order Flow Imbalance (`sortaquant/features/ofi.py`): Level-1 & multi-level OFI (Cont, Kukanov, Stoikov 2014).
-- [x] **Task 2.3**: VPIN (`sortaquant/features/vpin.py`): Volume-bucketed toxicity index with tick-rule trade classification.
+- [x] **Task 2.3**: VPIN (`sortaquant/features/vpin.py`): Volume-bucketed toxicity index classified by the trade aggressor side.
 - [x] **Task 2.4**: Multi-horizon Variance Ratio (`sortaquant/features/variance_ratio.py`): Lo-MacKinlay mean-reversion test.
 - [x] **Task 2.5**: Hawkes Self-Exciting Process (`sortaquant/features/hawkes.py`): Fast branching ratio $n = \alpha/\beta$ for trade clusters.
 - [x] **Test Suite 2**: `tests/test_features.py`.

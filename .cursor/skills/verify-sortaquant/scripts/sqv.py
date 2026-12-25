@@ -71,6 +71,8 @@ def cmd_doctor(_args: argparse.Namespace) -> None:
     import importlib.metadata
 
     import sortaquant
+
+    # These imports are the check: a missing class raises ImportError.
     from sortaquant.adapters.replay import MarketReplayAdapter
     from sortaquant.risk.governor import DeterministicRiskGovernor
     from sortaquant.sim.simulator import TickSimulator
@@ -86,15 +88,6 @@ def cmd_doctor(_args: argparse.Namespace) -> None:
         problems.append(f"hello() returned {hello!r}")
     if sys.version_info < (3, 11):
         problems.append(f"python {py} is below 3.11")
-    for label, obj in (
-        ("TickSimulator", TickSimulator),
-        ("MarketReplayAdapter", MarketReplayAdapter),
-        ("Gate1HurdleValidator", Gate1HurdleValidator),
-        ("DeterministicRiskGovernor", DeterministicRiskGovernor),
-    ):
-        if obj is None:
-            problems.append(f"missing {label}")
-
     payload = {
         "ok": not problems,
         "package": "sortaquant",
