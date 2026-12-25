@@ -18,6 +18,9 @@ struct Order {
     ahead: Fx,
     /// The size the book last showed at the price, adjusted for trades. Pro rata compares new frames with it.
     seen: Fx,
+    /// How much a shrinking book took off `ahead` in the last moments. A trade that follows can be the cause.
+    credit: Fx,
+    credit_until: Ts,
     active_at: Ts,
     cancel_at: Option<Ts>,
 }
@@ -92,6 +95,11 @@ fn slot_index(side: Side) -> usize {
 }
 
 const SIDES: [Side; 2] = [Side::Buy, Side::Sell];
+
+/// A trade and the book message that shows its effect come from the exchange in one burst, but the recorder
+/// can write them in either order. On the tape, 99.6 % of the book moves that came before the trade that
+/// caused them came within 50 ms of it.
+const SAME_BURST: Ts = 100_000;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Due {
@@ -267,14 +275,14 @@ impl Engine {
                     p.book.apply_depth(ts, bids, asks);
                     p.fresh = true;
                     p.last_depth = Some(ts);
-                    p.observe_book();
+                    p.observe_book(ts);
                 });
                 self.decide(pair);
             }
             Event::Bbo { pair, bid, ask, .. } => {
                 self.with_pair(pair, ts, |p, _| {
                     p.book.apply_bbo(ts, bid, ask);
-                    p.observe_book();
+                    p.observe_book(ts);
                 });
                 self.decide(pair);
             }
@@ -453,10 +461,11 @@ impl Pair {
     /// Touch ignores it. Strict only cuts the queue down to what is visible, because a drop in size might all
     /// have been behind the order. Pro rata assumes a drop that no trade explains left from everywhere in the
     /// queue alike, so the part ahead shrinks in the same proportion.
-    fn observe_book(&mut self) {
+    fn observe_book(&mut self, ts: Ts) {
         for side in SIDES {
             let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { continue };
             let Some(visible) = self.book.qty_at(side, order.px) else { continue };
+            let before = order.ahead;
             match self.queue_rule {
                 QueueRule::Touch => {}
                 QueueRule::Strict => order.ahead = order.ahead.min(visible),
@@ -468,6 +477,12 @@ impl Pair {
                 }
             }
             order.seen = visible;
+            let taken_off = before - order.ahead;
+            if taken_off > Fx::ZERO {
+                let kept = if ts <= order.credit_until { order.credit } else { Fx::ZERO };
+                order.credit = kept + taken_off;
+                order.credit_until = ts + SAME_BURST;
+            }
         }
     }
 
@@ -637,6 +652,8 @@ impl Pair {
                     rem: quote.qty,
                     ahead: Fx::ZERO,
                     seen: Fx::ZERO,
+                    credit: Fx::ZERO,
+                    credit_until: 0,
                     active_at: now + latency,
                     cancel_at: None,
                 });
@@ -660,10 +677,15 @@ impl Pair {
         }
         let mut available = qty;
         if at {
-            let used = available.min(order.ahead);
+            // The book message that shows this trade's effect often arrives just before the trade message. The
+            // queue has already been cut for it, so that part of the trade must not cut it again.
+            let explained = if ts <= order.credit_until { order.credit.min(qty) } else { Fx::ZERO };
+            order.credit = order.credit - explained;
+            let counted = qty - explained;
+            let used = counted.min(order.ahead);
             order.ahead = order.ahead - used;
-            order.seen = order.seen - qty.min(order.seen);
-            available = available - used;
+            order.seen = order.seen - counted.min(order.seen);
+            available = counted - used;
         } else {
             // Everything that was ahead of the order has traded, or the price would not have got this far.
             order.ahead = Fx::ZERO;

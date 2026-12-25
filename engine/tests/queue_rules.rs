@@ -20,12 +20,12 @@ fn expect(rule: &str, extra: Vec<String>, want: &[(&str, &str)]) {
 #[test]
 fn a_book_that_filled_up_and_then_shrank_is_where_the_rules_part() {
     // 1.0 ahead at first. A frame at 200 ms shows 3.0, so 2.0 joined behind. A frame at 300 ms shows 1.5.
-    // A trade of 0.8 at 100.00 at 400 ms.
+    // A trade of 0.8 at 100.00 at 450 ms, too late to be what the shrinking frame was showing.
     let tape = || {
         vec![
             depth(200, r#"[["100.00","3.0"]]"#, ASKS),
             depth(300, r#"[["100.00","1.5"]]"#, ASKS),
-            trade(400, 1, "100.00", "0.8", true),
+            trade(450, 1, "100.00", "0.8", true),
         ]
     };
     // Touch: nothing is ahead, so the whole 0.5 order fills.
@@ -35,6 +35,32 @@ fn a_book_that_filled_up_and_then_shrank_is_where_the_rules_part() {
     expect("pro_rata", tape(), &[("100", "0.3")]);
     // Strict: 1.5 is still visible, so all 1.0 could still be ahead. 0.8 leaves 0.2 ahead and nothing fills.
     expect("strict", tape(), &[]);
+}
+
+#[test]
+fn a_book_message_that_arrives_before_the_trade_it_shows_is_not_counted_twice() {
+    // The book drops from 1.0 to 0.4 at 300 ms, and the trade of 0.6 that did it is written to the tape at 320 ms.
+    // The order was behind all of the 1.0, so after the trade 0.4 is still ahead and nothing fills.
+    let early_book = || vec![depth(300, r#"[["100.00","0.4"]]"#, ASKS), trade(320, 1, "100.00", "0.6", true)];
+    expect("touch", early_book(), &[("100", "0.5")]);
+    expect("pro_rata", early_book(), &[]);
+    expect("strict", early_book(), &[]);
+    // The same trade written before the book message gives the same answer.
+    let late_book = || vec![trade(300, 1, "100.00", "0.6", true), depth(320, r#"[["100.00","0.4"]]"#, ASKS)];
+    expect("pro_rata", late_book(), &[]);
+    expect("strict", late_book(), &[]);
+}
+
+#[test]
+fn a_trade_that_clears_the_level_fills_the_part_beyond_the_queue_even_when_the_book_comes_first() {
+    // 1.5 trades at 100.00: the 1.0 ahead goes first and the last 0.5 fills the order. The book message showing
+    // the level gone arrives first. Every order of arrival gives 0.5.
+    let book_first = || vec![depth(300, r#"[["99.99","2.0"]]"#, ASKS), trade(320, 1, "100.00", "1.5", true)];
+    let trade_first = || vec![trade(300, 1, "100.00", "1.5", true), depth(320, r#"[["99.99","2.0"]]"#, ASKS)];
+    for rule in ["pro_rata", "strict"] {
+        expect(rule, book_first(), &[("100", "0.5")]);
+        expect(rule, trade_first(), &[("100", "0.5")]);
+    }
 }
 
 #[test]

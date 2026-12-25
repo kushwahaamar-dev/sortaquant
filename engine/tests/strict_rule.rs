@@ -73,7 +73,8 @@ fn a_shrinking_book_never_pushes_an_order_forward_past_what_is_visible() {
     open_book(&mut engine);
     // The book now shows only 0.1 at our price, so at most 0.1 can be ahead of us.
     engine.feed_line(Venue::Us, &depth(300, r#"[["100.00","0.1"]]"#, r#"[["100.01","1.0"]]"#)).unwrap();
-    engine.feed_line(Venue::Us, &trade(400, 1, "100.00", "0.15", true)).unwrap();
+    // A trade 150 ms later is no longer what the shrinking frame was showing.
+    engine.feed_line(Venue::Us, &trade(450, 1, "100.00", "0.15", true)).unwrap();
     let result = engine.finish();
     assert_eq!(fills(&result), [("100".into(), "0.05".into(), FillKind::Maker)]);
 }
