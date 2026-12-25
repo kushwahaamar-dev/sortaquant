@@ -10,7 +10,7 @@ import argparse
 import glob
 import gzip
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,10 +52,11 @@ def main() -> None:
     end = start + int(args.minutes * 60e9)
 
     args.out.mkdir(parents=True, exist_ok=True)
-    for venue, name, keep in (
+    venues: list[tuple[str, str, Callable[[str], bool]]] = [
         ("binance_us", "us", lambda stream: stream.split("@")[0] + "@" in us_streams),
         ("binance_com", "com", lambda stream: stream in com_streams),
-    ):
+    ]
+    for venue, name, keep in venues:
         count = 0
         with gzip.open(args.out / f"{name}.jsonl.gz", "wt") as out:
             for ns, text in lines(args.tape / venue):

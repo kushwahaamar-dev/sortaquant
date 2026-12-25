@@ -44,7 +44,11 @@ fn the_bytes_match_the_golden_hash_that_python_and_the_page_are_held_to() {
     if std::env::var("SQ_UPDATE_GOLDEN").is_ok() {
         std::fs::write(&path, format!("{hash}\n")).unwrap();
     }
-    assert_eq!(std::fs::read_to_string(&path).unwrap().trim(), hash, "run with SQ_UPDATE_GOLDEN=1 if the change is meant");
+    assert_eq!(
+        std::fs::read_to_string(&path).unwrap().trim(),
+        hash,
+        "run with SQ_UPDATE_GOLDEN=1 if the change is meant"
+    );
 }
 
 #[test]
