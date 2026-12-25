@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -12,6 +13,7 @@ import websockets
 from sortaquant.adapters.base import BaseExchangeAdapter
 from sortaquant.core.types import BBO, BookLevel, Side, Trade
 
+logger = logging.getLogger(__name__)
 
 DepthHandler = Callable[[BBO, List[BookLevel], List[BookLevel]], None]
 
@@ -112,7 +114,8 @@ class BinanceWebSocketAdapter(BaseExchangeAdapter):
     def handle_raw_message(self, raw_json: str, local_timestamp_ns: int) -> None:
         try:
             data = json.loads(raw_json)
-        except Exception:
+        except ValueError:
+            logger.warning("dropping malformed frame: %.80r", raw_json)
             return
 
         data = BinancePayloadDecoder.unwrap(data)

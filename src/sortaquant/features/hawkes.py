@@ -7,10 +7,13 @@ When n approaches 1, the market experiences cascading order book feedback.
 from __future__ import annotations
 
 from collections import deque
+import logging
 import math
 from typing import Deque, Tuple
 import numpy as np
 from scipy.optimize import minimize
+
+logger = logging.getLogger(__name__)
 
 
 class HawkesIntensityEstimator:
@@ -119,4 +122,4 @@ class HawkesIntensityEstimator:
                 _, alpha_opt, beta_opt = res.x
                 self._cached_branching_ratio = float(alpha_opt / beta_opt)
         except Exception:
-            pass
+            logger.warning("Hawkes fit failed, keeping previous branching ratio", exc_info=True)

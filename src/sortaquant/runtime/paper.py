@@ -97,7 +97,7 @@ class PaperSession:
         self._sim.step_bbo(bbo, bids=bids, asks=asks)
         if self._sim.risk_governor.is_drawdown_halted or self._sim.regime_engine.is_halted:
             self.phase = SessionPhase.HALTED
-        elif self.phase == SessionPhase.CONNECTING:
+        elif self.phase in (SessionPhase.CONNECTING, SessionPhase.HALTED):
             self.phase = SessionPhase.LIVE
         self._maybe_heartbeat()
 
@@ -142,8 +142,7 @@ class PaperSession:
                 )
         finally:
             await self._adapter.disconnect()
-            if self.phase != SessionPhase.HALTED:
-                self.phase = SessionPhase.STOPPED
+            self.phase = SessionPhase.STOPPED
         return self._sim.summarize()
 
     def run_blocking(self, duration_s: float = 30.0) -> SimulationSummary:

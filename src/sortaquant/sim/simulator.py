@@ -353,7 +353,13 @@ class TickSimulator:
 
         pnl_diffs = np.diff(pnls) if len(pnls) > 1 else np.array([0.0])
         std = np.std(pnl_diffs)
-        sharpe = float(np.mean(pnl_diffs) / std * np.sqrt(252 * 86400 / 60)) if std > 1e-9 else 0.0
+        sharpe = 0.0
+        if std > 1e-9 and len(self.pnl_history) > 1:
+            span_ns = self.pnl_history[-1][0] - self.pnl_history[0][0]
+            if span_ns > 0:
+                # annualize by the observed tick spacing, crypto trades every day
+                ticks_per_year = (len(self.pnl_history) - 1) * 365 * 86400 * 1e9 / span_ns
+                sharpe = float(np.mean(pnl_diffs) / std * np.sqrt(ticks_per_year))
 
         per_regime_pnl: Dict[str, float] = {}
         per_regime_fills: Dict[str, int] = {}

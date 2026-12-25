@@ -38,7 +38,7 @@ class SlowBrainAdapter:
 
         Fast body calls this synchronously (<1 microsecond).
         """
-        current_time_ns = now_ns or time.time_ns()
+        current_time_ns = now_ns if now_ns is not None else time.time_ns()
         age_s = max(0.0, (current_time_ns - self._last_update_ns) * 1e-9)
 
         c0 = self._last_good_state.confidence

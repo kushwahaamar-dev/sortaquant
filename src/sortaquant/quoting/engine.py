@@ -34,7 +34,7 @@ class QuotingEngine:
 
     def round_price(self, price: float, is_bid: bool) -> float:
         """Rounds bids down and asks up to enforce maker status and prevent crosses."""
-        ticks = price / self.tick_size
+        ticks = round(price / self.tick_size, 6)
         if is_bid:
             return round(math.floor(ticks) * self.tick_size, 8)
         else:

@@ -66,7 +66,6 @@ class TradingViewMCPClient:
                 self._last_call_time_s = time.time()
 
             try:
-                # Dispatch tool call (in real deployment, via stdio/mcp json-rpc)
                 res_data = await self._execute_mcp_call(tool_name, arguments)
 
                 async with self._lock:
@@ -90,17 +89,5 @@ class TradingViewMCPClient:
                 )
 
     async def _execute_mcp_call(self, tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
-        """Low-level tool invocation stub / mock."""
-        # Provides mock synthetic data for testing / simulation
-        await asyncio.sleep(0.05)
-        return {
-            "tool": tool_name,
-            "symbol": arguments.get("symbol", "BINANCE:BTCUSDT"),
-            "indicators": {
-                "RSI": 52.0,
-                "MACD": 12.5,
-                "ATR": 150.0,
-                "VIX": 18.2,
-                "trend": "NEUTRAL",
-            },
-        }
+        """Low-level tool invocation. No MCP transport is wired up yet; subclass for tests."""
+        raise NotImplementedError("TradingView MCP dispatch is not implemented")

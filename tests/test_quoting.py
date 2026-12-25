@@ -51,6 +51,15 @@ def test_gueant_lehalle_inventory_skew():
     assert q_short.ask_half_spread > q0.ask_half_spread
 
 
+def test_round_price_keeps_exact_tick_multiples():
+    engine = QuotingEngine(symbol="BTCUSDT", tick_size=0.01)
+    assert engine.round_price(0.29, is_bid=True) == 0.29
+    assert engine.round_price(1.15, is_bid=True) == 1.15
+    assert engine.round_price(1.15, is_bid=False) == 1.15
+    assert engine.round_price(1.155, is_bid=True) == 1.15
+    assert engine.round_price(1.155, is_bid=False) == 1.16
+
+
 def test_quoting_engine_regime_adaptations():
     engine = QuotingEngine(
         symbol="BTCUSDT",

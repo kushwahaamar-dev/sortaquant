@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -375,6 +376,8 @@ def _pid_is_ours(pid: int, run_id: str) -> bool:
 
 
 def cmd_cleanup(args: argparse.Namespace) -> None:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.run_id):
+        raise SystemExit(f"invalid run-id: {args.run_id!r}")
     scratch = Path(f"/tmp/sortaquant-verify-{args.run_id}")
     killed = None
     pid_path = scratch / "pid"

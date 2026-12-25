@@ -186,6 +186,27 @@ def test_risk_governor_drawdown_halt():
     assert gq.ask_price is None
 
 
+def test_halt_reason_is_reported():
+    governor = DeterministicRiskGovernor(RiskLimitsConfig(capital_budget=1000.0))
+    now_ns = 1_000_000_000
+    governor.on_feed_packet(now_ns)
+    governor.halt("operator")
+    quotes = QuotePair(
+        bid_price=100.0,
+        bid_size=1.0,
+        ask_price=101.0,
+        ask_size=1.0,
+        fair_value=100.5,
+        regime=RegimeState.R1_CALM,
+        timestamp_ns=now_ns,
+    )
+    gq = governor.evaluate_quotes(
+        quotes=quotes, mid_price=100.0, volatility=0.01, l2_depth=100.0, now_ns=now_ns
+    )
+    assert gq.is_halted is True
+    assert any("operator" in r for r in gq.reasons)
+
+
 def test_cash_ledger_books_notional_and_fees():
     governor = DeterministicRiskGovernor(RiskLimitsConfig(capital_budget=100_000.0))
     now_ns = 1_000_000_000

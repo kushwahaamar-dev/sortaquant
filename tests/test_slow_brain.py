@@ -28,9 +28,21 @@ def test_slow_brain_state_schema_validation():
     assert state_clamp.risk_multiplier == 1.0
 
 
+class _FakeMCPClient(TradingViewMCPClient):
+    async def _execute_mcp_call(self, tool_name, arguments):
+        return {"tool": tool_name, "indicators": {"RSI": 52.0}}
+
+
+@pytest.mark.asyncio
+async def test_tradingview_mcp_client_without_transport_fails():
+    res = await TradingViewMCPClient().call_tool("ta_summary", {"symbol": "BINANCE:BTCUSDT"})
+    assert res.success is False
+    assert res.data is None
+
+
 @pytest.mark.asyncio
 async def test_tradingview_mcp_client_caching_and_spacing():
-    client = TradingViewMCPClient(cache_ttl_s=2.0, min_call_spacing_s=0.2)
+    client = _FakeMCPClient(cache_ttl_s=2.0, min_call_spacing_s=0.2)
 
     # First call -> executes
     res1 = await client.call_tool("ta_summary", {"symbol": "BINANCE:BTCUSDT"})

@@ -79,4 +79,5 @@ def test_paper_heartbeat_fires():
     )
     session._adapter.handle_raw_message(depth, local_timestamp_ns=1_000_000_000)
     assert len(hits) >= 1
-    assert hits[0].bid_price is not None or hits[0].last_mid > 0
+    assert hits[0].last_mid == 50000.5
+    assert hits[0].phase == SessionPhase.LIVE

@@ -46,6 +46,7 @@ class DeterministicRiskGovernor:
         self.high_water_mark: float = self.config.capital_budget
         self.consecutive_loss_streak: int = 0
         self.is_drawdown_halted: bool = False
+        self.halt_reason: Optional[str] = None
         self.is_streak_paused: bool = False
         self.streak_pause_until_ns: int = 0
 
@@ -134,7 +135,7 @@ class DeterministicRiskGovernor:
     def halt(self, reason: str = "operator") -> None:
         """Explicit operator kill switch."""
         self.is_drawdown_halted = True
-        _ = reason
+        self.halt_reason = reason
 
     @staticmethod
     def _empty_quotes(is_halted: bool, reasons: List[str]) -> GovernedQuotes:
@@ -167,7 +168,10 @@ class DeterministicRiskGovernor:
 
         self.update_pnl_and_drawdown(mid_price)
         if self.is_drawdown_halted:
-            reasons.append(f"HALT: High-water mark drawdown >= {self.config.max_drawdown_pct*100:.1f}%")
+            if self.halt_reason is not None:
+                reasons.append(f"HALT: {self.halt_reason}")
+            else:
+                reasons.append(f"HALT: High-water mark drawdown >= {self.config.max_drawdown_pct*100:.1f}%")
             return self._empty_quotes(True, reasons)
 
         if self.is_streak_paused:
