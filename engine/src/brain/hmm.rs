@@ -34,10 +34,11 @@ impl Hmm {
     fn log_density(&self, x: &Obs) -> [f64; STATES] {
         let mut out = [0.0; STATES];
         for (s, slot) in out.iter_mut().enumerate() {
-            for d in 0..DIM {
-                let diff = x[d] - self.mean[s][d];
-                *slot -= 0.5 * (math::ln(self.var[s][d]) + diff * diff / self.var[s][d]);
-            }
+            let terms = x.iter().zip(&self.mean[s]).zip(&self.var[s]).map(|((x, m), v)| {
+                let diff = x - m;
+                math::ln(*v) + diff * diff / v
+            });
+            *slot = -0.5 * terms.sum::<f64>();
         }
         out
     }
@@ -192,9 +193,9 @@ impl Hmm {
         for s in 0..STATES {
             next.start[s] = start[s] / n_seq;
             let row_total: f64 = trans[s].iter().sum();
-            for j in 0..STATES {
+            for (j, slot) in next.trans[s].iter_mut().enumerate() {
                 let p = if row_total > 0.0 { trans[s][j] / row_total } else { self.trans[s][j] };
-                next.trans[s][j] = p.max(PROB_FLOOR);
+                *slot = p.max(PROB_FLOOR);
             }
             let norm: f64 = next.trans[s].iter().sum();
             next.trans[s] = next.trans[s].map(|p| p / norm);
@@ -268,8 +269,8 @@ mod tests {
 
     #[test]
     fn the_filter_follows_the_true_state() {
-        let (xs, states) = sample(20_000, 11);
-        let (model, _) = Hmm::fit(&[xs.clone()], 80);
+        let (xs, _) = sample(20_000, 11);
+        let (model, _) = Hmm::fit(&[xs], 80);
         let (test, truth) = sample(4_000, 77);
         let mut belief = None;
         let mut right = 0;
@@ -280,6 +281,5 @@ mod tests {
             belief = Some(b);
         }
         assert!(right as f64 / test.len() as f64 > 0.95, "{right}");
-        assert_eq!(states.len(), 20_000);
     }
 }

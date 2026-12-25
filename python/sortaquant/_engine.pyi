@@ -11,7 +11,7 @@ def reason_sentences() -> list[tuple[str, str]]:
     """Every reason code with its plain sentence."""
 
 def brain_fit_files(us: list[str], from_us: int, to_us: int, commit: str) -> str:
-    """Fit the brain on Binance.US files, using lines received in [from_us, to_us). Returns the parameters as JSON."""
+    """Fit the brain on Binance.US files, using lines received in [from_us, to_us); returns JSON."""
 
 def brain_trace_files(
     params_json: str, us: list[str], from_us: int, to_us: int

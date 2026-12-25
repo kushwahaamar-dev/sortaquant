@@ -41,8 +41,7 @@ impl Brain {
 
     fn absorb(&mut self, symbol: &str) {
         let params = self.params;
-        let regime =
-            self.regime.get_or_insert_with(|| Regime::new(params.hmm.clone(), params.scale_of(symbol)));
+        let regime = self.regime.get_or_insert_with(|| Regime::new(params.hmm.clone(), params.scale_of(symbol)));
         for second in self.finished.drain(..) {
             let signals = regime.step(&second);
             self.warm = signals.warm;

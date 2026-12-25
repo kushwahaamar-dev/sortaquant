@@ -25,16 +25,12 @@ fn leader(ms: i64, bid: &str, ask: &str) -> String {
 }
 
 fn sell_into_bid(ms: i64, id: u64, px: &str) -> String {
-    format!(
-        r#"{{"r":{},"m":{{"stream":"btcusd@trade","data":{{"t":{id},"p":"{px}","q":"5.0","m":true}}}}}}"#,
-        ns(ms)
-    )
+    format!(r#"{{"r":{},"m":{{"stream":"btcusd@trade","data":{{"t":{id},"p":"{px}","q":"5.0","m":true}}}}}}"#, ns(ms))
 }
 
 /// The leader says 100.00 and the pair agrees, then the leader drops to about 99.81 before a seller hits 100.00.
 fn run(strategy: StrategyKind, edge: f64) -> engine::SessionResult {
-    let config =
-        Config { strategy, pairs: vec!["BTCUSD".into()], leader_edge_bp: edge, ..Config::default() };
+    let config = Config { strategy, pairs: vec!["BTCUSD".into()], leader_edge_bp: edge, ..Config::default() };
     let mut engine = Engine::new(config, "test").unwrap();
     engine.feed_line(Venue::Com, &leader(0, "99.99", "100.01")).unwrap();
     engine.feed_line(Venue::Us, &depth(10, "100.00", "100.01")).unwrap();

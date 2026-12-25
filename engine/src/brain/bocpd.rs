@@ -74,7 +74,7 @@ impl Bocpd {
             grown[(r + 1).min(n - 1)] += mass * (1.0 - self.hazard);
         }
         let total = change + grown.iter().sum::<f64>();
-        if !(total > 1e-300) {
+        if total.is_nan() || total <= 1e-300 {
             self.reset();
             return 1.0;
         }

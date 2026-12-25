@@ -87,7 +87,7 @@ pub struct Config {
     pub pairs: Vec<String>,
 }
 
-pub const DEFAULT_EDGE_BP: f64 = 0.0;
+pub const DEFAULT_EDGE_BP: f64 = 2.0;
 
 fn is_default_edge(edge: &f64) -> bool {
     *edge == DEFAULT_EDGE_BP

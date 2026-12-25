@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PARAMS = ROOT / "engine" / "data" / "brain-params.json"
 TRIALS = ROOT / "docs" / "brain-trials.tsv"
 RESULTS = ROOT / "docs" / "brain-results.md"
+SWEEP = ROOT / "docs" / "brain-sweep.json"
+SWEEP_DOC = ROOT / "docs" / "brain-sweep.md"
 
 FIT_FROM = int(datetime(2026, 12, 25, 10, 30, tzinfo=UTC).timestamp() * 1e6)
 FIT_TO = int(datetime(2026, 12, 25, 11, 30, tzinfo=UTC).timestamp() * 1e6)
@@ -62,7 +64,12 @@ def fit(tape: Path) -> None:
     params = brain_fit_files(files(tape, "binance_us"), FIT_FROM, FIT_TO, commit())
     PARAMS.write_text(params + "\n")
     info = json.loads(params)
-    note_trial("fit", "hmm 3 states, 3 features, EM from tercile start", "fit hours", False)
+    note_trial(
+        "fit",
+        "hmm 3 states, 3 features, tercile start, pairs with median 10 s volatility under 0.05 bp left out",
+        "fit hours",
+        False,
+    )
     print(f"wrote {PARAMS}: {info['fit']['lines']:,} lines, {info['fit']['pairs_used']} pairs")
 
 
@@ -127,7 +134,9 @@ def recent_max_z(rows: Array) -> Array:
 
 
 def pooled(rows_by_pair: dict[str, Array], pairs: list[str], thresholds: dict[str, float]) -> dict[str, Any]:
-    scores: dict[str, list[Array]] = {k: [] for k in ("stressed", "change point", "toxicity", "volatility", "max z")}
+    scores: dict[str, list[Array]] = {
+        k: [] for k in ("stressed", "change point", "toxicity", "volatility", "max z")
+    }
     labels: list[NDArray[np.bool_]] = []
     signed: list[Array] = []
     moves: list[Array] = []
@@ -146,7 +155,7 @@ def pooled(rows_by_pair: dict[str, Array], pairs: list[str], thresholds: dict[st
     label = np.concatenate(labels)
     result: dict[str, Any] = {k: auc(np.concatenate(v), label) for k, v in scores.items()}
     result["tox_corr"] = float(np.corrcoef(np.concatenate(signed), np.concatenate(moves))[0, 1])
-    result["n"] = int(len(label))
+    result["n"] = len(label)
     result["top_share"] = float(label.mean())
     return result
 
@@ -165,7 +174,11 @@ def run_strategy(
     seconds = (session["end_us"] - session["start_us"]) / 1e6
     pairs = session["pairs"]
     quoted = sum(m["bid_quote_us"] + m["ask_quote_us"] for m in session["minutes"]) / 2e6
-    markouts = [f["markout_own_bp"][1] for f in session["fills"] if f["kind"] == "maker" and f["markout_own_bp"][1] is not None]
+    markouts = [
+        f["markout_own_bp"][1]
+        for f in session["fills"]
+        if f["kind"] == "maker" and f["markout_own_bp"][1] is not None
+    ]
     return {
         "net": sum(float(p["net_quote"]) for p in pairs),
         "fills": float(sum(p["maker_fills"] for p in pairs)),
@@ -182,6 +195,69 @@ def table(header: list[str], rows: list[list[str]]) -> str:
 
 def verdict(ok: bool) -> str:
     return "pass" if ok else "FAIL"
+
+
+def replay_set(
+    tape: Path,
+    work: Path,
+    name: str,
+    start_us: int,
+    end_us: int,
+    configs: list[tuple[str, float]],
+    code: str,
+    holdout: bool,
+) -> dict[str, dict[str, float]]:
+    us, com = slice_pair(tape, work, start_us - WARM_US, end_us, name)
+    results: dict[str, dict[str, float]] = {}
+    for strategy, edge in configs:
+        label = f"{strategy} edge {edge:g} bp" if strategy == "leader" else strategy
+        results[label] = run_strategy(strategy, edge, us, com, code)
+        note_trial(
+            "replay",
+            label + ", strict queue, making is free",
+            "hold-out" if holdout else "fit hours",
+            holdout,
+        )
+    return results
+
+
+def strategy_table(by_name: dict[str, dict[str, float]]) -> str:
+    return table(
+        [
+            "strategy",
+            "net (quote units)",
+            "maker fills",
+            "unwind rows",
+            "share of time quoting",
+            "1 s markout (bp)",
+        ],
+        [
+            [
+                n,
+                f"{v['net']:.2f}",
+                f"{v['fills']:.0f}",
+                f"{v['unwinds']:.0f}",
+                f"{v['quoted_share']:.2f}",
+                f"{v['markout_1s']:.2f}",
+            ]
+            for n, v in by_name.items()
+        ],
+    )
+
+
+def sweep(tape: Path, work: Path) -> None:
+    """Runs plain, the leader at four edges, and the brain on the fitting hours. The best leader edge by net is kept."""
+    configs = [("plain", 0.0)] + [("leader", e) for e in LEADER_EDGES] + [("brain", 0.0)]
+    results = replay_set(tape, work, "fit", FIT_FROM, FIT_TO, configs, commit(), False)
+    best = max(LEADER_EDGES, key=lambda e: results[f"leader edge {e:g} bp"]["net"])
+    SWEEP.write_text(json.dumps({"chosen_edge_bp": best, "results": results}, indent=2) + "\n")
+    SWEEP_DOC.write_text(
+        "# Leader edge, picked on the fitting hours\n\n"
+        "Four edges were tried and the one with the highest net was kept. Fitting hours 10:30 to 11:30 UTC, strict queue "
+        "rule, free fee season, all 36 pairs, money summed across quote currencies. The brain's gate is not switched on "
+        "yet in this run.\n\n" + strategy_table(results) + f"\nKept: {best:g} bp.\n"
+    )
+    print(f"kept edge {best:g} bp")
 
 
 def report(tape: Path, until: datetime, work: Path) -> None:
@@ -202,15 +278,27 @@ def report(tape: Path, until: datetime, work: Path) -> None:
     )
 
     calm, jumps = brain_synthetic_checks(2026)
-    note_trial("synthetic", "bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5", "synthetic", False)
+    note_trial(
+        "synthetic", "bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5", "synthetic", False
+    )
     out.append("## Change points on synthetic returns\n")
     out.append(
         table(
             ["check", "result", "needed", ""],
             [
-                ["alarm starts per calm hour (20 hours, Student t, 4 degrees of freedom)", f"{calm:.2f}", "at most 1.0", verdict(calm <= 1.0)],
+                [
+                    "alarm starts per calm hour (20 hours, Student t, 4 degrees of freedom)",
+                    f"{calm:.2f}",
+                    "at most 1.0",
+                    verdict(calm <= 1.0),
+                ],
                 *[
-                    [f"step of {size:g} standard deviations caught within 3 s", f"{share:.2f}", "at least 0.90" if size == 8 else "report only", verdict(share >= 0.9) if size == 8 else ""]
+                    [
+                        f"step of {size:g} standard deviations caught within 3 s",
+                        f"{share:.2f}",
+                        "at least 0.90" if size == 8 else "report only",
+                        verdict(share >= 0.9) if size == 8 else "",
+                    ]
                     for size, share in jumps
                 ],
             ],
@@ -239,7 +327,12 @@ def report(tape: Path, until: datetime, work: Path) -> None:
         table(
             ["check", "result", "needed", ""],
             [
-                ["alarm starts per pair-hour, median of the 8", f"{median_rate:.1f}", "at most 8", verdict(median_rate <= 8)],
+                [
+                    "alarm starts per pair-hour, median of the 8",
+                    f"{median_rate:.1f}",
+                    "at most 8",
+                    verdict(median_rate <= 8),
+                ],
                 [
                     "real jumps (one-second return of 6 or more standardised units) followed by an alarm within 3 s",
                     f"{jump_followed} of {jump_total}",
@@ -260,10 +353,30 @@ def report(tape: Path, until: datetime, work: Path) -> None:
         table(
             ["check", "result", "needed", ""],
             [
-                ["diagonal of the learnt transition matrix", ", ".join(f"{d:.3f}" for d in diag), "each at least 0.9", verdict(min(diag) >= 0.9)],
-                ["gaps between state means of the log volatility", ", ".join(f"{g:.2f}" for g in gaps), "each at least 0.5", verdict(min(gaps) >= 0.5)],
-                ["time in the stressed state, hold-out", f"{occupancy[2]:.1%}", "0.5 % to 15 %", verdict(0.005 <= occupancy[2] <= 0.15)],
-                ["time in the calm state, hold-out", f"{occupancy[0]:.1%}", "at least 50 %", verdict(occupancy[0] >= 0.5)],
+                [
+                    "diagonal of the learnt transition matrix",
+                    ", ".join(f"{d:.3f}" for d in diag),
+                    "each at least 0.9",
+                    verdict(min(diag) >= 0.9),
+                ],
+                [
+                    "gaps between state means of the log volatility",
+                    ", ".join(f"{g:.2f}" for g in gaps),
+                    "each at least 0.5",
+                    verdict(min(gaps) >= 0.5),
+                ],
+                [
+                    "time in the stressed state, hold-out",
+                    f"{occupancy[2]:.1%}",
+                    "0.5 % to 15 %",
+                    verdict(0.005 <= occupancy[2] <= 0.15),
+                ],
+                [
+                    "time in the calm state, hold-out",
+                    f"{occupancy[0]:.1%}",
+                    "at least 50 %",
+                    verdict(occupancy[0] >= 0.5),
+                ],
             ],
         )
     )
@@ -300,7 +413,14 @@ def report(tape: Path, until: datetime, work: Path) -> None:
         for (key, label), ok in zip(names.items(), flags.values(), strict=True)
     ]
     rows.append(["trailing 10 s volatility (the one-line rule)", f"{base:.3f}", "", ""])
-    rows.append(["largest recent one-second return, standardised (added after C1 and C2 failed)", f"{info['max z']:.3f}", f"{info['max z'] - base:+.3f}", ""])
+    rows.append(
+        [
+            "largest recent one-second return, standardised (added after C1 and C2 failed)",
+            f"{info['max z']:.3f}",
+            f"{info['max z'] - base:+.3f}",
+            "",
+        ]
+    )
     out.append(table(["signal", "area under ROC", "minus the volatility rule", "needs 0.55 and +0.01"], rows))
     out.append(
         f"Sign of the flow: correlation between signed flow and the next 30 seconds' signed move is "
@@ -308,34 +428,26 @@ def report(tape: Path, until: datetime, work: Path) -> None:
     )
     left_out = [n for n, ok in zip(names.values(), flags.values(), strict=True) if not ok]
     out.append(
-        "Signals that carry nothing by this rule and are not in the gate: " + (", ".join(left_out) or "none") + ".\n"
+        "Signals that carry nothing by this rule and are not in the gate: "
+        + (", ".join(left_out) or "none")
+        + ".\n"
     )
     params["gate"] = flags
     PARAMS.write_text(json.dumps(params, indent=2) + "\n")
 
     out.append("## Quoting\n")
-    base_us, base_com = slice_pair(tape, work, HOLD_FROM - WARM_US, end_us, "hold")
-    fit_us, fit_com = slice_pair(tape, work, FIT_FROM - WARM_US, FIT_TO, "fit")
-    configs = [("plain", 0.0)] + [("leader", e) for e in LEADER_EDGES] + [("brain", 0.0)]
-    results: dict[str, dict[str, dict[str, float]]] = {"fit hours": {}, "hold-out": {}}
-    for label, (us, com) in (("fit hours", (fit_us, fit_com)), ("hold-out", (base_us, base_com))):
-        for strategy, edge in configs:
-            name = f"{strategy} edge {edge:g} bp" if strategy == "leader" else strategy
-            results[label][name] = run_strategy(strategy, edge, us, com, code)
-            note_trial("replay", name + ", strict queue, making is free", label, label == "hold-out")
-    for label, by_name in results.items():
-        out.append(f"{label}, strict queue rule, fees as in the free season, all 36 pairs. Money is summed across quote currencies.\n")
-        out.append(
-            table(
-                ["strategy", "net (quote units)", "maker fills", "unwind rows", "share of time quoting", "1 s markout (bp)"],
-                [
-                    [n, f"{v['net']:.2f}", f"{v['fills']:.0f}", f"{v['unwinds']:.0f}", f"{v['quoted_share']:.2f}", f"{v['markout_1s']:.2f}"]
-                    for n, v in by_name.items()
-                ],
-            )
-        )
-    ratio = results["hold-out"]["brain"]["quoted_share"] / max(1e-9, results["hold-out"]["plain"]["quoted_share"])
-    out.append(f"Q1: the brain quotes {ratio:.0%} of the time plain does (needs at least 70 %: {verdict(ratio >= 0.7)}).\n")
+    edge = json.loads(SWEEP.read_text())["chosen_edge_bp"]
+    configs = [("plain", 0.0), ("leader", edge), ("brain", 0.0)]
+    hold = replay_set(tape, work, "hold", HOLD_FROM, end_us, configs, code, True)
+    out.append(
+        f"Hold-out, strict queue rule, fees as in the free season, all 36 pairs. The leader's edge of {edge:g} bp was "
+        "picked on the fitting hours (docs/brain-sweep.md). Money is summed across quote currencies.\n"
+    )
+    out.append(strategy_table(hold))
+    ratio = hold["brain"]["quoted_share"] / max(1e-9, hold["plain"]["quoted_share"])
+    out.append(
+        f"Q1: the brain quotes {ratio:.0%} of the time plain does (needs at least 70 %: {verdict(ratio >= 0.7)}).\n"
+    )
     trials = [line.split("\t") for line in TRIALS.read_text().splitlines()[1:]]
     seen = sum(1 for t in trials if t[4] == "yes")
     out.append("## Count of configurations\n")
@@ -350,13 +462,15 @@ def report(tape: Path, until: datetime, work: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["fit", "report"])
+    parser.add_argument("command", choices=["fit", "sweep", "report"])
     parser.add_argument("tape", type=Path)
     parser.add_argument("--until", type=datetime.fromisoformat)
     parser.add_argument("--workdir", type=Path)
     args = parser.parse_args()
     if args.command == "fit":
         fit(args.tape)
+    elif args.command == "sweep":
+        sweep(args.tape, args.workdir)
     else:
         report(args.tape, args.until.replace(tzinfo=UTC), args.workdir)
 

@@ -15,6 +15,9 @@ use crate::tape;
 
 /// Pairs with fewer warm seconds than this in the fitting hours are not given a scale of their own.
 const MIN_SECONDS: usize = 300;
+/// Pairs whose median ten-second volatility in the fitting hours is below this (in basis points) hardly ever move,
+/// so there is no regime to learn from them. They are left out of the fit and take the default scale.
+const MIN_VOL_BP: f64 = 0.05;
 const MAX_ITERATIONS: u32 = 100;
 
 /// The receive time of a recorded line, in microseconds, read without parsing the rest.
@@ -124,8 +127,11 @@ pub fn fit<I: Iterator<Item = String>>(lines: I, from_us: Ts, to_us: Ts, engine_
     );
     let mut pairs = std::collections::BTreeMap::new();
     for (pair, seconds) in raw.iter().enumerate() {
-        if seconds.len() >= MIN_SECONDS {
-            let vol_bp = median(seconds.iter().map(|s| s.rv10_bp).collect()).max(0.01);
+        if seconds.len() < MIN_SECONDS {
+            continue;
+        }
+        let vol_bp = median(seconds.iter().map(|s| s.rv10_bp).collect());
+        if vol_bp >= MIN_VOL_BP {
             let spread_bp = median(seconds.iter().map(|s| s.spread_bp).collect()).max(1e-4);
             pairs.insert(instruments.list[pair].symbol.clone(), PairScale { vol_bp, spread_bp });
         }
