@@ -64,7 +64,8 @@ pub fn generate(symbols: &[&str], steps: u32, seed: u64) -> GeneratedTape {
             let asks = side_levels(ask, 1, instrument.tick, unit, &mut rng);
             if let Some(leader) = &instrument.leader {
                 let wobble = rng.below(3) as i64 - 1;
-                let (lb, la) = (Fx(instrument.tick.0 * (mids[n] + wobble - 1)), Fx(instrument.tick.0 * (mids[n] + wobble + 1)));
+                let (lb, la) =
+                    (Fx(instrument.tick.0 * (mids[n] + wobble - 1)), Fx(instrument.tick.0 * (mids[n] + wobble + 1)));
                 com.push(format!(
                     "{{\"r\":{},\"m\":{{\"stream\":\"{}@bookTicker\",\"data\":{{\"u\":1,\"s\":\"{leader}\",\"b\":\"{lb}\",\"B\":\"1\",\"a\":\"{la}\",\"A\":\"1\"}}}}}}",
                     r + 1000,

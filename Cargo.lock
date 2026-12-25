@@ -1082,6 +1082,7 @@ name = "web"
 version = "0.2.0"
 dependencies = [
  "engine",
+ "serde_json",
  "wasm-bindgen",
 ]
 

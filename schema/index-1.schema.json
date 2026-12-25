@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Index",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always \"sortaquant-index\".",
+      "type": "string"
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IndexEntry"
+      }
+    },
+    "version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "sessions"
+  ],
+  "$defs": {
+    "IndexEntry": {
+      "type": "object",
+      "properties": {
+        "code_hash": {
+          "type": "string"
+        },
+        "config_hash": {
+          "type": "string"
+        },
+        "end_us": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "maker_fills": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_us": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "path",
+        "start_us",
+        "end_us",
+        "code_hash",
+        "config_hash",
+        "maker_fills"
+      ]
+    }
+  }
+}

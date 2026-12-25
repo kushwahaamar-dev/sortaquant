@@ -67,7 +67,14 @@ impl Instruments {
         let lower = |s: &str| s.to_ascii_lowercase();
         let by_stream = file.instruments.iter().enumerate().map(|(i, x)| (lower(&x.symbol), i)).collect();
         let leader_by_stream = leaders.iter().enumerate().map(|(i, name)| (lower(name), i)).collect();
-        Ok(Instruments { fetched: file.fetched, list: file.instruments, by_stream, leaders, leader_by_stream, leader_of })
+        Ok(Instruments {
+            fetched: file.fetched,
+            list: file.instruments,
+            by_stream,
+            leaders,
+            leader_by_stream,
+            leader_of,
+        })
     }
 
     /// The 36 pairs fetched on 2026-12-25.

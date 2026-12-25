@@ -1,0 +1,519 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SessionResult",
+  "type": "object",
+  "properties": {
+    "bad_lines": {
+      "description": "Lines that could not be read and were skipped.",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "code_hash": {
+      "description": "Hash of the code that produced this file (a git commit).",
+      "type": "string"
+    },
+    "config": {
+      "$ref": "#/$defs/Config"
+    },
+    "config_hash": {
+      "description": "SHA-256 of the configuration.",
+      "type": "string"
+    },
+    "end_us": {
+      "type": "integer",
+      "format": "int64"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "feed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FeedRow"
+      }
+    },
+    "fills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FillRow"
+      }
+    },
+    "format": {
+      "description": "Always \"sortaquant-session\".",
+      "type": "string"
+    },
+    "instruments_fetched": {
+      "description": "Date of the instrument list used.",
+      "type": "string"
+    },
+    "markout_horizons_us": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "int64"
+      },
+      "maxItems": 5,
+      "minItems": 5
+    },
+    "minutes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MinuteRow"
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PairResult"
+      }
+    },
+    "start_us": {
+      "description": "First and last event time, microseconds since the epoch.",
+      "type": "integer",
+      "format": "int64"
+    },
+    "version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "code_hash",
+    "engine_version",
+    "config",
+    "config_hash",
+    "instruments_fetched",
+    "start_us",
+    "end_us",
+    "markout_horizons_us",
+    "pairs",
+    "fills",
+    "minutes",
+    "feed",
+    "bad_lines"
+  ],
+  "$defs": {
+    "Config": {
+      "type": "object",
+      "properties": {
+        "cap_quote": {
+          "description": "The most it may hold, in the same units. A position within half an order of this is sold (or bought) back\nin full as a taker.",
+          "$ref": "#/$defs/Fx",
+          "default": "100"
+        },
+        "fees": {
+          "$ref": "#/$defs/FeeSeason",
+          "default": "making_is_free"
+        },
+        "latency_us": {
+          "description": "Delay between a decision and the exchange acting on it, in microseconds.",
+          "type": "integer",
+          "format": "int64",
+          "default": 100000
+        },
+        "order_quote": {
+          "description": "Size of each quote, in units of the quote currency.",
+          "$ref": "#/$defs/Fx",
+          "default": "50"
+        },
+        "pairs": {
+          "description": "Pairs to trade, by symbol. Empty means all 36.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "queue_rule": {
+          "$ref": "#/$defs/QueueRule",
+          "default": "strict"
+        },
+        "seed": {
+          "type": "integer",
+          "format": "uint64",
+          "default": 0,
+          "minimum": 0
+        },
+        "stale_after_us": {
+          "description": "A pair with no depth frame for this long is treated as having lost its feed.",
+          "type": "integer",
+          "format": "int64",
+          "default": 2000000
+        },
+        "strategy": {
+          "$ref": "#/$defs/StrategyKind",
+          "default": "plain"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeeSeason": {
+      "oneOf": [
+        {
+          "description": "Until 15 January 2027: makers pay nothing, takers 0.02 %, on every pair.",
+          "type": "string",
+          "const": "making_is_free"
+        },
+        {
+          "description": "From 15 January 2027, lowest volume tier.",
+          "type": "string",
+          "const": "january2027"
+        }
+      ]
+    },
+    "FeedRow": {
+      "type": "object",
+      "properties": {
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GapRow"
+          }
+        },
+        "longest_silence_us": {
+          "description": "The longest time between two messages from this venue.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "messages": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "venue": {
+          "$ref": "#/$defs/Venue"
+        }
+      },
+      "required": [
+        "venue",
+        "messages",
+        "gaps",
+        "longest_silence_us"
+      ]
+    },
+    "FillKind": {
+      "oneOf": [
+        {
+          "description": "A resting order was hit.",
+          "type": "string",
+          "const": "maker"
+        },
+        {
+          "description": "The robot sold or bought back its inventory by taking from the book.",
+          "type": "string",
+          "const": "unwind"
+        }
+      ]
+    },
+    "FillRow": {
+      "description": "A virtual fill. Markouts are in basis points, positive when the price moved in the robot's favour.\n`markout_own_bp` compares the pair's own mid with the fill price; `markout_leader_bp` is how far the\nleading price on Binance.com moved since the fill. Null where the horizon was not reached or no price was known.",
+      "type": "object",
+      "properties": {
+        "fee_quote": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/FillKind"
+        },
+        "markout_leader_bp": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "maxItems": 5,
+          "minItems": 5
+        },
+        "markout_own_bp": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "maxItems": 5,
+          "minItems": 5
+        },
+        "pair": {
+          "type": "string"
+        },
+        "position_after": {
+          "$ref": "#/$defs/Fx"
+        },
+        "price": {
+          "$ref": "#/$defs/Fx"
+        },
+        "qty": {
+          "$ref": "#/$defs/Fx"
+        },
+        "side": {
+          "$ref": "#/$defs/Side"
+        },
+        "t_us": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "pair",
+        "t_us",
+        "side",
+        "kind",
+        "price",
+        "qty",
+        "fee_quote",
+        "position_after",
+        "markout_own_bp",
+        "markout_leader_bp"
+      ]
+    },
+    "Fx": {
+      "description": "A decimal number stored in units of 1e-8.",
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+    },
+    "GapRow": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "t_us": {
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "required": [
+        "t_us",
+        "reason"
+      ]
+    },
+    "MinuteRow": {
+      "description": "One pair in one UTC minute (the first and last may be short).",
+      "type": "object",
+      "properties": {
+        "ask_quote_us": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "bid_quote_us": {
+          "description": "Microseconds an order was resting on each side.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "maker_fills": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "mid_close": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fx"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minute_us": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "orders_sent": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "pair": {
+          "type": "string"
+        },
+        "position_end": {
+          "$ref": "#/$defs/Fx"
+        },
+        "reason": {
+          "description": "The strategy's reason at the end of the minute.",
+          "$ref": "#/$defs/Reason"
+        },
+        "stale_us": {
+          "description": "Microseconds the depth feed counted as lost.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "unwind_fills": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pair",
+        "minute_us",
+        "bid_quote_us",
+        "ask_quote_us",
+        "stale_us",
+        "orders_sent",
+        "maker_fills",
+        "unwind_fills",
+        "position_end",
+        "reason"
+      ]
+    },
+    "PairResult": {
+      "description": "Money amounts are decimal strings in the pair's quote currency.",
+      "type": "object",
+      "properties": {
+        "cash_quote": {
+          "description": "Cash received minus cash paid minus fees, kept separately from any attribution.",
+          "type": "string"
+        },
+        "closing_value_quote": {
+          "description": "What the position would bring in if sold into the visible book at the end, after the taker fee.",
+          "type": "string"
+        },
+        "maker_fee_quote": {
+          "type": "string"
+        },
+        "maker_fills": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "net_quote": {
+          "description": "cash_quote plus closing_value_quote.",
+          "type": "string"
+        },
+        "position": {
+          "description": "Base currency still held at the end.",
+          "$ref": "#/$defs/Fx"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "taker_fee_quote": {
+          "type": "string"
+        },
+        "trade_id_holes": {
+          "description": "Trade ids missing from the tape.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "unwind_fills": {
+          "description": "Fill rows of kind `unwind`: one per price level taken.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "symbol",
+        "maker_fills",
+        "unwind_fills",
+        "maker_fee_quote",
+        "taker_fee_quote",
+        "cash_quote",
+        "position",
+        "closing_value_quote",
+        "net_quote",
+        "trade_id_holes"
+      ]
+    },
+    "QueueRule": {
+      "description": "How far back in the queue an order is assumed to sit. All three are bounds on fills, not on profit.",
+      "oneOf": [
+        {
+          "description": "Any trade at or through the price fills the order.",
+          "type": "string",
+          "const": "touch"
+        },
+        {
+          "description": "The visible size ahead shrinks in proportion when the book shrinks.",
+          "type": "string",
+          "const": "pro_rata"
+        },
+        {
+          "description": "Only trades move the order forward; a shrinking book never does.",
+          "type": "string",
+          "const": "strict"
+        }
+      ]
+    },
+    "Reason": {
+      "type": "string",
+      "enum": [
+        "quoting_both_sides",
+        "not_buying_inventory_full",
+        "not_selling_inventory_full",
+        "unwinding",
+        "feed_stale",
+        "waiting_for_book",
+        "order_too_small",
+        "leader_moved_past",
+        "volatility_high",
+        "regime_unsafe",
+        "random_pause",
+        "warming_up"
+      ]
+    },
+    "Side": {
+      "type": "string",
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "StrategyKind": {
+      "oneOf": [
+        {
+          "description": "Join the best price on both sides.",
+          "type": "string",
+          "const": "plain"
+        },
+        {
+          "description": "Plain, but pull or move a quote when the leading price has moved past it.",
+          "type": "string",
+          "const": "leader"
+        },
+        {
+          "description": "Plain, gated by the regime signals.",
+          "type": "string",
+          "const": "brain"
+        },
+        {
+          "description": "Plain, quiet when one volatility measure is above a threshold.",
+          "type": "string",
+          "const": "calm"
+        },
+        {
+          "description": "Plain, but quoting at random for the same share of the time as the brain.",
+          "type": "string",
+          "const": "coin"
+        }
+      ]
+    },
+    "Venue": {
+      "oneOf": [
+        {
+          "description": "Binance.US, where the robot trades.",
+          "type": "string",
+          "const": "us"
+        },
+        {
+          "description": "Binance.com, where the leading price is read.",
+          "type": "string",
+          "const": "com"
+        }
+      ]
+    }
+  }
+}

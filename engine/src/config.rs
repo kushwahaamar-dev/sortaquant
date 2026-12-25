@@ -73,7 +73,8 @@ pub struct Config {
     pub latency_us: Ts,
     /// Size of each quote, in units of the quote currency.
     pub order_quote: Fx,
-    /// Position size, in the same units, at which the robot sells (or buys) everything back as a taker.
+    /// The most it may hold, in the same units. A position within half an order of this is sold (or bought) back
+    /// in full as a taker.
     pub cap_quote: Fx,
     /// A pair with no depth frame for this long is treated as having lost its feed.
     pub stale_after_us: Ts,

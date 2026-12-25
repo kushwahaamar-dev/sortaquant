@@ -45,7 +45,9 @@ impl Reason {
             Reason::FeedStale => "The price feed went quiet, so it has pulled its orders until fresh prices arrive.",
             Reason::WaitingForBook => "Waiting for the first prices of this pair.",
             Reason::OrderTooSmall => "The smallest order this pair accepts is bigger than the robot's order size.",
-            Reason::LeaderMovedPast => "The leading price on Binance.com has moved past one of its orders, so it pulled that order.",
+            Reason::LeaderMovedPast => {
+                "The leading price on Binance.com has moved past one of its orders, so it pulled that order."
+            }
             Reason::VolatilityHigh => "Prices are moving fast, so it is staying out until they calm down.",
             Reason::RegimeUnsafe => "The market looks like the kind where orders get picked off, so it is staying out.",
             Reason::RandomPause => "Sitting out on purpose, as a coin flip decided, to see what doing nothing earns.",

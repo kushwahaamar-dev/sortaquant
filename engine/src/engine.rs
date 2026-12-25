@@ -150,9 +150,8 @@ impl Engine {
         let instruments = Instruments::embedded();
         let mut selected = vec![config.pairs.is_empty(); instruments.list.len()];
         for symbol in &config.pairs {
-            let index = instruments
-                .pair_by_symbol(symbol)
-                .ok_or_else(|| Error::Config(format!("unknown pair {symbol}")))?;
+            let index =
+                instruments.pair_by_symbol(symbol).ok_or_else(|| Error::Config(format!("unknown pair {symbol}")))?;
             selected[index] = true;
         }
         let mut pairs = Vec::new();
@@ -592,8 +591,9 @@ impl Pair {
         }
         self.record_fill(ts, side, FillKind::Maker, fill_px, filled, ledger);
         let mid = self.book.mid().unwrap_or(fill_px);
-        let cap = i128::from(ledger.config.cap_quote.0) * i128::from(SCALE);
-        if self.position.abs().times(mid) >= cap && self.unwind_due.is_none() {
+        // Within half an order of the cap counts as full, so rounding in lot sizes cannot leave it just short.
+        let full = i128::from(ledger.config.cap_quote.0 - ledger.config.order_quote.0 / 2) * i128::from(SCALE);
+        if self.position.abs().times(mid) >= full && self.unwind_due.is_none() {
             self.unwind_due = Some(ts + latency);
         }
     }
