@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use engine::{files, replay, testtape, Venue};
+use engine::{files, replay, tape::owned, testtape, Venue};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -31,7 +31,7 @@ fn replay_lines(
     us: Vec<String>,
     com: Vec<String>,
 ) -> PyResult<String> {
-    py.detach(|| replay(config_json, code_hash, vec![(Venue::Us, us.into_iter()), (Venue::Com, com.into_iter())]))
+    py.detach(|| replay(config_json, code_hash, vec![(Venue::Us, owned(us)), (Venue::Com, owned(com))]))
         .map_err(|e| PyValueError::new_err(e.to_string()))
 }
 

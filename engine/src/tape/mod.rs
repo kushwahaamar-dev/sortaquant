@@ -116,15 +116,38 @@ fn parse_line_with_serde(venue: Venue, line: &str, instruments: &Instruments) ->
     }
 }
 
+/// Where recorded lines come from. Each call gives the next line, valid until the next call, so a reader can
+/// reuse one buffer for a whole file.
+pub trait LineSource {
+    fn next_line(&mut self) -> Option<&str>;
+}
+
+/// Lines that are already in memory as strings, for tests and for callers that hold them anyway.
+pub struct Owned<I> {
+    iter: I,
+    line: String,
+}
+
+pub fn owned<L: IntoIterator<Item = String>>(lines: L) -> Owned<L::IntoIter> {
+    Owned { iter: lines.into_iter(), line: String::new() }
+}
+
+impl<I: Iterator<Item = String>> LineSource for Owned<I> {
+    fn next_line(&mut self) -> Option<&str> {
+        self.line = self.iter.next()?;
+        Some(&self.line)
+    }
+}
+
 /// Merges per-venue line streams, each already in receive order, into one stream in receive order.
 /// Lines that fail to parse come out as errors, in place, so the caller can count them.
-pub struct Merge<'a, I: Iterator<Item = String>> {
+pub struct Merge<'a, S: LineSource> {
     instruments: &'a Instruments,
-    sources: Vec<(Venue, I)>,
+    sources: Vec<(Venue, S)>,
     heads: Vec<Option<Result<Event>>>,
 }
 
-pub fn merge<I: Iterator<Item = String>>(sources: Vec<(Venue, I)>, instruments: &Instruments) -> Merge<'_, I> {
+pub fn merge<S: LineSource>(sources: Vec<(Venue, S)>, instruments: &Instruments) -> Merge<'_, S> {
     let heads = sources.iter().map(|_| None).collect();
     let mut merged = Merge { instruments, sources, heads };
     for i in 0..merged.sources.len() {
@@ -133,14 +156,19 @@ pub fn merge<I: Iterator<Item = String>>(sources: Vec<(Venue, I)>, instruments: 
     merged
 }
 
-impl<I: Iterator<Item = String>> Merge<'_, I> {
+impl<S: LineSource> Merge<'_, S> {
     fn refill(&mut self, i: usize) {
-        let (venue, lines) = &mut self.sources[i];
-        self.heads[i] = lines.find_map(|line| parse_line(*venue, &line, self.instruments).transpose());
+        let (venue, source) = &mut self.sources[i];
+        self.heads[i] = loop {
+            let Some(line) = source.next_line() else { break None };
+            if let Some(parsed) = parse_line(*venue, line, self.instruments).transpose() {
+                break Some(parsed);
+            }
+        };
     }
 }
 
-impl<I: Iterator<Item = String>> Iterator for Merge<'_, I> {
+impl<S: LineSource> Iterator for Merge<'_, S> {
     type Item = Result<Event>;
 
     fn next(&mut self) -> Option<Result<Event>> {
@@ -207,7 +235,7 @@ mod tests {
         let ins = Instruments::embedded();
         let us = vec![DEPTH.to_string(), TRADE.to_string()];
         let com = vec![BOOK.to_string()];
-        let kinds: Vec<&str> = merge(vec![(Venue::Us, us.into_iter()), (Venue::Com, com.into_iter())], &ins)
+        let kinds: Vec<&str> = merge(vec![(Venue::Us, owned(us)), (Venue::Com, owned(com))], &ins)
             .map(|e| match e.unwrap() {
                 Event::Depth { .. } => "depth",
                 Event::Leader { .. } => "leader",

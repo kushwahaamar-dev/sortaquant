@@ -25,11 +25,7 @@ pub use events::{Event, Venue};
 pub use result::SessionResult;
 
 /// Replays recorded lines from several venues, each in receive order, and returns the session file as JSON.
-pub fn replay<I: Iterator<Item = String>>(
-    config_json: &str,
-    code_hash: &str,
-    sources: Vec<(Venue, I)>,
-) -> Result<String> {
+pub fn replay<S: tape::LineSource>(config_json: &str, code_hash: &str, sources: Vec<(Venue, S)>) -> Result<String> {
     let mut engine = Engine::new(Config::from_json(config_json)?, code_hash)?;
     let instruments = instrument::Instruments::embedded();
     for item in tape::merge(sources, &instruments) {

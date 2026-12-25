@@ -53,6 +53,9 @@ impl Cursor<'_> {
         let mut places = 0;
         if self.peek() == Some(b'.') {
             self.at += 1;
+            if let Some(units) = self.eight_decimals() {
+                return Some(Fx(whole.checked_mul(SCALE)?.checked_add(units)?));
+            }
             while let Some(d) = self.peek().filter(u8::is_ascii_digit) {
                 if places < 8 {
                     units = units * 10 + i64::from(d - b'0');
@@ -63,6 +66,24 @@ impl Cursor<'_> {
         }
         units *= 10i64.pow(8 - places);
         Some(Fx(whole.checked_mul(SCALE)?.checked_add(units)?))
+    }
+
+    /// The exchange writes prices and sizes with exactly eight decimals, so read those in one go when they are there.
+    fn eight_decimals(&mut self) -> Option<i64> {
+        const ONES: u64 = 0x0101_0101_0101_0101;
+        let chunk: [u8; 8] = self.bytes.get(self.at..self.at + 8)?.try_into().ok()?;
+        let word = u64::from_le_bytes(chunk);
+        let all_digits = (word & (ONES * 0xF0)) == ONES * 0x30 && (word.wrapping_add(ONES * 0x06) & (ONES * 0xF0)) == ONES * 0x30;
+        if !all_digits || self.bytes.get(self.at + 8).is_some_and(u8::is_ascii_digit) {
+            return None;
+        }
+        let word = word - ONES * 0x30;
+        let word = word.wrapping_mul(10).wrapping_add(word >> 8);
+        let pairs = ((word & 0x0000_00FF_0000_00FF).wrapping_mul(100 + (1_000_000 << 32))
+            + ((word >> 16) & 0x0000_00FF_0000_00FF).wrapping_mul(1 + (10_000 << 32)))
+            >> 32;
+        self.at += 8;
+        Some(pairs as i64)
     }
 
     fn level(&mut self) -> Option<Level> {
@@ -125,7 +146,7 @@ fn parse_inner(venue: Venue, line: &str, instruments: &Instruments) -> Option<Pa
         }
         (Venue::Us, "bookTicker") => {
             let Some(pair) = instruments.pair_by_stream(symbol) else { return Some(Parsed::Unused) };
-            let (bid, ask) = book_ticker(&mut c)?;
+            let (bid, ask) = book_ticker(&mut c, true)?;
             Event::Bbo { ts, pair, bid, ask }
         }
         (Venue::Us, "trade") => {
@@ -147,7 +168,7 @@ fn parse_inner(venue: Venue, line: &str, instruments: &Instruments) -> Option<Pa
         }
         (Venue::Com, "bookTicker") => {
             let Some(leader) = instruments.leader_by_stream(symbol) else { return Some(Parsed::Unused) };
-            let (bid, ask) = book_ticker(&mut c)?;
+            let (bid, ask) = book_ticker(&mut c, false)?;
             Event::Leader { ts, leader, bid: bid.px, ask: ask.px }
         }
         _ => return Some(Parsed::Unused),
@@ -155,14 +176,42 @@ fn parse_inner(venue: Venue, line: &str, instruments: &Instruments) -> Option<Pa
     Some(Parsed::Event(event))
 }
 
-fn book_ticker(c: &mut Cursor) -> Option<(Level, Level)> {
+/// The best bid and ask of a `bookTicker` message. A leader's sizes are never used, so they are not read.
+fn book_ticker(c: &mut Cursor, sizes: bool) -> Option<(Level, Level)> {
     c.skip_past(",\"b\":\"")?;
     let bid = c.decimal()?;
     c.eat("\",\"B\":\"")?;
-    let bid_qty = c.decimal()?;
-    c.eat("\",\"a\":\"")?;
+    let bid_qty = if sizes { c.decimal()? } else { Fx::ZERO };
+    if sizes {
+        c.eat("\",\"a\":\"")?;
+    } else {
+        c.skip_past("\",\"a\":\"")?;
+    }
     let ask = c.decimal()?;
     c.eat("\",\"A\":\"")?;
-    let ask_qty = c.decimal()?;
+    let ask_qty = if sizes { c.decimal()? } else { Fx::ZERO };
     Some((Level { px: bid, qty: bid_qty }, Level { px: ask, qty: ask_qty }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn decimals_read_the_same_as_the_general_parser() {
+        let mut state = 0x2545_F491_4F6C_DD1Du64;
+        let mut texts = vec!["0.00000001".to_string(), "99999999.99999999".into(), "5".into(), "0.5".into(), "12.123456789".into()];
+        for _ in 0..2000 {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            texts.push(format!("{}.{:08}", state % 1_000_000, (state >> 20) % 100_000_000));
+        }
+        for text in texts {
+            let quoted = format!("{text}\"");
+            let mut cursor = Cursor { bytes: quoted.as_bytes(), at: 0 };
+            assert_eq!(cursor.decimal(), Some(Fx::parse(&text).unwrap()), "{text}");
+            assert_eq!(cursor.peek(), Some(b'"'));
+        }
+    }
 }

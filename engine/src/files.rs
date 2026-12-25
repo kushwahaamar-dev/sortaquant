@@ -9,11 +9,13 @@ use std::path::PathBuf;
 use flate2::read::MultiGzDecoder;
 
 use crate::error::{Error, Result};
+use crate::tape::LineSource;
 
 /// The lines of several files, one after the other.
 pub struct Lines {
     paths: VecDeque<PathBuf>,
     open: Option<BufReader<MultiGzDecoder<File>>>,
+    line: Vec<u8>,
 }
 
 /// Fails now if a file cannot be opened. Files that turn out damaged later just end where the damage starts.
@@ -21,24 +23,23 @@ pub fn lines(paths: Vec<PathBuf>) -> Result<Lines> {
     for path in &paths {
         File::open(path).map_err(|e| Error::Parse(format!("{}: {e}", path.display())))?;
     }
-    Ok(Lines { paths: paths.into(), open: None })
+    Ok(Lines { paths: paths.into(), open: None, line: Vec::new() })
 }
 
-impl Iterator for Lines {
-    type Item = String;
-
-    fn next(&mut self) -> Option<String> {
+impl LineSource for Lines {
+    /// A line that is not valid UTF-8 comes back empty, which the reader counts as a bad line.
+    fn next_line(&mut self) -> Option<&str> {
         loop {
             let Some(reader) = self.open.as_mut() else {
                 let file = File::open(self.paths.pop_front()?).ok()?;
-                self.open = Some(BufReader::with_capacity(1 << 16, MultiGzDecoder::new(file)));
+                self.open = Some(BufReader::with_capacity(1 << 18, MultiGzDecoder::new(file)));
                 continue;
             };
-            let mut line = Vec::new();
-            match reader.read_until(b'\n', &mut line) {
-                Ok(_) if line.last() == Some(&b'\n') => {
-                    line.pop();
-                    return Some(String::from_utf8_lossy(&line).into_owned());
+            self.line.clear();
+            match reader.read_until(b'\n', &mut self.line) {
+                Ok(_) if self.line.last() == Some(&b'\n') => {
+                    self.line.pop();
+                    return Some(std::str::from_utf8(&self.line).unwrap_or(""));
                 }
                 _ => self.open = None,
             }
@@ -54,6 +55,10 @@ mod tests {
     use flate2::Compression;
 
     use super::*;
+
+    fn collect(mut lines: Lines) -> Vec<String> {
+        std::iter::from_fn(|| lines.next_line().map(str::to_string)).collect()
+    }
 
     fn gz(text: &str) -> Vec<u8> {
         let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
@@ -71,7 +76,7 @@ mod tests {
     fn files_are_read_in_order_and_joined() {
         let a = write("a.gz", &gz("one\ntwo\n"));
         let b = write("b.gz", &gz("three\n"));
-        let all: Vec<String> = lines(vec![a.clone(), b.clone()]).unwrap().collect();
+        let all: Vec<String> = collect(lines(vec![a.clone(), b.clone()]).unwrap());
         assert_eq!(all, ["one", "two", "three"]);
         let _ = (std::fs::remove_file(a), std::fs::remove_file(b));
     }
@@ -82,7 +87,7 @@ mod tests {
         let bytes = gz(&text);
         for cut in [bytes.len() / 2, bytes.len() - 3, bytes.len() - 9] {
             let path = write("cut.gz", &bytes[..cut]);
-            let got: Vec<String> = lines(vec![path.clone()]).unwrap().collect();
+            let got: Vec<String> = collect(lines(vec![path.clone()]).unwrap());
             assert!(!got.is_empty(), "cut at {cut} gave nothing");
             assert_eq!(got.len() < 2000, cut == bytes.len() / 2);
             for (i, line) in got.iter().enumerate() {
@@ -95,7 +100,7 @@ mod tests {
     #[test]
     fn a_last_line_without_its_newline_is_left_out() {
         let path = write("open.gz", &gz("done\nhalf a li"));
-        assert_eq!(lines(vec![path.clone()]).unwrap().collect::<Vec<_>>(), ["done"]);
+        assert_eq!(collect(lines(vec![path.clone()]).unwrap()), ["done"]);
         let _ = std::fs::remove_file(path);
     }
 

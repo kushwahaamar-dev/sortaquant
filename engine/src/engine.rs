@@ -287,10 +287,17 @@ impl Engine {
             }
             Event::Leader { leader, bid, ask, .. } => {
                 for pair in 0..self.pairs.len() {
-                    if self.instruments.leader_of[pair] == Some(leader) {
-                        self.with_pair(pair, ts, |p, _| p.leader = Some(LeaderPrice { bid, ask, ts }));
-                        self.decide(pair);
+                    if self.instruments.leader_of[pair] != Some(leader) {
+                        continue;
                     }
+                    let Some(p) = self.pairs[pair].as_mut() else { continue };
+                    // Most leader messages repeat the price. Nothing a strategy could act on has changed.
+                    if let Some(known) = p.leader.as_mut().filter(|l| (l.bid, l.ask) == (bid, ask)) {
+                        known.ts = ts;
+                        continue;
+                    }
+                    self.with_pair(pair, ts, |p, _| p.leader = Some(LeaderPrice { bid, ask, ts }));
+                    self.decide(pair);
                 }
             }
             Event::Gap { venue, reason, .. } => {

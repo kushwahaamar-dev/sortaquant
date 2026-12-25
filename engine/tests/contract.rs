@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use engine::layout::{Index, IndexEntry, INDEX_FORMAT, INDEX_VERSION};
 use engine::result::{FillKind, SessionResult};
+use engine::tape::owned;
 use engine::testtape::generate;
 use engine::{replay, Venue};
 use schemars::schema_for;
@@ -15,7 +16,7 @@ fn repo(path: &str) -> PathBuf {
 
 fn run(config: &str, seed: u64) -> String {
     let tape = generate(&["BTCUSD", "ETHUSDT", "USDCUSD"], 3000, seed);
-    replay(config, "test-hash", vec![(Venue::Us, tape.us.into_iter()), (Venue::Com, tape.com.into_iter())]).unwrap()
+    replay(config, "test-hash", vec![(Venue::Us, owned(tape.us)), (Venue::Com, owned(tape.com))]).unwrap()
 }
 
 /// A decimal string with up to 16 decimals, in units of 1e-16.
@@ -109,7 +110,7 @@ fn a_dropped_connection_pulls_the_quotes_until_depth_returns() {
     let cut = us.len() / 2;
     let when = us[cut].split(',').next().unwrap().trim_start_matches("{\"r\":").to_string();
     us.insert(cut, format!(r#"{{"r":{when},"gap":"closed"}}"#));
-    let json = replay("{}", "t", vec![(Venue::Us, us.into_iter()), (Venue::Com, tape.com.into_iter())]).unwrap();
+    let json = replay("{}", "t", vec![(Venue::Us, owned(us)), (Venue::Com, owned(tape.com))]).unwrap();
     let result: SessionResult = serde_json::from_str(&json).unwrap();
     let us_feed = &result.feed[0];
     assert_eq!(us_feed.gaps.len(), 2);
