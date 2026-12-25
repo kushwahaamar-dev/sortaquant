@@ -2,6 +2,7 @@ import asyncio
 import json
 import socket
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -39,10 +40,10 @@ def test_the_matrix_names_every_configuration_once() -> None:
     assert HEADLINE in names
 
 
-def test_only_what_is_built_runs_and_the_rest_says_why(tmp_path: Path) -> None:
+def test_every_configuration_in_the_matrix_can_run() -> None:
     runnable, skipped = split_buildable(matrix())
-    assert set(runnable) == {"plain-strict-free", "plain-strict-jan"}
-    assert all("not built yet" in reason for reason in skipped.values())
+    assert set(runnable) == set(matrix())
+    assert not skipped
     assert config_problem('{"latency_us": -1}') is not None
 
 
@@ -137,7 +138,7 @@ def test_live_runner_survives_a_dropped_connection_and_matches_its_own_replay() 
     assert run["check"]["identical"] is True
     assert run["check"]["frames"]["us"] > 100
     names = [r["name"] for r in run["runs"]]
-    assert names == ["plain-strict-free", "plain-strict-jan"]
+    assert names == list(matrix())
     assert "fills" in run["runs"][0] and "fills" not in run["runs"][1]
 
 
@@ -161,7 +162,7 @@ def test_two_frames_never_share_a_receive_time_even_if_the_clock_stands_still(
 ) -> None:
     import sortaquant.feeds as feeds
 
-    monkeypatch.setattr(feeds.time, "time_ns", lambda: 1_800_000_000_000_000_000)
+    monkeypatch.setattr(time, "time_ns", lambda: 1_800_000_000_000_000_000)
     sink = feeds.Sink()
     stamps = [sink.stamp() for _ in range(5)]
     assert stamps == sorted(set(stamps)) and len(stamps) == 5
