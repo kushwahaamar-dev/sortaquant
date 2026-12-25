@@ -428,6 +428,24 @@ def report(tape: Path, until: datetime, work: Path) -> None:
         f"Sign of the flow: correlation between signed flow and the next 30 seconds' signed move is "
         f"{info['tox_corr']:+.3f} (needs at least +0.05: {verdict(info['tox_corr'] >= 0.05)}).\n"
     )
+    per_pair = {s: pooled(rows_hold, [s], {s: thresholds[s]}) for s in usable}
+    note_trial(
+        "diagnostic", "area under ROC inside each pair (added after the pooled test failed)", "hold-out", True
+    )
+    keys = ["stressed", "change point", "toxicity", "volatility", "max z"]
+    out.append(
+        "The pooled area mixes pairs with different base rates. Inside each pair, same target, same signals "
+        "(added after the pooled test failed; it does not change the decision above):\n"
+    )
+    out.append(
+        table(
+            ["pair", "top fifth", *keys],
+            [[s, f"{per_pair[s]['top_share']:.1%}", *[f"{per_pair[s][k]:.3f}" for k in keys]] for s in usable]
+            + [
+                ["mean of the eight", "", *[f"{np.mean([per_pair[s][k] for s in usable]):.3f}" for k in keys]]
+            ],
+        )
+    )
     left_out = [n for n, ok in zip(names.values(), flags.values(), strict=True) if not ok]
     out.append(
         "Signals that carry nothing by this rule and are not in the gate: "

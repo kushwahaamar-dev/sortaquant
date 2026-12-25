@@ -31,3 +31,13 @@ when_utc	kind	configuration	window	looked_at_holdout
 2026-12-25 12:25	replay	leader edge 1 bp, strict queue, making is free	fit hours	no
 2026-12-25 12:25	replay	leader edge 2 bp, strict queue, making is free	fit hours	no
 2026-12-25 12:25	replay	brain, strict queue, making is free	fit hours	no
+2026-12-25 12:30	synthetic	bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 12:30	trace	signals as fitted	fit hours	no
+2026-12-25 12:30	trace	signals as fitted	hold-out	yes
+2026-12-25 12:32	synthetic	bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 12:32	trace	signals as fitted	fit hours	no
+2026-12-25 12:32	trace	signals as fitted	hold-out	yes
+2026-12-25 12:32	diagnostic	area under ROC inside each pair (added after the pooled test failed)	hold-out	yes
+2026-12-25 12:36	replay	plain, strict queue, making is free	hold-out	yes
+2026-12-25 12:36	replay	leader edge 2 bp, strict queue, making is free	hold-out	yes
+2026-12-25 12:37	replay	brain, strict queue, making is free	hold-out	yes

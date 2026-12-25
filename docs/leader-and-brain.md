@@ -58,7 +58,7 @@ those hours is under 0.05 bp (the stablecoin pairs) are left out of the fit and 
 
 ## Tests that were broken once on purpose
 
-Each change below was made by hand, the named test run, and the change undone. All were caught.
+Each change below was made by hand, the named test run, and the change undone. One was not caught the first time.
 
 | change | caught by |
 | --- | --- |

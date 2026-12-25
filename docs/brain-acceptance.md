@@ -1,6 +1,6 @@
 # The brain: what has to hold, written before it was tested
 
-Written on 2026-12-25 at about 11:00 UTC, before any of the brain's code existed. The commit time of this file is the
+Written on 2026-12-25 at about 10:55 UTC, before any of the brain's code existed. The commit time of this file is the
 evidence. Nothing here was changed after the first evaluation; later notes go in docs/brain-results.md.
 
 ## What I had seen before writing this
