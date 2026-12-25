@@ -1,23 +1,13 @@
 //! Python bindings: the engine's replay and its test tape, nothing else.
 
-use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::path::PathBuf;
 
-use engine::{replay, testtape, Venue};
-use flate2::read::MultiGzDecoder;
-use pyo3::exceptions::{PyIOError, PyValueError};
+use engine::{files, replay, testtape, Venue};
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
-type Lines = Box<dyn Iterator<Item = String> + Send>;
-
-/// Lines of gzip files in order. A file that ends in the middle (the recorder is still writing it) just ends there.
-fn lines_of(paths: &[String]) -> PyResult<Lines> {
-    let mut readers = Vec::new();
-    for path in paths {
-        let file = File::open(path).map_err(|e| PyIOError::new_err(format!("{path}: {e}")))?;
-        readers.push(BufReader::new(MultiGzDecoder::new(file)));
-    }
-    Ok(Box::new(readers.into_iter().flat_map(|reader| reader.lines().map_while(Result::ok))))
+fn lines_of(paths: Vec<String>) -> PyResult<files::Lines> {
+    files::lines(paths.into_iter().map(PathBuf::from).collect()).map_err(|e| PyValueError::new_err(e.to_string()))
 }
 
 /// Replays recorded files (gzip, one JSON line per message) and returns the session file as JSON.
@@ -29,7 +19,7 @@ fn replay_files(
     us: Vec<String>,
     com: Vec<String>,
 ) -> PyResult<String> {
-    let sources = vec![(Venue::Us, lines_of(&us)?), (Venue::Com, lines_of(&com)?)];
+    let sources = vec![(Venue::Us, lines_of(us)?), (Venue::Com, lines_of(com)?)];
     py.detach(|| replay(config_json, code_hash, sources)).map_err(|e| PyValueError::new_err(e.to_string()))
 }
 

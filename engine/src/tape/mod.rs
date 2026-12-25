@@ -5,9 +5,11 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 
 use crate::error::{Error, Result};
-use crate::events::{Event, Level, Ts, Venue, SECOND};
+use crate::events::{Event, Level, Venue};
 use crate::fixed::Fx;
 use crate::instrument::Instruments;
+
+mod fast;
 
 #[derive(Deserialize)]
 struct Line<'a> {
@@ -62,6 +64,15 @@ fn from_json<'a, T: Deserialize<'a>>(raw: &'a RawValue) -> Result<T> {
 
 /// Turns one recorded line into an event. Lines the study does not use give `None`.
 pub fn parse_line(venue: Venue, line: &str, instruments: &Instruments) -> Result<Option<Event>> {
+    match fast::parse(venue, line, instruments) {
+        fast::Parsed::Event(event) => Ok(Some(event)),
+        fast::Parsed::Unused => Ok(None),
+        fast::Parsed::Unsure => parse_line_with_serde(venue, line, instruments),
+    }
+}
+
+/// The slow and general reader. `fast` handles the recorder's usual lines and hands anything else to this.
+fn parse_line_with_serde(venue: Venue, line: &str, instruments: &Instruments) -> Result<Option<Event>> {
     let parsed: Line = serde_json::from_str(line).map_err(|e| Error::Parse(e.to_string()))?;
     let ts = parsed.r / 1000;
     if let Some(reason) = parsed.gap {
@@ -153,35 +164,6 @@ impl<I: Iterator<Item = String>> Iterator for Merge<'_, I> {
     }
 }
 
-/// Adds a one-second clock tick whenever the stream's time passes a second boundary.
-pub struct WithTicks<I: Iterator<Item = Result<Event>>> {
-    inner: I,
-    next_tick: Option<Ts>,
-    held: Option<Result<Event>>,
-}
-
-pub fn with_ticks<I: Iterator<Item = Result<Event>>>(inner: I) -> WithTicks<I> {
-    WithTicks { inner, next_tick: None, held: None }
-}
-
-impl<I: Iterator<Item = Result<Event>>> Iterator for WithTicks<I> {
-    type Item = Result<Event>;
-
-    fn next(&mut self) -> Option<Result<Event>> {
-        let item = self.held.take().or_else(|| self.inner.next())?;
-        if let Ok(event) = &item {
-            let ts = event.ts();
-            let tick = *self.next_tick.get_or_insert((ts / SECOND + 1) * SECOND);
-            if tick <= ts {
-                self.next_tick = Some(tick + SECOND);
-                self.held = Some(item);
-                return Some(Ok(Event::Tick { ts: tick }));
-            }
-        }
-        Some(item)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -237,15 +219,33 @@ mod tests {
     }
 
     #[test]
-    fn ticks_fill_the_silence_between_messages() {
-        let at = |ts: Ts| Ok(Event::Gap { ts, venue: Venue::Us, reason: String::new() });
-        let events = vec![at(500_000), at(3_200_000)];
-        let ticks: Vec<Ts> = with_ticks(events.into_iter())
-            .filter_map(|e| match e.unwrap() {
-                Event::Tick { ts } => Some(ts),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(ticks, [1_000_000, 2_000_000, 3_000_000]);
+    fn the_fast_reader_agrees_with_the_general_one() {
+        let ins = Instruments::embedded();
+        let tape = crate::testtape::generate(&["BTCUSD", "ETHUSDT", "USDCUSD"], 300, 5);
+        let mut checked = 0;
+        for (venue, lines) in [(Venue::Us, &tape.us), (Venue::Com, &tape.com)] {
+            for line in lines.iter().chain([&DEPTH.to_string(), &BOOK.to_string(), &TRADE.to_string(), &GAP.to_string()]) {
+                let slow = parse_line_with_serde(venue, line, &ins).unwrap();
+                match fast::parse(venue, line, &ins) {
+                    fast::Parsed::Event(event) => assert_eq!(Some(event), slow, "{line}"),
+                    fast::Parsed::Unused => assert_eq!(slow, None, "{line}"),
+                    fast::Parsed::Unsure => assert!(line.contains("gap"), "the fast reader gave up on {line}"),
+                }
+                checked += 1;
+            }
+        }
+        assert!(checked > 2000);
+    }
+
+    #[test]
+    fn the_fast_reader_gives_up_on_anything_odd_and_the_general_reader_decides() {
+        let ins = Instruments::embedded();
+        let spaced = TRADE.replace("\"m\":true,\"M\":true", "\"m\": true");
+        assert!(matches!(fast::parse(Venue::Us, &spaced, &ins), fast::Parsed::Unsure));
+        assert!(matches!(parse_line(Venue::Us, &spaced, &ins), Ok(Some(Event::Trade { buyer_is_maker: true, .. }))));
+        let long_decimals = BOOK.replace("50437.89000000", "50437.891234567");
+        assert!(matches!(parse_line(Venue::Com, &long_decimals, &ins), Ok(Some(Event::Leader { .. }))));
+        let cut = &TRADE[..TRADE.len() - 9];
+        assert!(parse_line(Venue::Us, cut, &ins).is_err());
     }
 }

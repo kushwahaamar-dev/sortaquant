@@ -3,9 +3,9 @@
 use crate::book::Book;
 use crate::config::{Config, QueueRule};
 use crate::error::{Error, Result};
-use crate::events::{Event, Level, Side, Ts, Venue, MINUTE};
+use crate::events::{Event, Level, Side, Ts, Venue, MINUTE, SECOND};
 use crate::fixed::{decimal, Fx, SCALE};
-use crate::instrument::Instruments;
+use crate::instrument::{Instrument, Instruments};
 use crate::reason::Reason;
 use crate::result::*;
 use crate::strategy::{self, Decision, LeaderPrice, Strategy, View};
@@ -133,6 +133,8 @@ pub struct Engine {
     bad_lines: u64,
     start: Option<Ts>,
     now: Ts,
+    /// The next whole second the engine's clock will tick at.
+    next_tick: Ts,
 }
 
 fn round4(x: f64) -> f64 {
@@ -209,6 +211,7 @@ impl Engine {
             bad_lines: 0,
             start: None,
             now: 0,
+            next_tick: 0,
         })
     }
 
@@ -243,6 +246,10 @@ impl Engine {
                 pair.last_adv = ts;
                 pair.minute.start = ts - ts.rem_euclid(MINUTE);
             }
+        }
+        self.run_clock(ts);
+        if matches!(event, Event::Tick { .. }) {
+            return;
         }
         self.now = ts;
         let latency = self.config.latency_us;
@@ -296,12 +303,24 @@ impl Engine {
                     self.decide(pair);
                 }
             }
-            Event::Tick { .. } => {
-                for pair in 0..self.pairs.len() {
-                    self.with_pair(pair, ts, |_, _| ());
-                    self.decide(pair);
-                }
+            Event::Tick { .. } => {}
+        }
+    }
+
+    /// The engine's own clock: every whole second that has passed gets a tick, so a strategy is asked again even
+    /// when the feed is silent. Ticks come from the times on the events alone, so replaying a tape, feeding it
+    /// line by line and feeding it in pieces all give the same ticks. `Event::Tick` only moves time forward.
+    fn run_clock(&mut self, ts: Ts) {
+        if self.next_tick == 0 {
+            self.next_tick = (ts / SECOND + 1) * SECOND;
+        }
+        while self.next_tick <= ts {
+            self.now = self.next_tick;
+            for pair in 0..self.pairs.len() {
+                self.with_pair(pair, self.now, |_, _| ());
+                self.decide(pair);
             }
+            self.next_tick += SECOND;
         }
     }
 
@@ -321,22 +340,7 @@ impl Engine {
 
     fn decide(&mut self, index: usize) {
         let Some(pair) = self.pairs[index].as_mut() else { return };
-        let instrument = &self.instruments.list[index];
-        let view = View {
-            now: self.now,
-            instrument,
-            book: &pair.book,
-            leader: pair.leader,
-            position: pair.position,
-            bid_quote: pair.slots[0].intended(),
-            ask_quote: pair.slots[1].intended(),
-            feed_fresh: pair.fresh,
-            unwinding: pair.unwind_due.is_some(),
-            config: &self.config,
-        };
-        let decision = pair.strategy.decide(&view);
-        pair.reason = decision.reason;
-        pair.place(decision, self.now, self.config.latency_us);
+        pair.decide_for(self.now, &self.instruments.list[index], &self.config);
     }
 
     /// Ends the session and writes the result. Positions still open are valued as if sold into the last book.
@@ -480,9 +484,13 @@ impl Pair {
                 Due::Unwind => {
                     self.unwind_due = None;
                     self.unwind(due_at, ledger);
+                    self.decide(due_at, ledger);
                 }
                 Due::Markout => self.settle_markouts(due_at, ledger),
-                Due::Stale => self.fresh = false,
+                Due::Stale => {
+                    self.fresh = false;
+                    self.decide(due_at, ledger);
+                }
             }
         }
         self.roll_to(ts, ledger);
@@ -580,6 +588,29 @@ impl Pair {
             mid_close: self.book.mid(),
             reason: self.reason,
         });
+    }
+
+    /// Asks the strategy what it wants now and moves the resting orders towards it.
+    fn decide(&mut self, now: Ts, ledger: &Ledger) {
+        self.decide_for(now, &ledger.instruments.list[self.index], ledger.config);
+    }
+
+    fn decide_for(&mut self, now: Ts, instrument: &Instrument, config: &Config) {
+        let view = View {
+            now,
+            instrument,
+            book: &self.book,
+            leader: self.leader,
+            position: self.position,
+            bid_quote: self.slots[0].intended(),
+            ask_quote: self.slots[1].intended(),
+            feed_fresh: self.fresh,
+            unwinding: self.unwind_due.is_some(),
+            config,
+        };
+        let decision = self.strategy.decide(&view);
+        self.reason = decision.reason;
+        self.place(decision, now, config.latency_us);
     }
 
     /// Moves the resting orders towards what the strategy asked for.

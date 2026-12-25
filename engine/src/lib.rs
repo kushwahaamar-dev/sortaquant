@@ -7,6 +7,8 @@ pub mod controls;
 pub mod engine;
 pub mod error;
 pub mod events;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod files;
 pub mod fixed;
 pub mod instrument;
 pub mod layout;
@@ -30,7 +32,7 @@ pub fn replay<I: Iterator<Item = String>>(
 ) -> Result<String> {
     let mut engine = Engine::new(Config::from_json(config_json)?, code_hash)?;
     let instruments = instrument::Instruments::embedded();
-    for item in tape::with_ticks(tape::merge(sources, &instruments)) {
+    for item in tape::merge(sources, &instruments) {
         match item {
             Ok(event) => engine.on_event(event),
             Err(_) => engine.note_bad_line(),

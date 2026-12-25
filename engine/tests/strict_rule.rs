@@ -130,7 +130,7 @@ fn a_full_position_is_flattened_at_the_far_side_with_the_taker_fee() {
     // Two fills of 0.5 bring the position to 100 in quote currency, which is the cap.
     engine.feed_line(Venue::Us, &trade(400, 1, "99.00", "0.5", true)).unwrap();
     engine.feed_line(Venue::Us, &trade(600, 2, "99.00", "0.5", true)).unwrap();
-    engine.feed_line(Venue::Us, &trade(1000, 3, "150", "1", false)).unwrap();
+    engine.feed_line(Venue::Us, &trade(1000, 3, "50", "1", false)).unwrap();
     let result = engine.finish();
     let kinds: Vec<FillKind> = result.fills.iter().map(|f| f.kind).collect();
     assert_eq!(kinds[..2], [FillKind::Maker, FillKind::Maker]);
