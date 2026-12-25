@@ -55,3 +55,17 @@ those hours is under 0.05 bp (the stablecoin pairs) are left out of the fit and 
     python3 scripts/brain_study.py fit TAPE_DIR
     python3 scripts/brain_study.py sweep TAPE_DIR --workdir DIR
     python3 scripts/brain_study.py report TAPE_DIR --until 2026-12-25T12:30:00 --workdir DIR
+
+## Tests that were broken once on purpose
+
+Each change below was made by hand, the named test run, and the change undone. All were caught.
+
+| change | caught by |
+| --- | --- |
+| leader: bids no longer moved below fair value | `plain_gets_picked_off_and_the_leader_strategy_does_not`, `a_wider_edge_pushes_the_quote_further_from_fair_value` |
+| sampler: a second closes with the book of the event after it | `a_second_closes_with_the_book_from_before_the_edge` |
+| sampler: sign of trade flow flipped | `flow_is_zero_for_balanced_trades_and_large_for_one_sided_ones` |
+| gate: alarm hold inverted | `it_warms_up_then_quotes_then_stays_out_after_a_jump` |
+| change points: run-length mass not normalised | `the_mass_on_run_lengths_always_adds_up_to_one`, `a_big_step_is_noticed_at_once` |
+| `exp`: series cut from 16 terms to 4 | `exp_and_ln_match_the_platform_versions` |
+| hidden Markov model: states not sorted | not caught at first; `sorting_moves_every_part_of_a_state_together` was added and then caught it |

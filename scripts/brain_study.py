@@ -3,6 +3,8 @@
 Usage:
   python3 scripts/brain_study.py fit TAPE_DIR
   python3 scripts/brain_study.py report TAPE_DIR --until 2026-12-25T12:30:00 --workdir DIR
+  (rebuild the Python module so the engine carries the gate that report wrote)
+  python3 scripts/brain_study.py quote TAPE_DIR --until 2026-12-25T12:30:00 --workdir DIR
 
 The fitting hours and the hold-out are the ones declared in docs/brain-acceptance.md. Every configuration this
 script runs is appended to docs/brain-trials.tsv, so the number of tries can be counted.
@@ -435,13 +437,23 @@ def report(tape: Path, until: datetime, work: Path) -> None:
     params["gate"] = flags
     PARAMS.write_text(json.dumps(params, indent=2) + "\n")
 
-    out.append("## Quoting\n")
+    RESULTS.write_text("\n".join(out))
+    print(f"wrote {RESULTS}; rebuild the module so the engine carries the new gate, then run `quote`")
+
+
+def quote(tape: Path, until: datetime, work: Path) -> None:
+    """Replays plain, the leader and the brain on the hold-out and appends the table to the results."""
+    end_us = int(until.timestamp() * 1e6)
     edge = json.loads(SWEEP.read_text())["chosen_edge_bp"]
+    gate = json.loads(PARAMS.read_text())["gate"]
     configs = [("plain", 0.0), ("leader", edge), ("brain", 0.0)]
-    hold = replay_set(tape, work, "hold", HOLD_FROM, end_us, configs, code, True)
+    hold = replay_set(tape, work, "hold", HOLD_FROM, end_us, configs, commit(), True)
+    out = ["## Quoting\n"]
     out.append(
         f"Hold-out, strict queue rule, fees as in the free season, all 36 pairs. The leader's edge of {edge:g} bp was "
-        "picked on the fitting hours (docs/brain-sweep.md). Money is summed across quote currencies.\n"
+        "picked on the fitting hours (docs/brain-sweep.md). The brain's gate: "
+        + ", ".join(f"{k.replace('_', ' ')} {'on' if v else 'off'}" for k, v in gate.items())
+        + ". Money is summed across quote currencies.\n"
     )
     out.append(strategy_table(hold))
     ratio = hold["brain"]["quoted_share"] / max(1e-9, hold["plain"]["quoted_share"])
@@ -453,16 +465,17 @@ def report(tape: Path, until: datetime, work: Path) -> None:
     out.append("## Count of configurations\n")
     out.append(
         f"{len(trials)} configurations or runs are listed in docs/brain-trials.tsv, {seen} of them on the hold-out. "
-        "The list holds the failed first change-point configuration, the numpy variants tried after it failed, and "
-        "every strategy run in this report.\n"
+        "The list holds the failed first change-point configuration, the numpy variants tried after it failed, "
+        "both fits, and every strategy run.\n"
     )
-    RESULTS.write_text("\n".join(out))
+    text = RESULTS.read_text().split("## Quoting")[0].rstrip("\n")
+    RESULTS.write_text(text + "\n\n" + "\n".join(out))
     print(f"wrote {RESULTS}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["fit", "sweep", "report"])
+    parser.add_argument("command", choices=["fit", "sweep", "report", "quote"])
     parser.add_argument("tape", type=Path)
     parser.add_argument("--until", type=datetime.fromisoformat)
     parser.add_argument("--workdir", type=Path)
@@ -471,8 +484,10 @@ def main() -> None:
         fit(args.tape)
     elif args.command == "sweep":
         sweep(args.tape, args.workdir)
-    else:
+    elif args.command == "report":
         report(args.tape, args.until.replace(tzinfo=UTC), args.workdir)
+    else:
+        quote(args.tape, args.until.replace(tzinfo=UTC), args.workdir)
 
 
 if __name__ == "__main__":

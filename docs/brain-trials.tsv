@@ -24,3 +24,10 @@ when_utc	kind	configuration	window	looked_at_holdout
 2026-12-25 11:41	replay	leader edge 1 bp, strict queue, making is free	fit hours	no
 2026-12-25 11:41	replay	leader edge 2 bp, strict queue, making is free	fit hours	no
 2026-12-25 11:41	replay	brain, strict queue, making is free	fit hours	no
+2026-12-25 12:19	fit	hmm 3 states, 3 features, tercile start, pairs with median 10 s volatility under 0.05 bp left out	fit hours	no
+2026-12-25 12:24	replay	plain, strict queue, making is free	fit hours	no
+2026-12-25 12:24	replay	leader edge 0 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	leader edge 0.5 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	leader edge 1 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	leader edge 2 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	brain, strict queue, making is free	fit hours	no

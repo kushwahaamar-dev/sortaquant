@@ -4,7 +4,7 @@
     "to_us": 1798198200000000,
     "lines": 1077160,
     "data_sha256": "24bcf1e95f9eb2d4b567765edfccbc96e6d01e6d3e9b43cbe58461b691b1f7f8",
-    "engine_commit": "a32bf1dac36d07d058d3037d90a785f59d9c18d3",
+    "engine_commit": "aa5186a0828b42ef92880212780670de927c72ec",
     "pairs_used": 33,
     "hmm": {
       "iterations": 96,
