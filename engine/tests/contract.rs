@@ -170,8 +170,8 @@ fn the_index_entry_describes_a_session() {
 }
 
 #[test]
-fn strategies_and_queue_rules_that_are_not_built_say_so() {
-    for config in [r#"{"strategy": "brain"}"#, r#"{"strategy": "coin"}"#, r#"{"queue_rule": "touch"}"#] {
+fn strategies_that_are_not_built_say_so() {
+    for config in [r#"{"strategy": "brain"}"#, r#"{"strategy": "leader"}"#] {
         let err = engine::Engine::new(engine::Config::from_json(config).unwrap(), "t").err().unwrap();
         assert!(err.to_string().starts_with("not built yet"), "{err}");
     }

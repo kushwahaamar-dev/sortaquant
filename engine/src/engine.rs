@@ -16,6 +16,8 @@ struct Order {
     px: Fx,
     rem: Fx,
     ahead: Fx,
+    /// The size the book last showed at the price, adjusted for trades. Pro rata compares new frames with it.
+    seen: Fx,
     active_at: Ts,
     cancel_at: Option<Ts>,
 }
@@ -58,6 +60,7 @@ struct MinuteAcc {
 struct Pair {
     index: usize,
     strategy: Box<dyn Strategy>,
+    queue_rule: QueueRule,
     book: Book,
     leader: Option<LeaderPrice>,
     position: Fx,
@@ -146,6 +149,13 @@ fn bp(sign: i64, from: f64, to: f64) -> Option<f64> {
 
 impl Engine {
     pub fn new(config: Config, code_hash: &str) -> Result<Engine> {
+        let make = |pair| strategy::build(&config, pair);
+        let strategies = (0..Instruments::embedded().list.len()).map(make).collect::<Result<Vec<_>>>()?;
+        Engine::with_strategies(config, code_hash, strategies)
+    }
+
+    /// Like `new`, with the given strategy for each pair on the instrument list (one entry per pair, used or not).
+    pub fn with_strategies(config: Config, code_hash: &str, strategies: Vec<Box<dyn Strategy>>) -> Result<Engine> {
         config.validate()?;
         let instruments = Instruments::embedded();
         let mut selected = vec![config.pairs.is_empty(); instruments.list.len()];
@@ -155,7 +165,7 @@ impl Engine {
             selected[index] = true;
         }
         let mut pairs = Vec::new();
-        for (index, instrument) in instruments.list.iter().enumerate() {
+        for ((index, instrument), strategy) in instruments.list.iter().enumerate().zip(strategies) {
             if !selected[index] {
                 pairs.push(None);
                 continue;
@@ -163,7 +173,8 @@ impl Engine {
             let (maker_ppm, taker_ppm) = config.fees.rates_ppm(instrument.fee_class);
             pairs.push(Some(Pair {
                 index,
-                strategy: strategy::build(config.strategy)?,
+                strategy,
+                queue_rule: config.queue_rule,
                 book: Book::default(),
                 leader: None,
                 position: Fx::ZERO,
@@ -185,9 +196,6 @@ impl Engine {
                 unwind_fills: 0,
                 reason: Reason::WaitingForBook,
             }));
-        }
-        if config.queue_rule != QueueRule::Strict {
-            return Err(Error::NotBuilt("queue rules touch and pro_rata"));
         }
         Ok(Engine {
             instruments,
@@ -252,14 +260,14 @@ impl Engine {
                     p.book.apply_depth(ts, bids, asks);
                     p.fresh = true;
                     p.last_depth = Some(ts);
-                    p.clamp_queues();
+                    p.observe_book();
                 });
                 self.decide(pair);
             }
             Event::Bbo { pair, bid, ask, .. } => {
                 self.with_pair(pair, ts, |p, _| {
                     p.book.apply_bbo(ts, bid, ask);
-                    p.clamp_queues();
+                    p.observe_book();
                 });
                 self.decide(pair);
             }
@@ -282,7 +290,7 @@ impl Engine {
                 self.feed[feed_index(venue)].gaps.push(GapRow { t_us: ts, reason });
                 for pair in 0..self.pairs.len() {
                     self.with_pair(pair, ts, |p, _| match venue {
-                        Venue::Us => p.fresh = false,
+                        Venue::Us => p.lose_feed(),
                         Venue::Com => p.leader = None,
                     });
                     self.decide(pair);
@@ -393,6 +401,13 @@ impl Engine {
     }
 }
 
+fn opposite(side: Side) -> Side {
+    match side {
+        Side::Buy => Side::Sell,
+        Side::Sell => Side::Buy,
+    }
+}
+
 fn feed_index(venue: Venue) -> usize {
     match venue {
         Venue::Us => 0,
@@ -423,15 +438,36 @@ impl Pair {
         self.last_trade_id = Some(self.last_trade_id.map_or(id, |last| last.max(id)));
     }
 
-    /// Strict rule: the size ahead of an order can only be cut down to what the book still shows at its price.
-    fn clamp_queues(&mut self) {
+    /// A new look at the book. What the book shows at an order's price says how much can still be ahead of it.
+    /// Touch ignores it. Strict only cuts the queue down to what is visible, because a drop in size might all
+    /// have been behind the order. Pro rata assumes a drop that no trade explains left from everywhere in the
+    /// queue alike, so the part ahead shrinks in the same proportion.
+    fn observe_book(&mut self) {
         for side in SIDES {
-            if let Some(order) = self.slots[slot_index(side)].cur.as_mut() {
-                if let Some(visible) = self.book.qty_at(side, order.px) {
-                    order.ahead = order.ahead.min(visible);
+            let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { continue };
+            let Some(visible) = self.book.qty_at(side, order.px) else { continue };
+            match self.queue_rule {
+                QueueRule::Touch => {}
+                QueueRule::Strict => order.ahead = order.ahead.min(visible),
+                QueueRule::ProRata => {
+                    if visible < order.seen {
+                        let kept = i128::from(order.ahead.0) * i128::from(visible.0) / i128::from(order.seen.0);
+                        order.ahead = Fx(kept as i64);
+                    }
                 }
             }
+            order.seen = visible;
         }
+    }
+
+    /// The connection to Binance.US dropped or came back. Nothing can be known about the window in between, so
+    /// every order is treated as gone from the moment it was noticed and the book is forgotten.
+    fn lose_feed(&mut self) {
+        self.fresh = false;
+        self.last_depth = None;
+        self.slots = [Slot::default(), Slot::default()];
+        self.unwind_due = None;
+        self.book.forget();
     }
 
     /// Applies what the exchange did on its own between the last call and `ts`, in time order.
@@ -480,15 +516,24 @@ impl Pair {
         best
     }
 
+    /// An order reaches the exchange. Orders are post-only, so one that would trade at once is turned away.
     fn activate(&mut self, side: Side) {
         let slot = &mut self.slots[slot_index(side)];
         let Some(mut order) = slot.next.take() else { return };
-        let best = self.book.best(side);
-        order.ahead = match best {
-            Some(top) if order.px > top.px && side == Side::Buy => Fx::ZERO,
-            Some(top) if order.px < top.px && side == Side::Sell => Fx::ZERO,
-            _ => self.book.qty_at(side, order.px).unwrap_or(Fx::ZERO),
-        };
+        let (own, far) = (self.book.best(side), self.book.best(opposite(side)));
+        let crosses = far.is_some_and(|far| match side {
+            Side::Buy => order.px >= far.px,
+            Side::Sell => order.px <= far.px,
+        });
+        if crosses {
+            return;
+        }
+        let better_than_best = own.is_some_and(|top| match side {
+            Side::Buy => order.px > top.px,
+            Side::Sell => order.px < top.px,
+        });
+        order.seen = if better_than_best { Fx::ZERO } else { self.book.qty_at(side, order.px).unwrap_or(Fx::ZERO) };
+        order.ahead = if self.queue_rule == QueueRule::Touch { Fx::ZERO } else { order.seen };
         slot.cur = Some(order);
     }
 
@@ -553,6 +598,7 @@ impl Pair {
                     px: quote.px,
                     rem: quote.qty,
                     ahead: Fx::ZERO,
+                    seen: Fx::ZERO,
                     active_at: now + latency,
                     cancel_at: None,
                 });
@@ -578,7 +624,12 @@ impl Pair {
         if at {
             let used = available.min(order.ahead);
             order.ahead = order.ahead - used;
+            order.seen = order.seen - qty.min(order.seen);
             available = available - used;
+        } else {
+            // Everything that was ahead of the order has traded, or the price would not have got this far.
+            order.ahead = Fx::ZERO;
+            order.seen = Fx::ZERO;
         }
         let filled = available.min(order.rem);
         if filled <= Fx::ZERO {

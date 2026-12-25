@@ -78,7 +78,15 @@ pub struct Config {
     pub cap_quote: Fx,
     /// A pair with no depth frame for this long is treated as having lost its feed.
     pub stale_after_us: Ts,
+    /// Seeds the coin strategy's draws. Nothing else in the engine is random.
     pub seed: u64,
+    /// The calm strategy looks at the mid over this long.
+    pub calm_window_us: Ts,
+    /// The calm strategy stays out while the mid has moved more than this many basis points, highest to lowest,
+    /// inside the window.
+    pub calm_max_range_bp: f64,
+    /// The coin strategy quotes for this share of the time, between 0 and 1, in blocks of ten seconds.
+    pub coin_share: f64,
     /// Pairs to trade, by symbol. Empty means all 36.
     pub pairs: Vec<String>,
 }
@@ -94,6 +102,9 @@ impl Default for Config {
             cap_quote: Fx(100 * crate::fixed::SCALE),
             stale_after_us: 2 * SECOND,
             seed: 0,
+            calm_window_us: 10 * SECOND,
+            calm_max_range_bp: 2.0,
+            coin_share: 0.5,
             pairs: Vec::new(),
         }
     }
@@ -119,6 +130,12 @@ impl Config {
         }
         if self.stale_after_us <= 0 {
             return fail("stale_after_us must be positive");
+        }
+        if self.calm_window_us <= 0 || self.calm_max_range_bp.is_nan() || self.calm_max_range_bp < 0.0 {
+            return fail("calm_window_us must be positive and calm_max_range_bp cannot be negative");
+        }
+        if !(0.0..=1.0).contains(&self.coin_share) {
+            return fail("coin_share must be between 0 and 1");
         }
         Ok(())
     }

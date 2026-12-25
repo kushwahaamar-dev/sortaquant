@@ -3,6 +3,7 @@
 
 pub mod book;
 pub mod config;
+pub mod controls;
 pub mod engine;
 pub mod error;
 pub mod events;

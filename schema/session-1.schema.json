@@ -100,10 +100,28 @@
     "Config": {
       "type": "object",
       "properties": {
+        "calm_max_range_bp": {
+          "description": "The calm strategy stays out while the mid has moved more than this many basis points, highest to lowest,\ninside the window.",
+          "type": "number",
+          "format": "double",
+          "default": 2.0
+        },
+        "calm_window_us": {
+          "description": "The calm strategy looks at the mid over this long.",
+          "type": "integer",
+          "format": "int64",
+          "default": 10000000
+        },
         "cap_quote": {
           "description": "The most it may hold, in the same units. A position within half an order of this is sold (or bought) back\nin full as a taker.",
           "$ref": "#/$defs/Fx",
           "default": "100"
+        },
+        "coin_share": {
+          "description": "The coin strategy quotes for this share of the time, between 0 and 1, in blocks of ten seconds.",
+          "type": "number",
+          "format": "double",
+          "default": 0.5
         },
         "fees": {
           "$ref": "#/$defs/FeeSeason",
@@ -133,6 +151,7 @@
           "default": "strict"
         },
         "seed": {
+          "description": "Seeds the coin strategy's draws. Nothing else in the engine is random.",
           "type": "integer",
           "format": "uint64",
           "default": 0,
