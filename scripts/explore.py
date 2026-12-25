@@ -1,0 +1,229 @@
+"""Runs every strategy, queue rule, delay and fee table over the recorded tape, one 10-minute session at a time.
+
+Only totals are written, never market data. The tape is development data: everything this makes is exploratory.
+
+    uv run python scripts/explore.py run   --us F... --com F... --chunks 17 --part 0/4 --out part0.json
+    uv run python scripts/explore.py merge part0.json part1.json ... --out docs/exploratory-grid.json
+"""
+
+import argparse
+import glob
+import heapq
+import json
+from pathlib import Path
+from typing import Any
+
+from sortaquant import Fleet
+from sortaquant.live import tape_lines
+from sortaquant.runfile import FEES, RULES, STRATEGIES, summarize
+
+JsonDict = dict[str, Any]
+
+CHUNK_US = 10 * 60 * 1_000_000
+LATENCIES_US = (0, 100_000, 500_000)
+STUDY_LATENCY_US = 100_000
+CODE_HASH = "exploratory"
+COIN_SHARE = 0.74
+"""The share of the time the brain quoted on the hold-out hour, at which `coin` is meant to match it."""
+HORIZONS = (100_000, 1_000_000, 5_000_000, 30_000_000, 300_000_000)
+PAIR_KEYS = ("net", "maker_n", "maker_notional", "unwind_n", "unwind_notional", "own_1s_sum", "own_1s_n")
+
+
+def config_name(strategy: str, rule: str, latency_us: int, fees: str) -> str:
+    return f"{strategy}-{rule}-{latency_us // 1000}ms-{FEES[fees]}"
+
+
+def grid() -> dict[str, JsonDict]:
+    configs: dict[str, JsonDict] = {}
+    for strategy in STRATEGIES:
+        for rule in RULES:
+            for latency_us in LATENCIES_US:
+                for fees in FEES:
+                    config: JsonDict = {
+                        "strategy": strategy,
+                        "queue_rule": rule,
+                        "fees": fees,
+                        "latency_us": latency_us,
+                    }
+                    if strategy == "coin":
+                        config["coin_share"] = COIN_SHARE
+                    configs[config_name(strategy, rule, latency_us, fees)] = config
+    return configs
+
+
+def zero() -> JsonDict:
+    return {
+        "net": 0.0,
+        "fees": 0.0,
+        "maker": {"n": 0, "notional": 0.0, "own_sum": [0.0] * 5, "own_n": [0] * 5, "leader_sum": [0.0] * 5, "leader_n": [0] * 5},
+        "unwind": {"n": 0, "notional": 0.0},
+        "quoting_us": 0,
+        "stale_us": 0,
+        "pair_time_us": 0,
+        "end_inventory_quote": 0.0,
+    }  # fmt: skip
+
+
+def totals(session: JsonDict) -> tuple[JsonDict, dict[str, list[float]]]:
+    """One session as a total over pairs, and per pair the few numbers the pair table needs."""
+    summary = summarize(session)
+    total = zero()
+    rows: dict[str, list[float]] = {}
+    ends = {m["pair"]: m for m in session["minutes"]}
+    for pair in session["pairs"]:
+        symbol = pair["symbol"]
+        fills = summary["fills"].get(symbol, {})
+        maker = fills.get("maker", {"n": 0, "notional": 0.0, "own_sum": [0.0] * 5, "own_n": [0] * 5})
+        unwind = fills.get("unwind", {"n": 0, "notional": 0.0})
+        net = float(pair["net_quote"])
+        fees = float(pair["maker_fee_quote"]) + float(pair["taker_fee_quote"])
+        total["net"] += net
+        total["fees"] += fees
+        total["maker"]["n"] += maker["n"]
+        total["maker"]["notional"] += maker["notional"]
+        for key in ("own_sum", "own_n", "leader_sum", "leader_n"):
+            for h, value in enumerate(maker.get(key, [0] * 5)):
+                total["maker"][key][h] += value
+        total["unwind"]["n"] += unwind["n"]
+        total["unwind"]["notional"] += unwind["notional"]
+        last = ends.get(symbol)
+        if last:
+            total["end_inventory_quote"] += abs(float(last["position_end"]) * float(last["mid_close"]))
+        quoting = summary["quoting"].get(symbol)
+        if quoting:
+            total["quoting_us"] += quoting["bid_quote_us"] + quoting["ask_quote_us"]
+            total["stale_us"] += quoting["stale_us"]
+            total["pair_time_us"] += quoting["minutes"] * 60_000_000 * 2
+        rows[symbol] = [
+            net,
+            maker["n"],
+            maker["notional"],
+            unwind["n"],
+            unwind["notional"],
+            maker["own_sum"][1],
+            maker["own_n"][1],
+        ]
+    return total, rows
+
+
+def merged_lines(us: list[str], com: list[str]) -> Any:
+    return heapq.merge(
+        ((ts, 0, "us", line) for ts, line in tape_lines(us)),
+        ((ts, 1, "com", line) for ts, line in tape_lines(com)),
+    )
+
+
+def expand(patterns: list[str]) -> list[str]:
+    return sorted(path for pattern in patterns for path in glob.glob(pattern))
+
+
+def run(args: argparse.Namespace) -> None:
+    us, com = expand(args.us), expand(args.com)
+    names = list(grid())
+    index, parts = (int(x) for x in args.part.split("/"))
+    mine = names[index::parts]
+    configs = grid()
+    first = next(tape_lines(us))[0]
+    detailed = {n for n in mine if configs[n]["latency_us"] == STUDY_LATENCY_US and n.endswith("-free") and "strict" in n}
+    results: dict[str, list[JsonDict]] = {name: [] for name in mine}
+    pair_rows: dict[str, list[dict[str, list[float]]]] = {name: [] for name in detailed}
+    chunk_messages: list[int] = []
+    fleet: Fleet | None = None
+    current = -1
+    count = 0
+
+    def close() -> None:
+        assert fleet is not None
+        for name, text in zip(mine, fleet.finish(), strict=True):
+            total, rows = totals(json.loads(text))
+            results[name].append(total)
+            if name in detailed:
+                pair_rows[name].append(rows)
+        chunk_messages.append(count)
+
+    for ts, _, venue, line in merged_lines(us, com):
+        chunk = (ts - first) // CHUNK_US
+        if chunk >= args.chunks:
+            break
+        if chunk != current:
+            if fleet is not None:
+                close()
+            fleet = Fleet([json.dumps(configs[n]) for n in mine], CODE_HASH)
+            current, count = chunk, 0
+        assert fleet is not None
+        fleet.feed_line(venue, line)
+        count += 1
+    if fleet is not None and current == args.chunks - 1:
+        close()
+    out = {
+        "first_us": first,
+        "chunk_us": CHUNK_US,
+        "configs": {n: configs[n] for n in mine},
+        "chunk_messages": chunk_messages,
+        "chunks": results,
+        "pairs": pair_rows,
+    }
+    args.out.write_text(json.dumps(out, separators=(",", ":")))
+    print(f"part {args.part}: {len(mine)} configurations, {len(chunk_messages)} chunks", flush=True)
+
+
+def merge(args: argparse.Namespace) -> None:
+    parts = [json.loads(p.read_text()) for p in args.parts]
+    head = parts[0]
+    if any(p["first_us"] != head["first_us"] or p["chunk_messages"] != head["chunk_messages"] for p in parts):
+        raise SystemExit("the parts do not describe the same tape")
+    merged: JsonDict = {
+        "first_us": head["first_us"],
+        "chunk_us": head["chunk_us"],
+        "chunk_messages": head["chunk_messages"],
+        "pair_keys": list(PAIR_KEYS),
+        "configs": {},
+        "chunks": {},
+        "pairs": {},
+    }
+    for part in parts:
+        for key in ("configs", "chunks", "pairs"):
+            merged[key].update(part[key])
+    order = list(grid())
+    for key in ("configs", "chunks"):
+        merged[key] = {n: merged[key][n] for n in order}
+    args.out.write_text(json.dumps(merged, separators=(",", ":")) + "\n")
+    headline = merged["chunks"][config_name("plain", "strict", STUDY_LATENCY_US, "making_is_free")]
+    legacy = {
+        "config": "plain-strict-free",
+        "chunk_minutes": CHUNK_US // 60_000_000,
+        "chunks": [
+            {
+                "net_quote": c["net"],
+                "traded_quote": c["maker"]["notional"],
+                "maker_fills": c["maker"]["n"],
+                "start_us": merged["first_us"] + i * CHUNK_US,
+            }
+            for i, c in enumerate(headline)
+        ],
+    }
+    args.legacy.write_text(json.dumps(legacy, indent=1) + "\n")
+    print(f"wrote {args.out} and {args.legacy}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("run")
+    p.add_argument("--us", nargs="+", required=True)
+    p.add_argument("--com", nargs="+", required=True)
+    p.add_argument("--chunks", type=int, required=True)
+    p.add_argument("--part", default="0/1")
+    p.add_argument("--out", type=Path, required=True)
+    p.set_defaults(func=run)
+    m = sub.add_parser("merge")
+    m.add_argument("parts", nargs="+", type=Path)
+    m.add_argument("--out", type=Path, default=Path("docs/exploratory-grid.json"))
+    m.add_argument("--legacy", type=Path, default=Path("docs/exploratory.json"))
+    m.set_defaults(func=merge)
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
