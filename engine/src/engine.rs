@@ -1,0 +1,696 @@
+//! The simulated exchange and the robot's account. Deterministic: the only clock is the time on the events.
+
+use crate::book::Book;
+use crate::config::{Config, QueueRule};
+use crate::error::{Error, Result};
+use crate::events::{Event, Level, Side, Ts, Venue, MINUTE};
+use crate::fixed::{decimal, Fx, SCALE};
+use crate::instrument::Instruments;
+use crate::reason::Reason;
+use crate::result::*;
+use crate::strategy::{self, Decision, LeaderPrice, Strategy, View};
+use crate::tape;
+
+/// An order the exchange has accepted. `ahead` is the visible size queued before it.
+struct Order {
+    px: Fx,
+    rem: Fx,
+    ahead: Fx,
+    active_at: Ts,
+    cancel_at: Option<Ts>,
+}
+
+/// One side of one pair: the order resting now, and the one that will replace it.
+#[derive(Default)]
+struct Slot {
+    cur: Option<Order>,
+    next: Option<Order>,
+}
+
+impl Slot {
+    /// The price this side will rest at once everything in flight has landed.
+    fn intended(&self) -> Option<Fx> {
+        match (&self.next, &self.cur) {
+            (Some(next), _) => Some(next.px),
+            (None, Some(cur)) if cur.cancel_at.is_none() => Some(cur.px),
+            _ => None,
+        }
+    }
+}
+
+struct Pending {
+    due: Ts,
+    fill: usize,
+    horizon: usize,
+}
+
+#[derive(Default)]
+struct MinuteAcc {
+    start: Ts,
+    bid_us: Ts,
+    ask_us: Ts,
+    stale_us: Ts,
+    orders: u32,
+    fills: u32,
+    unwinds: u32,
+}
+
+struct Pair {
+    index: usize,
+    strategy: Box<dyn Strategy>,
+    book: Book,
+    leader: Option<LeaderPrice>,
+    position: Fx,
+    /// Quote currency in units of 1e-16, fees already taken out.
+    cash: i128,
+    maker_fee: i128,
+    taker_fee: i128,
+    maker_ppm: i64,
+    taker_ppm: i64,
+    slots: [Slot; 2],
+    fresh: bool,
+    last_depth: Option<Ts>,
+    unwind_due: Option<Ts>,
+    last_trade_id: Option<u64>,
+    holes: u64,
+    pending: Vec<Pending>,
+    last_adv: Ts,
+    minute: MinuteAcc,
+    maker_fills: u32,
+    unwind_fills: u32,
+    reason: Reason,
+}
+
+fn slot_index(side: Side) -> usize {
+    match side {
+        Side::Buy => 0,
+        Side::Sell => 1,
+    }
+}
+
+const SIDES: [Side; 2] = [Side::Buy, Side::Sell];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Due {
+    Cancel(Side),
+    Activate(Side),
+    Unwind,
+    Markout,
+    Stale,
+}
+
+#[derive(Default)]
+struct FeedAcc {
+    messages: u64,
+    last: Option<Ts>,
+    longest: Ts,
+    gaps: Vec<GapRow>,
+}
+
+impl FeedAcc {
+    fn message(&mut self, ts: Ts) {
+        self.messages += 1;
+        if let Some(last) = self.last {
+            self.longest = self.longest.max(ts - last);
+        }
+        self.last = Some(ts);
+    }
+}
+
+pub struct Engine {
+    instruments: Instruments,
+    config: Config,
+    code_hash: String,
+    pairs: Vec<Option<Pair>>,
+    fills: Vec<FillRow>,
+    /// The leading mid at the time of each fill, for the leader markout.
+    fill_leader_mid: Vec<Option<f64>>,
+    minutes: Vec<MinuteRow>,
+    feed: [FeedAcc; 2],
+    bad_lines: u64,
+    start: Option<Ts>,
+    now: Ts,
+}
+
+fn round4(x: f64) -> f64 {
+    (x * 1e4).round() / 1e4
+}
+
+fn fee_of(notional_e16: i128, ppm: i64) -> i128 {
+    notional_e16 * i128::from(ppm) / 1_000_000
+}
+
+fn bp(sign: i64, from: f64, to: f64) -> Option<f64> {
+    (from > 0.0).then(|| round4(sign as f64 * (to - from) / from * 1e4))
+}
+
+impl Engine {
+    pub fn new(config: Config, code_hash: &str) -> Result<Engine> {
+        config.validate()?;
+        let instruments = Instruments::embedded();
+        let mut selected = vec![config.pairs.is_empty(); instruments.list.len()];
+        for symbol in &config.pairs {
+            let index = instruments
+                .pair_by_symbol(symbol)
+                .ok_or_else(|| Error::Config(format!("unknown pair {symbol}")))?;
+            selected[index] = true;
+        }
+        let mut pairs = Vec::new();
+        for (index, instrument) in instruments.list.iter().enumerate() {
+            if !selected[index] {
+                pairs.push(None);
+                continue;
+            }
+            let (maker_ppm, taker_ppm) = config.fees.rates_ppm(instrument.fee_class);
+            pairs.push(Some(Pair {
+                index,
+                strategy: strategy::build(config.strategy)?,
+                book: Book::default(),
+                leader: None,
+                position: Fx::ZERO,
+                cash: 0,
+                maker_fee: 0,
+                taker_fee: 0,
+                maker_ppm,
+                taker_ppm,
+                slots: [Slot::default(), Slot::default()],
+                fresh: false,
+                last_depth: None,
+                unwind_due: None,
+                last_trade_id: None,
+                holes: 0,
+                pending: Vec::new(),
+                last_adv: 0,
+                minute: MinuteAcc::default(),
+                maker_fills: 0,
+                unwind_fills: 0,
+                reason: Reason::WaitingForBook,
+            }));
+        }
+        if config.queue_rule != QueueRule::Strict {
+            return Err(Error::NotBuilt("queue rules touch and pro_rata"));
+        }
+        Ok(Engine {
+            instruments,
+            config,
+            code_hash: code_hash.to_string(),
+            pairs,
+            fills: Vec::new(),
+            fill_leader_mid: Vec::new(),
+            minutes: Vec::new(),
+            feed: [FeedAcc::default(), FeedAcc::default()],
+            bad_lines: 0,
+            start: None,
+            now: 0,
+        })
+    }
+
+    pub fn instruments(&self) -> &Instruments {
+        &self.instruments
+    }
+
+    pub fn note_bad_line(&mut self) {
+        self.bad_lines += 1;
+    }
+
+    /// Parses one recorded line and feeds it. Lines the study does not use are dropped.
+    pub fn feed_line(&mut self, venue: Venue, line: &str) -> Result<()> {
+        match tape::parse_line(venue, line, &self.instruments) {
+            Ok(Some(event)) => {
+                self.on_event(event);
+                Ok(())
+            }
+            Ok(None) => Ok(()),
+            Err(error) => {
+                self.bad_lines += 1;
+                Err(error)
+            }
+        }
+    }
+
+    pub fn on_event(&mut self, event: Event) {
+        let ts = event.ts().max(self.now);
+        if self.start.is_none() {
+            self.start = Some(ts);
+            for pair in self.pairs.iter_mut().flatten() {
+                pair.last_adv = ts;
+                pair.minute.start = ts - ts.rem_euclid(MINUTE);
+            }
+        }
+        self.now = ts;
+        let latency = self.config.latency_us;
+        let venue_of = |event: &Event| match event {
+            Event::Depth { .. } | Event::Bbo { .. } | Event::Trade { .. } => Some(Venue::Us),
+            Event::Leader { .. } => Some(Venue::Com),
+            _ => None,
+        };
+        if let Some(venue) = venue_of(&event) {
+            self.feed[feed_index(venue)].message(ts);
+        }
+        match event {
+            Event::Depth { pair, bids, asks, .. } => {
+                self.with_pair(pair, ts, |p, _| {
+                    p.book.apply_depth(ts, bids, asks);
+                    p.fresh = true;
+                    p.last_depth = Some(ts);
+                    p.clamp_queues();
+                });
+                self.decide(pair);
+            }
+            Event::Bbo { pair, bid, ask, .. } => {
+                self.with_pair(pair, ts, |p, _| {
+                    p.book.apply_bbo(ts, bid, ask);
+                    p.clamp_queues();
+                });
+                self.decide(pair);
+            }
+            Event::Trade { pair, id, px, qty, buyer_is_maker, .. } => {
+                self.with_pair(pair, ts, |p, ledger| {
+                    p.note_trade_id(id);
+                    p.hit(ts, px, qty, buyer_is_maker, latency, ledger);
+                });
+                self.decide(pair);
+            }
+            Event::Leader { leader, bid, ask, .. } => {
+                for pair in 0..self.pairs.len() {
+                    if self.instruments.leader_of[pair] == Some(leader) {
+                        self.with_pair(pair, ts, |p, _| p.leader = Some(LeaderPrice { bid, ask, ts }));
+                        self.decide(pair);
+                    }
+                }
+            }
+            Event::Gap { venue, reason, .. } => {
+                self.feed[feed_index(venue)].gaps.push(GapRow { t_us: ts, reason });
+                for pair in 0..self.pairs.len() {
+                    self.with_pair(pair, ts, |p, _| match venue {
+                        Venue::Us => p.fresh = false,
+                        Venue::Com => p.leader = None,
+                    });
+                    self.decide(pair);
+                }
+            }
+            Event::Tick { .. } => {
+                for pair in 0..self.pairs.len() {
+                    self.with_pair(pair, ts, |_, _| ());
+                    self.decide(pair);
+                }
+            }
+        }
+    }
+
+    /// Brings one pair up to `ts`, lets `act` change it, and keeps the fills it produced.
+    fn with_pair(&mut self, index: usize, ts: Ts, act: impl FnOnce(&mut Pair, &mut Ledger)) {
+        let Some(pair) = self.pairs[index].as_mut() else { return };
+        let mut ledger = Ledger {
+            instruments: &self.instruments,
+            fills: &mut self.fills,
+            leader_mid: &mut self.fill_leader_mid,
+            minutes: &mut self.minutes,
+            config: &self.config,
+        };
+        pair.advance(ts, &mut ledger);
+        act(pair, &mut ledger);
+    }
+
+    fn decide(&mut self, index: usize) {
+        let Some(pair) = self.pairs[index].as_mut() else { return };
+        let instrument = &self.instruments.list[index];
+        let view = View {
+            now: self.now,
+            instrument,
+            book: &pair.book,
+            leader: pair.leader,
+            position: pair.position,
+            bid_quote: pair.slots[0].intended(),
+            ask_quote: pair.slots[1].intended(),
+            feed_fresh: pair.fresh,
+            unwinding: pair.unwind_due.is_some(),
+            config: &self.config,
+        };
+        let decision = pair.strategy.decide(&view);
+        pair.reason = decision.reason;
+        pair.place(decision, self.now, self.config.latency_us);
+    }
+
+    /// Ends the session and writes the result. Positions still open are valued as if sold into the last book.
+    pub fn finish(mut self) -> SessionResult {
+        let end = self.now;
+        for index in 0..self.pairs.len() {
+            self.with_pair(index, end, |_, _| ());
+            if let Some(pair) = self.pairs[index].as_mut() {
+                let mut ledger = Ledger {
+                    instruments: &self.instruments,
+                    fills: &mut self.fills,
+                    leader_mid: &mut self.fill_leader_mid,
+                    minutes: &mut self.minutes,
+                    config: &self.config,
+                };
+                pair.emit_minute(&mut ledger);
+            }
+        }
+        let mut pairs = Vec::new();
+        for pair in self.pairs.iter().flatten() {
+            let closing = pair.closing_value();
+            pairs.push(PairResult {
+                symbol: self.instruments.list[pair.index].symbol.clone(),
+                maker_fills: pair.maker_fills,
+                unwind_fills: pair.unwind_fills,
+                maker_fee_quote: decimal(pair.maker_fee, 16),
+                taker_fee_quote: decimal(pair.taker_fee, 16),
+                cash_quote: decimal(pair.cash, 16),
+                position: pair.position,
+                closing_value_quote: decimal(closing, 16),
+                net_quote: decimal(pair.cash + closing, 16),
+                trade_id_holes: pair.holes,
+            });
+        }
+        let feed = [Venue::Us, Venue::Com]
+            .into_iter()
+            .zip(self.feed)
+            .map(|(venue, acc)| FeedRow {
+                venue,
+                messages: acc.messages,
+                gaps: acc.gaps,
+                longest_silence_us: acc.longest,
+            })
+            .collect();
+        SessionResult {
+            format: FORMAT.to_string(),
+            version: VERSION,
+            code_hash: self.code_hash,
+            engine_version: env!("CARGO_PKG_VERSION").to_string(),
+            config_hash: self.config.hash(),
+            config: self.config,
+            instruments_fetched: self.instruments.fetched,
+            start_us: self.start.unwrap_or(0),
+            end_us: end,
+            markout_horizons_us: MARKOUT_HORIZONS_US,
+            pairs,
+            fills: self.fills,
+            minutes: self.minutes,
+            feed,
+            bad_lines: self.bad_lines,
+        }
+    }
+}
+
+fn feed_index(venue: Venue) -> usize {
+    match venue {
+        Venue::Us => 0,
+        Venue::Com => 1,
+    }
+}
+
+/// Where fills and minute rows are written while a pair is being updated.
+struct Ledger<'a> {
+    instruments: &'a Instruments,
+    fills: &'a mut Vec<FillRow>,
+    leader_mid: &'a mut Vec<Option<f64>>,
+    minutes: &'a mut Vec<MinuteRow>,
+    config: &'a Config,
+}
+
+impl Pair {
+    fn symbol<'a>(&self, ledger: &Ledger<'a>) -> &'a str {
+        &ledger.instruments.list[self.index].symbol
+    }
+
+    fn note_trade_id(&mut self, id: u64) {
+        if let Some(last) = self.last_trade_id {
+            if id > last + 1 {
+                self.holes += id - last - 1;
+            }
+        }
+        self.last_trade_id = Some(self.last_trade_id.map_or(id, |last| last.max(id)));
+    }
+
+    /// Strict rule: the size ahead of an order can only be cut down to what the book still shows at its price.
+    fn clamp_queues(&mut self) {
+        for side in SIDES {
+            if let Some(order) = self.slots[slot_index(side)].cur.as_mut() {
+                if let Some(visible) = self.book.qty_at(side, order.px) {
+                    order.ahead = order.ahead.min(visible);
+                }
+            }
+        }
+    }
+
+    /// Applies what the exchange did on its own between the last call and `ts`, in time order.
+    fn advance(&mut self, ts: Ts, ledger: &mut Ledger) {
+        while let Some((due_at, due)) = self.next_due(ts, ledger.config.stale_after_us) {
+            self.roll_to(due_at, ledger);
+            match due {
+                Due::Cancel(side) => self.slots[slot_index(side)].cur = None,
+                Due::Activate(side) => self.activate(side),
+                Due::Unwind => {
+                    self.unwind_due = None;
+                    self.unwind(due_at, ledger);
+                }
+                Due::Markout => self.settle_markouts(due_at, ledger),
+                Due::Stale => self.fresh = false,
+            }
+        }
+        self.roll_to(ts, ledger);
+    }
+
+    fn next_due(&self, limit: Ts, stale_after: Ts) -> Option<(Ts, Due)> {
+        let mut best: Option<(Ts, Due)> = None;
+        let mut offer = |at: Ts, due: Due| {
+            if at <= limit && best.is_none_or(|b| (at, due) < b) {
+                best = Some((at, due));
+            }
+        };
+        for side in SIDES {
+            let slot = &self.slots[slot_index(side)];
+            if let Some(at) = slot.cur.as_ref().and_then(|o| o.cancel_at) {
+                offer(at, Due::Cancel(side));
+            }
+            if let Some(order) = &slot.next {
+                offer(order.active_at, Due::Activate(side));
+            }
+        }
+        if let Some(at) = self.unwind_due {
+            offer(at, Due::Unwind);
+        }
+        if let Some(at) = self.pending.iter().map(|p| p.due).min() {
+            offer(at, Due::Markout);
+        }
+        if let (true, Some(last)) = (self.fresh, self.last_depth) {
+            offer(last + stale_after + 1, Due::Stale);
+        }
+        best
+    }
+
+    fn activate(&mut self, side: Side) {
+        let slot = &mut self.slots[slot_index(side)];
+        let Some(mut order) = slot.next.take() else { return };
+        let best = self.book.best(side);
+        order.ahead = match best {
+            Some(top) if order.px > top.px && side == Side::Buy => Fx::ZERO,
+            Some(top) if order.px < top.px && side == Side::Sell => Fx::ZERO,
+            _ => self.book.qty_at(side, order.px).unwrap_or(Fx::ZERO),
+        };
+        slot.cur = Some(order);
+    }
+
+    /// Adds up time and rolls the one-minute rows forward to `to`.
+    fn roll_to(&mut self, to: Ts, ledger: &mut Ledger) {
+        loop {
+            let end = self.minute.start + MINUTE;
+            if to < end {
+                break;
+            }
+            self.accrue(end);
+            self.emit_minute(ledger);
+            self.minute = MinuteAcc { start: end, ..MinuteAcc::default() };
+        }
+        self.accrue(to);
+    }
+
+    fn accrue(&mut self, to: Ts) {
+        let dt = (to - self.last_adv).max(0);
+        if self.slots[0].cur.is_some() {
+            self.minute.bid_us += dt;
+        }
+        if self.slots[1].cur.is_some() {
+            self.minute.ask_us += dt;
+        }
+        if !self.fresh {
+            self.minute.stale_us += dt;
+        }
+        self.last_adv = self.last_adv.max(to);
+    }
+
+    fn emit_minute(&mut self, ledger: &mut Ledger) {
+        let m = &self.minute;
+        ledger.minutes.push(MinuteRow {
+            pair: self.symbol(ledger).to_string(),
+            minute_us: m.start,
+            bid_quote_us: m.bid_us,
+            ask_quote_us: m.ask_us,
+            stale_us: m.stale_us,
+            orders_sent: m.orders,
+            maker_fills: m.fills,
+            unwind_fills: m.unwinds,
+            position_end: self.position,
+            mid_close: self.book.mid(),
+            reason: self.reason,
+        });
+    }
+
+    /// Moves the resting orders towards what the strategy asked for.
+    fn place(&mut self, decision: Decision, now: Ts, latency: Ts) {
+        for (side, want) in [(Side::Buy, decision.bid), (Side::Sell, decision.ask)] {
+            let slot = &mut self.slots[slot_index(side)];
+            if want.map(|q| q.px) == slot.intended() {
+                continue;
+            }
+            slot.next = None;
+            if let Some(cur) = slot.cur.as_mut() {
+                cur.cancel_at.get_or_insert(now + latency);
+            }
+            if let Some(quote) = want {
+                slot.next = Some(Order {
+                    px: quote.px,
+                    rem: quote.qty,
+                    ahead: Fx::ZERO,
+                    active_at: now + latency,
+                    cancel_at: None,
+                });
+                self.minute.orders += 1;
+            }
+        }
+    }
+
+    /// A trade printed. Strict rule: only trades move an order up its queue.
+    fn hit(&mut self, ts: Ts, px: Fx, qty: Fx, buyer_is_maker: bool, latency: Ts, ledger: &mut Ledger) {
+        // The aggressor sold into the bids when the buyer was the resting side.
+        let side = if buyer_is_maker { Side::Buy } else { Side::Sell };
+        let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { return };
+        let through = match side {
+            Side::Buy => px < order.px,
+            Side::Sell => px > order.px,
+        };
+        let at = px == order.px;
+        if !through && !at {
+            return;
+        }
+        let mut available = qty;
+        if at {
+            let used = available.min(order.ahead);
+            order.ahead = order.ahead - used;
+            available = available - used;
+        }
+        let filled = available.min(order.rem);
+        if filled <= Fx::ZERO {
+            return;
+        }
+        order.rem = order.rem - filled;
+        let fill_px = order.px;
+        if order.rem == Fx::ZERO {
+            self.slots[slot_index(side)].cur = None;
+        }
+        self.record_fill(ts, side, FillKind::Maker, fill_px, filled, ledger);
+        let mid = self.book.mid().unwrap_or(fill_px);
+        let cap = i128::from(ledger.config.cap_quote.0) * i128::from(SCALE);
+        if self.position.abs().times(mid) >= cap && self.unwind_due.is_none() {
+            self.unwind_due = Some(ts + latency);
+        }
+    }
+
+    fn record_fill(&mut self, ts: Ts, side: Side, kind: FillKind, px: Fx, qty: Fx, ledger: &mut Ledger) {
+        let notional = px.times(qty);
+        let (ppm, fee_total) = match kind {
+            FillKind::Maker => (self.maker_ppm, &mut self.maker_fee),
+            FillKind::Unwind => (self.taker_ppm, &mut self.taker_fee),
+        };
+        let fee = fee_of(notional, ppm);
+        *fee_total += fee;
+        self.cash -= i128::from(side.sign()) * notional + fee;
+        self.position = Fx(self.position.0 + side.sign() * qty.0);
+        match kind {
+            FillKind::Maker => {
+                self.maker_fills += 1;
+                self.minute.fills += 1;
+            }
+            FillKind::Unwind => {
+                self.unwind_fills += 1;
+                self.minute.unwinds += 1;
+            }
+        }
+        let index = ledger.fills.len();
+        ledger.fills.push(FillRow {
+            pair: self.symbol(ledger).to_string(),
+            t_us: ts,
+            side,
+            kind,
+            price: px,
+            qty,
+            fee_quote: decimal(fee, 16),
+            position_after: self.position,
+            markout_own_bp: [None; 5],
+            markout_leader_bp: [None; 5],
+        });
+        ledger.leader_mid.push(self.leader.map(|l| (l.bid.to_f64() + l.ask.to_f64()) / 2.0));
+        for (horizon, after) in MARKOUT_HORIZONS_US.iter().enumerate() {
+            self.pending.push(Pending { due: ts + after, fill: index, horizon });
+        }
+    }
+
+    fn settle_markouts(&mut self, at: Ts, ledger: &mut Ledger) {
+        let own_mid = self.book.mid().map(Fx::to_f64);
+        let leader_mid = self.leader.map(|l| (l.bid.to_f64() + l.ask.to_f64()) / 2.0);
+        let (due, rest): (Vec<Pending>, Vec<Pending>) = self.pending.drain(..).partition(|p| p.due <= at);
+        self.pending = rest;
+        for pending in due {
+            let row = &mut ledger.fills[pending.fill];
+            let sign = row.side.sign();
+            row.markout_own_bp[pending.horizon] = own_mid.and_then(|mid| bp(sign, row.price.to_f64(), mid));
+            let leader_then = ledger.leader_mid[pending.fill];
+            row.markout_leader_bp[pending.horizon] =
+                leader_then.zip(leader_mid).and_then(|(then, now)| bp(sign, then, now));
+        }
+    }
+
+    /// Sells or buys back the whole position against the visible book, level by level.
+    fn unwind(&mut self, ts: Ts, ledger: &mut Ledger) {
+        let instrument = &ledger.instruments.list[self.index];
+        let qty = self.position.abs().round_down_to(instrument.lot);
+        let notional_floor = instrument.min_notional.times(Fx(SCALE));
+        let (side, hit_side) = if self.position > Fx::ZERO { (Side::Sell, Side::Buy) } else { (Side::Buy, Side::Sell) };
+        let levels = self.book.levels(hit_side);
+        let Some(last) = levels.last().copied() else { return };
+        if qty < instrument.min_qty || qty.times(last.px) < notional_floor {
+            return;
+        }
+        let mut left = qty;
+        for level in levels {
+            let take = left.min(level.qty);
+            if take > Fx::ZERO {
+                self.record_fill(ts, side, FillKind::Unwind, level.px, take, ledger);
+                left = left - take;
+            }
+        }
+        if left > Fx::ZERO {
+            self.record_fill(ts, side, FillKind::Unwind, last.px, left, ledger);
+        }
+    }
+
+    /// What the open position would bring in if sold into the visible book now, after the taker fee.
+    fn closing_value(&self) -> i128 {
+        let (hit_side, sign) = if self.position > Fx::ZERO { (Side::Buy, 1) } else { (Side::Sell, -1) };
+        let levels: Vec<Level> = self.book.levels(hit_side);
+        let mut left = self.position.abs();
+        let mut notional = 0i128;
+        for level in &levels {
+            let take = left.min(level.qty);
+            notional += level.px.times(take);
+            left = left - take;
+        }
+        if let Some(last) = levels.last() {
+            notional += last.px.times(left);
+        }
+        let fee = fee_of(notional, self.taker_ppm);
+        i128::from(sign) * notional - fee
+    }
+}

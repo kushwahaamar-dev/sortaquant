@@ -54,3 +54,10 @@ scratch/
 # Local verification proof runs (skill recipes stay tracked)
 .cursor/skills/verify-sortaquant/artifacts/
 .audit/
+
+# Rust, maturin, uv
+target/
+*.so
+*.dylib
+.mypy_cache/
+.ruff_cache/
