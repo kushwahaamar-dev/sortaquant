@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 from fakes import START_US, make_run
@@ -11,7 +12,7 @@ from sortaquant.runfile import HEADLINE, build_run, matrix, split_buildable
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _load_renderer():  # type: ignore[no-untyped-def]
+def _load_renderer() -> Any:
     spec = importlib.util.spec_from_file_location("render_docs", ROOT / "scripts" / "render_docs.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -45,19 +46,29 @@ def test_every_placeholder_in_the_templates_has_a_value() -> None:
 
 
 def _validator() -> jsonschema.Draft202012Validator:
-    schemas = {name: json.loads((ROOT / "schema" / name).read_text()) for name in ("run-1.schema.json", "session-1.schema.json")}
-    registry = Registry().with_resources([(name, Resource.from_contents(body)) for name, body in schemas.items()])
+    schemas = {
+        name: json.loads((ROOT / "schema" / name).read_text())
+        for name in ("run-1.schema.json", "session-1.schema.json")
+    }
+    registry = Registry().with_resources(
+        [(name, Resource.from_contents(body)) for name, body in schemas.items()]
+    )
     return jsonschema.Draft202012Validator(schemas["run-1.schema.json"], registry=registry)
 
 
 def test_a_run_file_made_from_a_real_engine_satisfies_the_schema() -> None:
-    us, com = generate_test_tape(["BTCUSD", "ETHUSDT"], 800, 3)
+    us, _ = generate_test_tape(["BTCUSD", "ETHUSDT"], 800, 3)
     runnable, skipped = split_buildable(matrix())
     fleet = Fleet(list(runnable.values()), "h")
     for line in us:
         fleet.feed_line("us", line)
     sessions = dict(zip(runnable, fleet.finish(), strict=True))
-    run = build_run(sessions, skipped, {"configs": 2, "frames": {"us": 1, "com": 0}, "identical": True, "differs": []}, "h")
+    run = build_run(
+        sessions,
+        skipped,
+        {"configs": 2, "frames": {"us": 1, "com": 0}, "identical": True, "differs": []},
+        "h",
+    )
     _validator().validate(run)
     assert any("fills" in r for r in run["runs"] if r["name"] == HEADLINE)
 

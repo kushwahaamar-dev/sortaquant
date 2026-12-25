@@ -37,6 +37,18 @@
    "traded_quote": 22471.3563815,
    "maker_fills": 1563,
    "start_us": 1798197149735370
+  },
+  {
+   "net_quote": -4.0835134887799995,
+   "traded_quote": 15808.9360213,
+   "maker_fills": 963,
+   "start_us": 1798197749735370
+  },
+  {
+   "net_quote": -2.51927033836,
+   "traded_quote": 13730.391225200001,
+   "maker_fills": 1039,
+   "start_us": 1798198349735370
   }
  ]
 }

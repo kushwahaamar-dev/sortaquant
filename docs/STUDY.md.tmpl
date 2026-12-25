@@ -8,7 +8,7 @@ Numbers in this file come from files in the repository (`docs/coverage.json`, `d
 
 A recorder has run on one machine since 10:22 UTC on 25 December 2026. Everything measured on it is exploratory, including the numbers below, and the rule was written with them in view. The confirmatory sessions are a different sample.
 
-On the first {{chunk_count}} stretches of {{chunk_minutes}} minutes, each replayed as its own session, the plain maker with the strict queue rule lost {{exploratory_bp}} basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was {{exploratory_fills}} fills and about {{exploratory_traded}} dollars of paper trading. The stretches ranged from {{chunk_bp_list}} bp. So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
+On the first {{chunk_count}} stretches of {{chunk_minutes}} minutes, each replayed as its own session, the plain maker with the strict queue rule made {{exploratory_bp}} basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was {{exploratory_fills}} fills and about {{exploratory_traded}} dollars of paper trading. The stretches ranged from {{chunk_bp_list}} bp. So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
 
 ## The questions
 
@@ -80,7 +80,7 @@ For the pair-by-pair table, every pair that traded is tested against zero with t
 
 Sessions are scheduled at {{session_hours}} UTC, each lasting {{session_minutes}} minutes: about 3 hours 20 minutes of market a day. With the tag in place from 27 December, 19 days of sessions fit before the fee change.
 
-Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by {{chunk_sd}} bp (standard deviation), which for a day of 20 such stretches would be {{day_noise}} bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time (600 runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
+Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by {{chunk_sd}} bp (standard deviation), which for a day of 20 such stretches would be {{day_noise}} bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time ({{power_reps}} runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
 
 {{power_table}}
 

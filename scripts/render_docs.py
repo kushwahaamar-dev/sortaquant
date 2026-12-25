@@ -1,10 +1,10 @@
-"""Fills docs/STUDY.md.tmpl and README.md.tmpl with numbers read from files, and writes STUDY.md and README.md.
+"""Fills docs/STUDY.md.tmpl and README.md.tmpl with numbers read from files, and writes the two documents.
 
     uv run python scripts/render_docs.py          write both
     uv run python scripts/render_docs.py --check  fail if either is out of date (tests do this)
 
-A placeholder is {{name}}. Numbers come from the rule, docs/coverage.json, docs/power.json, docs/exploratory.json and the
-captured command output in docs/examples. Nothing is typed in twice.
+A placeholder is {{name}}. Numbers come from the rule, docs/coverage.json, docs/power.json,
+docs/exploratory.json and the captured command output in docs/examples. Nothing is typed in twice.
 """
 
 import argparse
@@ -12,6 +12,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from sortaquant import instrument_list, rule
 from sortaquant.stats import ALLOWANCE, DEPENDENCE
@@ -20,8 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGETS = {"docs/STUDY.md.tmpl": "docs/STUDY.md", "README.md.tmpl": "README.md"}
 
 
-def load(name: str) -> dict:  # type: ignore[type-arg]
-    return json.loads((ROOT / "docs" / name).read_text())
+def load(name: str) -> dict[str, Any]:
+    result: dict[str, Any] = json.loads((ROOT / "docs" / name).read_text())
+    return result
 
 
 def table(header: list[str], rows: list[list[str]]) -> str:
@@ -32,10 +34,18 @@ def table(header: list[str], rows: list[list[str]]) -> str:
 def coverage_table() -> str:
     cells = load("coverage.json")["cells"]
     rows = []
-    for method, label in (("t", "plain t interval"), ("t_allow", "the rule's interval"), ("boot", "resampling days")):
+    for method, label in (
+        ("t", "plain t interval"),
+        ("t_allow", "the rule's interval"),
+        ("boot", "resampling days"),
+    ):
         for heavy in (False, True):
             for phi in (0.0, 0.4, 0.7):
-                picked = {c["days"]: c for c in cells if (c["method"], c["heavy_tails"], c["phi"]) == (method, heavy, phi)}
+                picked = {
+                    c["days"]: c
+                    for c in cells
+                    if (c["method"], c["heavy_tails"], c["phi"]) == (method, heavy, phi)
+                }
                 rows.append(
                     [label, "heavy" if heavy else "normal", f"{phi:.1f}"]
                     + [f"{100 * picked[d]['covered']:.1f}%" for d in (5, 10, 21)]
@@ -61,11 +71,14 @@ def fee_rows() -> str:
     rates = {"bitcoin": "1.5 / 2.5", "major": "25 / 40", "other": "50 / 90", "stablecoin": "0 / 0"}
     return table(
         ["fee group", "maker / taker from 15 January (bp)", "pairs"],
-        [[name, rates[name], ", ".join(classes[name])] for name in ("bitcoin", "major", "other", "stablecoin")],
+        [
+            [name, rates[name], ", ".join(classes[name])]
+            for name in ("bitcoin", "major", "other", "stablecoin")
+        ],
     )
 
 
-def mde(power: dict, days: int) -> str:  # type: ignore[type-arg]
+def mde(power: dict[str, Any], days: int) -> str:
     """The smallest edge shown at 80% power when days wander by 1 bp."""
     return next(f"{r['mde_bp']:.2f}" for r in power["mde"] if r["drift_sd_bp"] == 1.0 and r["days"] == days)
 
@@ -74,7 +87,9 @@ def values() -> dict[str, str]:
     expl = load("exploratory.json")
     power = load("power.json")
     chunk_bp = power["chunk_bp"]
-    pooled = 1e4 * sum(c["net_quote"] for c in expl["chunks"]) / sum(c["traded_quote"] for c in expl["chunks"])
+    pooled = (
+        1e4 * sum(c["net_quote"] for c in expl["chunks"]) / sum(c["traded_quote"] for c in expl["chunks"])
+    )
     say = {
         "yes": rule.WORDING["yes"],
         "no": rule.WORDING["no"],
@@ -102,11 +117,14 @@ def values() -> dict[str, str]:
         "exploratory_fills": f"{sum(c['maker_fills'] for c in expl['chunks']):,}",
         "exploratory_traded": f"{sum(c['traded_quote'] for c in expl['chunks']):,.0f}",
         "day_noise": f"{power['day_noise_sd_bp']:.2f}",
+        "power_reps": str(power["reps"]),
         "mde_19": mde(power, 19),
         "mde_5": mde(power, 5),
         "no_share": ", ".join(
             f"{int(d)} days {100 * s:.0f}%"
-            for d, s in power["share_of_runs_saying_no_when_the_edge_is_minus_2_4_bp_and_drift_is_1_bp"].items()
+            for d, s in power[
+                "share_of_runs_saying_no_when_the_edge_is_minus_2_4_bp_and_drift_is_1_bp"
+            ].items()
         ),
         "say_yes": say["yes"],
         "say_no": say["no"],

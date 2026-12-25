@@ -4,6 +4,7 @@ import socket
 import threading
 from pathlib import Path
 
+import pytest
 import websockets
 from sortaquant import Fleet, config_problem, generate_test_tape, replay_lines
 from sortaquant.live import LiveSink, feed_lines, run_live, verify
@@ -153,3 +154,14 @@ def test_a_session_that_differs_from_its_replay_is_reported(tmp_path: Path) -> N
     assert tampered != live
     result = verify(configs, tampered, "h", sink)
     assert result["identical"] is False and result["differs"] == ["plain-strict-free"]
+
+
+def test_two_frames_never_share_a_receive_time_even_if_the_clock_stands_still(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sortaquant.feeds as feeds
+
+    monkeypatch.setattr(feeds.time, "time_ns", lambda: 1_800_000_000_000_000_000)
+    sink = feeds.Sink()
+    stamps = [sink.stamp() for _ in range(5)]
+    assert stamps == sorted(set(stamps)) and len(stamps) == 5
