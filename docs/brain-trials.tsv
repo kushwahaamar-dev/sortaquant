@@ -16,3 +16,4 @@ when_utc	kind	configuration	window	looked_at_holdout
 2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,1,2,2), alarm mass r<=1 >= 0.5	synthetic	no
 2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,1,2,2), alarm mass r=0 >= 0.5	synthetic	no
 2026-12-25 11:2x	synthetic	single-return threshold detector, 3 false-alarm rates (15, 5, 1 per hour), Monte Carlo	synthetic	no
+2026-12-25 11:31	fit	hmm 3 states, 3 features, EM from tercile start	fit hours	no
