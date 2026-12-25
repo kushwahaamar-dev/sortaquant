@@ -70,7 +70,9 @@ fn coin_at_one_is_the_plain_strategy() {
     let tape = generate(&["BTCUSD", "ETHUSDT"], 1500, 6);
     let run_with = |strategy: &str| {
         let config = format!(r#"{{"strategy": "{strategy}", "coin_share": 1.0}}"#);
-        let json = replay(&config, "t", vec![(Venue::Us, owned(tape.us.clone())), (Venue::Com, owned(tape.com.clone()))]).unwrap();
+        let json =
+            replay(&config, "t", vec![(Venue::Us, owned(tape.us.clone())), (Venue::Com, owned(tape.com.clone()))])
+                .unwrap();
         serde_json::from_str::<SessionResult>(&json).unwrap()
     };
     let (plain, coin) = (run_with("plain"), run_with("coin"));

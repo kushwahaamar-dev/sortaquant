@@ -16,5 +16,9 @@ fn main() {
     let seconds = started.elapsed().as_secs_f64();
     let result: engine::SessionResult = serde_json::from_str(&json).expect("session");
     let lines: u64 = result.feed.iter().map(|f| f.messages).sum();
-    println!("{lines} messages, {} fills, {seconds:.2} s, {:.0} messages/s", result.fills.len(), lines as f64 / seconds);
+    println!(
+        "{lines} messages, {} fills, {seconds:.2} s, {:.0} messages/s",
+        result.fills.len(),
+        lines as f64 / seconds
+    );
 }

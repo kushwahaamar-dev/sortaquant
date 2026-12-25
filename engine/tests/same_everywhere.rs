@@ -29,7 +29,9 @@ fn micros(line: &str) -> i64 {
 fn feeding_line_by_line_gives_the_bytes_of_a_replay() {
     for (n, config) in CONFIGS.iter().enumerate() {
         let tape = generate(&SYMBOLS, 800, n as u64 + 1);
-        let replayed = replay(config, "t", vec![(Venue::Us, owned(tape.us.clone())), (Venue::Com, owned(tape.com.clone()))]).unwrap();
+        let replayed =
+            replay(config, "t", vec![(Venue::Us, owned(tape.us.clone())), (Venue::Com, owned(tape.com.clone()))])
+                .unwrap();
         let mut lines: Vec<(Venue, &String)> =
             tape.us.iter().map(|l| (Venue::Us, l)).chain(tape.com.iter().map(|l| (Venue::Com, l))).collect();
         lines.sort_by_key(|(_, line)| micros(line));
@@ -71,11 +73,13 @@ fn write_pieces(name: &str, lines: &[String], pieces: usize) -> Vec<PathBuf> {
 fn a_tape_cut_into_files_anywhere_gives_the_same_bytes() {
     let tape = generate(&SYMBOLS, 800, 11);
     let config = r#"{"queue_rule": "pro_rata"}"#;
-    let whole = replay(config, "t", vec![(Venue::Us, owned(tape.us.clone())), (Venue::Com, owned(tape.com.clone()))]).unwrap();
+    let whole =
+        replay(config, "t", vec![(Venue::Us, owned(tape.us.clone())), (Venue::Com, owned(tape.com.clone()))]).unwrap();
     for pieces in [1, 2, 5, 13] {
         let us = write_pieces("us", &tape.us, pieces);
         let com = write_pieces("com", &tape.com, pieces);
-        let sources = vec![(Venue::Us, files::lines(us.clone()).unwrap()), (Venue::Com, files::lines(com.clone()).unwrap())];
+        let sources =
+            vec![(Venue::Us, files::lines(us.clone()).unwrap()), (Venue::Com, files::lines(com.clone()).unwrap())];
         assert_eq!(replay(config, "t", sources).unwrap(), whole, "{pieces} pieces");
         for path in us.into_iter().chain(com) {
             let _ = std::fs::remove_file(path);

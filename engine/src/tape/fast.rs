@@ -73,7 +73,8 @@ impl Cursor<'_> {
         const ONES: u64 = 0x0101_0101_0101_0101;
         let chunk: [u8; 8] = self.bytes.get(self.at..self.at + 8)?.try_into().ok()?;
         let word = u64::from_le_bytes(chunk);
-        let all_digits = (word & (ONES * 0xF0)) == ONES * 0x30 && (word.wrapping_add(ONES * 0x06) & (ONES * 0xF0)) == ONES * 0x30;
+        let all_digits =
+            (word & (ONES * 0xF0)) == ONES * 0x30 && (word.wrapping_add(ONES * 0x06) & (ONES * 0xF0)) == ONES * 0x30;
         if !all_digits || self.bytes.get(self.at + 8).is_some_and(u8::is_ascii_digit) {
             return None;
         }
@@ -200,7 +201,8 @@ mod tests {
     #[test]
     fn decimals_read_the_same_as_the_general_parser() {
         let mut state = 0x2545_F491_4F6C_DD1Du64;
-        let mut texts = vec!["0.00000001".to_string(), "99999999.99999999".into(), "5".into(), "0.5".into(), "12.123456789".into()];
+        let mut texts =
+            vec!["0.00000001".to_string(), "99999999.99999999".into(), "5".into(), "0.5".into(), "12.123456789".into()];
         for _ in 0..2000 {
             state ^= state << 13;
             state ^= state >> 7;

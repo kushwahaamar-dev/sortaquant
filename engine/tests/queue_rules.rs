@@ -66,7 +66,11 @@ fn a_trade_that_clears_the_level_fills_the_part_beyond_the_queue_even_when_the_b
 #[test]
 fn partial_fills_add_up_to_the_order_and_no_more() {
     let tape = || {
-        vec![trade(400, 1, "100.00", "0.6", true), trade(440, 2, "100.00", "0.6", true), trade(480, 3, "100.00", "0.6", true)]
+        vec![
+            trade(400, 1, "100.00", "0.6", true),
+            trade(440, 2, "100.00", "0.6", true),
+            trade(480, 3, "100.00", "0.6", true),
+        ]
     };
     // Touch fills the whole 0.5 on the first trade. The new order it then sends is not live before 500 ms.
     expect("touch", tape(), &[("100", "0.5")]);
@@ -199,8 +203,7 @@ fn for_the_same_order_strict_fills_less_than_pro_rata_and_pro_rata_less_than_tou
     for seed in 1..=40 {
         let lines = random_tape(seed, 600);
         let [touch, pro, strict] = RULES.map(|rule| run_with(uncapped(rule), fixed, &lines));
-        let times: Vec<i64> =
-            [&touch, &pro, &strict].iter().flat_map(|r| r.fills.iter().map(|f| f.t_us)).collect();
+        let times: Vec<i64> = [&touch, &pro, &strict].iter().flat_map(|r| r.fills.iter().map(|f| f.t_us)).collect();
         for t in times {
             let (a, b, c) = (cumulative(&touch, t), cumulative(&pro, t), cumulative(&strict, t));
             assert!(a >= b && b >= c, "seed {seed} at {t}: touch {a}, pro rata {b}, strict {c}");

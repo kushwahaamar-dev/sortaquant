@@ -56,7 +56,10 @@ def test_files_cut_into_pieces_give_the_bytes_of_the_lines(tmp_path: Path) -> No
     whole = replay_lines(config, "h", us, com)
     for pieces in (1, 4):
         got = replay_files(
-            config, "h", write_pieces(tmp_path, f"us{pieces}", us, pieces), write_pieces(tmp_path, f"com{pieces}", com, pieces)
+            config,
+            "h",
+            write_pieces(tmp_path, f"us{pieces}", us, pieces),
+            write_pieces(tmp_path, f"com{pieces}", com, pieces),
         )
         assert got == whole
 

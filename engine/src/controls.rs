@@ -21,7 +21,12 @@ const SAMPLE_EVERY: Ts = SECOND / 10;
 
 impl Calm {
     pub fn new(config: &Config) -> Calm {
-        Calm { window: config.calm_window_us, max_range_bp: config.calm_max_range_bp, samples: VecDeque::new(), volatile: false }
+        Calm {
+            window: config.calm_window_us,
+            max_range_bp: config.calm_max_range_bp,
+            samples: VecDeque::new(),
+            volatile: false,
+        }
     }
 
     fn observe(&mut self, now: Ts, mid: f64) {
@@ -77,7 +82,9 @@ impl Coin {
     }
 
     fn draw(&self, block: i64) -> f64 {
-        let mut x = self.seed ^ self.pair.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (block as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        let mut x = self.seed
+            ^ self.pair.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            ^ (block as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         x ^= x >> 31;
@@ -94,4 +101,3 @@ impl Strategy for Coin {
         decision
     }
 }
-

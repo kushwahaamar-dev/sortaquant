@@ -34,7 +34,8 @@ fn money_in_equals_money_out_for_every_configuration() {
     let mut rows_checked = 0;
     for strategy in ["plain", "calm", "coin"] {
         for rule in ["touch", "pro_rata", "strict"] {
-            for (season, name) in [(FeeSeason::MakingIsFree, "making_is_free"), (FeeSeason::January2027, "january2027")] {
+            for (season, name) in [(FeeSeason::MakingIsFree, "making_is_free"), (FeeSeason::January2027, "january2027")]
+            {
                 let config = format!(
                     r#"{{"strategy": "{strategy}", "queue_rule": "{rule}", "fees": "{name}", "calm_max_range_bp": 1000.0, "coin_share": 0.7, "seed": 3}}"#
                 );

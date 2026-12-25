@@ -252,7 +252,9 @@ mod tests {
         let tape = crate::testtape::generate(&["BTCUSD", "ETHUSDT", "USDCUSD"], 300, 5);
         let mut checked = 0;
         for (venue, lines) in [(Venue::Us, &tape.us), (Venue::Com, &tape.com)] {
-            for line in lines.iter().chain([&DEPTH.to_string(), &BOOK.to_string(), &TRADE.to_string(), &GAP.to_string()]) {
+            for line in
+                lines.iter().chain([&DEPTH.to_string(), &BOOK.to_string(), &TRADE.to_string(), &GAP.to_string()])
+            {
                 let slow = parse_line_with_serde(venue, line, &ins).unwrap();
                 match fast::parse(venue, line, &ins) {
                     fast::Parsed::Event(event) => assert_eq!(Some(event), slow, "{line}"),
