@@ -10,8 +10,8 @@ SESSION_HOURS_UTC = (3, 9, 15, 21)
 HEADLINE = "plain-strict-free"
 JANUARY = "plain-strict-jan"
 LEVEL = 0.95
-METHOD = "t"
-"""Student's t on days, from the ratio's per-day pulls. See docs/STUDY.md for the coverage test behind it."""
+METHOD = "t_allow"
+"""Student's t on days, from the ratio's per-day pulls, widened for day-to-day dependence. See docs/STUDY.md."""
 ALPHA = 0.05
 """Family error rate for the pair-by-pair table, held with Holm's procedure over the pairs that traded."""
 MIN_DAYS = 10

@@ -223,6 +223,34 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
         "days_needed": days_needed(head) if head else None,
         "january": _round(jan) if jan else None,
         "january_verdict": classify(jan, n),
+        "january_pairs": pair_table(days, rule.JANUARY) if n >= 2 else [],
         "pairs": pair_table(days, rule.HEADLINE) if n >= 2 else [],
         "comparisons": comparisons(days) if n >= 2 else [],
     }
+
+
+def _interval(row: JsonDict) -> str:
+    return f"{row['bp']:+7.2f}  [{row['lo']:+.2f}, {row['hi']:+.2f}]"
+
+
+def render(summary: JsonDict) -> str:
+    """The summary as plain text for a terminal or a job log."""
+    lines = [
+        f"sessions counted {summary['sessions_counted']} of {summary['sessions']}"
+        + (f", dropped: {summary['sessions_dropped']}" if summary["sessions_dropped"] else ""),
+        f"days {summary['days']}" + (f" ({summary['first_day']} to {summary['last_day']})" if summary["days"] else ""),
+        "",
+        summary["verdict_text"],
+    ]
+    if summary["january"]:
+        lines += ["", f"under January's fees, all pairs: {_interval(summary['january'])} basis points ({summary['january_verdict']})"]
+    for title, rows in (("pair by pair, free making", summary["pairs"]), ("pair by pair, January fees", summary["january_pairs"])):
+        if rows:
+            lines += ["", title + " (basis points, 95% interval; result after correcting for all pairs)"]
+            lines += [
+                f"  {r['pair']:9} {_interval(r['estimate']) if 'estimate' in r else '':28} {r['result']}" for r in rows
+            ]
+    for c in summary["comparisons"]:
+        shown = _interval(c["estimate"]) if "estimate" in c else ""
+        lines.append(f"{c['a']} minus {c['b']}: {shown} {c['result']}")
+    return "\n".join(lines)

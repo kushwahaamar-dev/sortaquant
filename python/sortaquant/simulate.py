@@ -19,7 +19,7 @@ class World:
     phi: float = 0.4
     """Day-to-day carry-over of both volume and edge, as in an AR(1) series."""
     heavy_tails: bool = True
-    """Student's t with 3 degrees of freedom for the shocks, instead of normal."""
+    """Student's t with 3 degrees of freedom for the edge shocks, instead of normal. Volume stays log-normal."""
     edge_bp: float = 0.0
     drift_sd_bp: float = 1.0
     """How far the edge wanders from day to day, as a standard deviation."""
@@ -50,7 +50,7 @@ def _ar1(shocks: Floats, phi: float) -> Floats:
 def make_days(rng: np.random.Generator, world: World, days: int, series: int = 1) -> tuple[Floats, Floats]:
     """`series` independent runs of `days` days: (money earned, money traded), each of shape (series, days)."""
     shape = (series, days)
-    volume_shock = _shocks(rng, shape, world.heavy_tails)
+    volume_shock = _shocks(rng, shape, heavy=False)
     edge_shock = world.busy_day_corr * volume_shock + np.sqrt(1 - world.busy_day_corr**2) * _shocks(
         rng, shape, world.heavy_tails
     )

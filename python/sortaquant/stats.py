@@ -2,6 +2,7 @@
 and everything below treats the days as the sample. See docs/STUDY.md for why."""
 
 import math
+from functools import lru_cache
 from dataclasses import dataclass
 
 import numpy as np
@@ -10,6 +11,9 @@ from numpy.typing import NDArray
 Floats = NDArray[np.float64]
 
 BP = 1e4
+DEPENDENCE = 0.3
+ALLOWANCE = math.sqrt((1 + DEPENDENCE) / (1 - DEPENDENCE))
+"""Standard errors are widened as if each day's pull were an AR(1) series with this carry-over from day to day."""
 
 
 def _betacf(a: float, b: float, x: float) -> float:
@@ -59,6 +63,7 @@ def t_cdf(x: float, df: float) -> float:
     return 1.0 - tail if x > 0 else tail
 
 
+@lru_cache(maxsize=None)
 def t_quantile(p: float, df: float) -> float:
     """The x with P(T <= x) = p, found by bisection."""
     if not 0.0 < p < 1.0:
@@ -105,10 +110,10 @@ def _check(*arrays: Floats) -> None:
 
 def _estimate(ratio: float, pulls: Floats, level: float, method: str, rng: np.random.Generator | None) -> Estimate:
     days = len(pulls)
-    se = float(pulls.std(ddof=1) / math.sqrt(days))
+    se = _standard_error(pulls, method)
     tstat = ratio / se if se > 0 else math.copysign(math.inf, ratio)
     p_above = 1.0 - t_cdf(tstat, days - 1) if math.isfinite(tstat) else float(ratio <= 0)
-    if method == "t":
+    if method in ("t", "t_allow"):
         half = t_quantile(1 - (1 - level) / 2, days - 1) * se
         lo, hi = ratio - half, ratio + half
     elif method == "boot":
@@ -116,6 +121,12 @@ def _estimate(ratio: float, pulls: Floats, level: float, method: str, rng: np.ra
     else:
         raise ValueError(f"unknown method {method!r}")
     return Estimate(ratio * BP, lo * BP, hi * BP, se * BP, days, p_above)
+
+
+def _standard_error(pulls: Floats, method: str) -> float:
+    days = len(pulls)
+    squares = float(pulls @ pulls)
+    return math.sqrt(squares / (days - 1) / days) * (ALLOWANCE if method == "t_allow" else 1.0)
 
 
 def _bootstrap(ratio: float, pulls: Floats, level: float, rng: np.random.Generator) -> tuple[float, float]:

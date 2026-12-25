@@ -11,7 +11,7 @@ import heapq
 import json
 import tempfile
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import IO
@@ -74,12 +74,9 @@ def tape_lines(paths: list[str]) -> Iterator[tuple[int, str]]:
             continue
 
 
-def feed_tape(sink: LiveSink, us: list[str], com: list[str]) -> None:
-    """Runs recorded files through the live path, as a test of it: same code, no network."""
-    merged = heapq.merge(
-        ((ts, 0, "us", line) for ts, line in tape_lines(us)),
-        ((ts, 1, "com", line) for ts, line in tape_lines(com)),
-    )
+def feed_lines(sink: LiveSink, us: Iterable[tuple[int, str]], com: Iterable[tuple[int, str]]) -> None:
+    """Runs recorded lines, each with its receive time, through the live path: same code, no network."""
+    merged = heapq.merge(((ts, 0, "us", line) for ts, line in us), ((ts, 1, "com", line) for ts, line in com))
     for _, _, venue, line in merged:
         sink.line(venue, line)
 
@@ -115,7 +112,7 @@ def run_live(
         sink = LiveSink(fleet, Path(folder))
         try:
             if tape is not None:
-                feed_tape(sink, *tape)
+                feed_lines(sink, tape_lines(tape[0]), tape_lines(tape[1]))
             else:
                 asyncio.run(_collect(sink, minutes * 60, urls or {}))
         finally:
