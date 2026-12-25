@@ -2,9 +2,10 @@
 //! It cannot place an order itself, read the queue, or see its own fills except through `position`.
 
 use crate::book::Book;
+use crate::brain::Brain;
 use crate::config::{Config, StrategyKind};
 use crate::controls::{Calm, Coin};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::events::{Side, Ts};
 use crate::fixed::{Fx, SCALE};
 use crate::instrument::Instrument;
@@ -58,6 +59,9 @@ impl Decision {
 
 pub trait Strategy {
     fn decide(&mut self, view: &View) -> Decision;
+
+    /// Told about every trade of its pair before `decide` is called for it. Most strategies ignore trades.
+    fn on_trade(&mut self, _ts: Ts, _px: Fx, _qty: Fx, _buyer_is_maker: bool) {}
 }
 
 /// The strategy for one pair. `pair` is the index in the instrument list.
@@ -66,8 +70,8 @@ pub fn build(config: &Config, pair: usize) -> Result<Box<dyn Strategy>> {
         StrategyKind::Plain => Ok(Box::new(Plain)),
         StrategyKind::Calm => Ok(Box::new(Calm::new(config))),
         StrategyKind::Coin => Ok(Box::new(Coin::new(config, pair))),
-        StrategyKind::Leader => Err(Error::NotBuilt("strategy leader")),
-        StrategyKind::Brain => Err(Error::NotBuilt("strategy brain")),
+        StrategyKind::Leader => Ok(Box::new(crate::leader::Leader::default())),
+        StrategyKind::Brain => Ok(Box::new(Brain::new(crate::brain::embedded_params()))),
     }
 }
 

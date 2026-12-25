@@ -9,3 +9,14 @@ def generate_test_tape(symbols: list[str], steps: int, seed: int) -> tuple[list[
 
 def reason_sentences() -> list[tuple[str, str]]:
     """Every reason code with its plain sentence."""
+
+def brain_fit_files(us: list[str], from_us: int, to_us: int, commit: str) -> str:
+    """Fit the brain on Binance.US files, using lines received in [from_us, to_us); returns JSON."""
+
+def brain_trace_files(
+    params_json: str, us: list[str], from_us: int, to_us: int
+) -> tuple[list[str], list[list[float]]]:
+    """What the brain's signals did each warm second: the pair of every row, and the rows."""
+
+def brain_synthetic_checks(seed: int) -> tuple[float, list[tuple[float, float]]]:
+    """Change-point alarm starts per calm hour, and the share of 8, 6 and 4 sigma steps caught within 3 s."""

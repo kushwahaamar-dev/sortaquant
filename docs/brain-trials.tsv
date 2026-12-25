@@ -1,0 +1,43 @@
+when_utc	kind	configuration	window	looked_at_holdout
+2026-12-25 11:2x	synthetic	rust bocpd hazard 1/120 prior (0,0.1,2,2) alarm r<=4>=0.5 (acceptance run, failed C1 and C2)	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=1 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r=0 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/600 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/600 prior (0,0.1,2,2), alarm mass r<=1 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/600 prior (0,0.1,2,2), alarm mass r=0 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/30 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/30 prior (0,0.1,2,2), alarm mass r<=1 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/30 prior (0,0.1,2,2), alarm mass r=0 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,0.1,4,3), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,0.1,4,3), alarm mass r<=1 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,0.1,4,3), alarm mass r=0 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,1,2,2), alarm mass r<=1 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	numpy prototype bocpd hazard 1/120 prior (0,1,2,2), alarm mass r=0 >= 0.5	synthetic	no
+2026-12-25 11:2x	synthetic	single-return threshold detector, 3 false-alarm rates (15, 5, 1 per hour), Monte Carlo	synthetic	no
+2026-12-25 11:31	fit	hmm 3 states, 3 features, EM from tercile start	fit hours	no
+2026-12-25 11:34	fit	hmm 3 states, 3 features, tercile start, pairs with median 10 s volatility under 0.05 bp left out	fit hours	no
+2026-12-25 11:40	replay	plain, strict queue, making is free	fit hours	no
+2026-12-25 11:40	replay	leader edge 0 bp, strict queue, making is free	fit hours	no
+2026-12-25 11:41	replay	leader edge 0.5 bp, strict queue, making is free	fit hours	no
+2026-12-25 11:41	replay	leader edge 1 bp, strict queue, making is free	fit hours	no
+2026-12-25 11:41	replay	leader edge 2 bp, strict queue, making is free	fit hours	no
+2026-12-25 11:41	replay	brain, strict queue, making is free	fit hours	no
+2026-12-25 12:19	fit	hmm 3 states, 3 features, tercile start, pairs with median 10 s volatility under 0.05 bp left out	fit hours	no
+2026-12-25 12:24	replay	plain, strict queue, making is free	fit hours	no
+2026-12-25 12:24	replay	leader edge 0 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	leader edge 0.5 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	leader edge 1 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	leader edge 2 bp, strict queue, making is free	fit hours	no
+2026-12-25 12:25	replay	brain, strict queue, making is free	fit hours	no
+2026-12-25 12:30	synthetic	bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 12:30	trace	signals as fitted	fit hours	no
+2026-12-25 12:30	trace	signals as fitted	hold-out	yes
+2026-12-25 12:32	synthetic	bocpd hazard 1/120 prior (0,0.1,2,2), alarm mass r<=4 >= 0.5	synthetic	no
+2026-12-25 12:32	trace	signals as fitted	fit hours	no
+2026-12-25 12:32	trace	signals as fitted	hold-out	yes
+2026-12-25 12:32	diagnostic	area under ROC inside each pair (added after the pooled test failed)	hold-out	yes
+2026-12-25 12:36	replay	plain, strict queue, making is free	hold-out	yes
+2026-12-25 12:36	replay	leader edge 2 bp, strict queue, making is free	hold-out	yes
+2026-12-25 12:37	replay	brain, strict queue, making is free	hold-out	yes

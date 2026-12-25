@@ -169,11 +169,3 @@ fn the_index_entry_describes_a_session() {
     validate("schema/index-1.schema.json", &value);
     assert_eq!(index.sessions[0].path, "sessions/2026/12/25/1200.json");
 }
-
-#[test]
-fn strategies_that_are_not_built_say_so() {
-    for config in [r#"{"strategy": "brain"}"#, r#"{"strategy": "leader"}"#] {
-        let err = engine::Engine::new(engine::Config::from_json(config).unwrap(), "t").err().unwrap();
-        assert!(err.to_string().starts_with("not built yet"), "{err}");
-    }
-}

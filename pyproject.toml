@@ -12,7 +12,7 @@ dependencies = []
 sortaquant = "sortaquant.cli:main"
 
 [dependency-groups]
-dev = ["jsonschema>=4.23", "types-jsonschema", "maturin>=1.7,<2", "mypy>=1.13", "pytest>=8", "ruff>=0.8"]
+dev = ["jsonschema>=4.23", "types-jsonschema", "maturin>=1.7,<2", "mypy>=1.13", "numpy>=1.26", "pytest>=8", "ruff>=0.8"]
 
 [build-system]
 requires = ["maturin>=1.7,<2"]
@@ -30,6 +30,10 @@ extend-exclude = ["old"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/tape_notes.py" = ["E501"]
+"scripts/brain_study.py" = ["E501"]
 
 [tool.mypy]
 strict = true

@@ -133,6 +133,11 @@
           "format": "int64",
           "default": 100000
         },
+        "leader_edge_bp": {
+          "description": "For the leader strategy: how far past a quote, in basis points, the leading price's fair value may go before\nthe quote is moved.",
+          "type": "number",
+          "format": "double"
+        },
         "order_quote": {
           "description": "Size of each quote, in units of the quote currency.",
           "$ref": "#/$defs/Fx",

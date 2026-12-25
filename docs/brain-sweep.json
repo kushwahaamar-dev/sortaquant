@@ -1,0 +1,47 @@
+{
+  "chosen_edge_bp": 2.0,
+  "results": {
+    "plain": {
+      "net": -42.97857875242,
+      "fills": 11895.0,
+      "unwinds": 935.0,
+      "quoted_share": 0.7696367551757731,
+      "markout_1s": -1.6192360235393022
+    },
+    "leader edge 0 bp": {
+      "net": -36.525025034,
+      "fills": 10031.0,
+      "unwinds": 795.0,
+      "quoted_share": 0.7791948485633408,
+      "markout_1s": -1.5583779682982755
+    },
+    "leader edge 0.5 bp": {
+      "net": -18.5027579622,
+      "fills": 4218.0,
+      "unwinds": 333.0,
+      "quoted_share": 0.7830909304601898,
+      "markout_1s": -1.8457263632053102
+    },
+    "leader edge 1 bp": {
+      "net": -11.34242017546,
+      "fills": 2033.0,
+      "unwinds": 156.0,
+      "quoted_share": 0.7826873056817837,
+      "markout_1s": -2.1059093457943927
+    },
+    "leader edge 2 bp": {
+      "net": -8.2320791312,
+      "fills": 1011.0,
+      "unwinds": 74.0,
+      "quoted_share": 0.7797460544895496,
+      "markout_1s": -2.275781602373887
+    },
+    "brain": {
+      "net": -41.53570074106,
+      "fills": 11660.0,
+      "unwinds": 886.0,
+      "quoted_share": 0.7641943547394126,
+      "markout_1s": -1.604572281303602
+    }
+  }
+}

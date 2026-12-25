@@ -289,6 +289,7 @@ impl Engine {
             Event::Trade { pair, id, px, qty, buyer_is_maker, .. } => {
                 self.with_pair(pair, ts, |p, ledger| {
                     p.note_trade_id(id);
+                    p.strategy.on_trade(ts, px, qty, buyer_is_maker);
                     p.hit(ts, px, qty, buyer_is_maker, latency, ledger);
                 });
                 self.decide(pair);
