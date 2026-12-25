@@ -79,8 +79,18 @@ pub struct Config {
     /// A pair with no depth frame for this long is treated as having lost its feed.
     pub stale_after_us: Ts,
     pub seed: u64,
+    /// For the leader strategy: how far past a quote, in basis points, the leading price's fair value may go before
+    /// the quote is moved.
+    #[serde(skip_serializing_if = "is_default_edge")]
+    pub leader_edge_bp: f64,
     /// Pairs to trade, by symbol. Empty means all 36.
     pub pairs: Vec<String>,
+}
+
+pub const DEFAULT_EDGE_BP: f64 = 0.0;
+
+fn is_default_edge(edge: &f64) -> bool {
+    *edge == DEFAULT_EDGE_BP
 }
 
 impl Default for Config {
@@ -94,6 +104,7 @@ impl Default for Config {
             cap_quote: Fx(100 * crate::fixed::SCALE),
             stale_after_us: 2 * SECOND,
             seed: 0,
+            leader_edge_bp: DEFAULT_EDGE_BP,
             pairs: Vec::new(),
         }
     }
@@ -116,6 +127,9 @@ impl Config {
         }
         if self.cap_quote < self.order_quote {
             return fail("cap_quote must be at least one order");
+        }
+        if !(0.0..=100.0).contains(&self.leader_edge_bp) {
+            return fail("leader_edge_bp must be between 0 and 100");
         }
         if self.stale_after_us <= 0 {
             return fail("stale_after_us must be positive");

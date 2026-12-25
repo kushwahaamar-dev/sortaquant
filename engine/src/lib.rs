@@ -2,6 +2,7 @@
 //! The same crate runs under Python (study and command line), WebAssembly (the web page) and the live runner.
 
 pub mod book;
+pub mod brain;
 pub mod config;
 pub mod engine;
 pub mod error;
@@ -9,6 +10,8 @@ pub mod events;
 pub mod fixed;
 pub mod instrument;
 pub mod layout;
+pub mod leader;
+pub mod math;
 pub mod reason;
 pub mod result;
 pub mod strategy;

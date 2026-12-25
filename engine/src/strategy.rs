@@ -2,6 +2,7 @@
 //! It cannot place an order itself, read the queue, or see its own fills except through `position`.
 
 use crate::book::Book;
+use crate::brain::Brain;
 use crate::config::{Config, StrategyKind};
 use crate::error::{Error, Result};
 use crate::events::{Side, Ts};
@@ -57,13 +58,16 @@ impl Decision {
 
 pub trait Strategy {
     fn decide(&mut self, view: &View) -> Decision;
+
+    /// Told about every trade of its pair before `decide` is called for it. Most strategies ignore trades.
+    fn on_trade(&mut self, _ts: Ts, _px: Fx, _qty: Fx, _buyer_is_maker: bool) {}
 }
 
 pub fn build(kind: StrategyKind) -> Result<Box<dyn Strategy>> {
     match kind {
         StrategyKind::Plain => Ok(Box::new(Plain)),
-        StrategyKind::Leader => Err(Error::NotBuilt("strategy leader")),
-        StrategyKind::Brain => Err(Error::NotBuilt("strategy brain")),
+        StrategyKind::Leader => Ok(Box::new(crate::leader::Leader::default())),
+        StrategyKind::Brain => Ok(Box::new(Brain::new(crate::brain::embedded_params()))),
         StrategyKind::Calm => Err(Error::NotBuilt("strategy calm")),
         StrategyKind::Coin => Err(Error::NotBuilt("strategy coin")),
     }
