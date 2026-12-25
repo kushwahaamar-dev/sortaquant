@@ -3,6 +3,7 @@
 
 use crate::book::Book;
 use crate::config::{Config, StrategyKind};
+use crate::controls::{Calm, Coin};
 use crate::error::{Error, Result};
 use crate::events::{Side, Ts};
 use crate::fixed::{Fx, SCALE};
@@ -59,13 +60,14 @@ pub trait Strategy {
     fn decide(&mut self, view: &View) -> Decision;
 }
 
-pub fn build(kind: StrategyKind) -> Result<Box<dyn Strategy>> {
-    match kind {
+/// The strategy for one pair. `pair` is the index in the instrument list.
+pub fn build(config: &Config, pair: usize) -> Result<Box<dyn Strategy>> {
+    match config.strategy {
         StrategyKind::Plain => Ok(Box::new(Plain)),
+        StrategyKind::Calm => Ok(Box::new(Calm::new(config))),
+        StrategyKind::Coin => Ok(Box::new(Coin::new(config, pair))),
         StrategyKind::Leader => Err(Error::NotBuilt("strategy leader")),
         StrategyKind::Brain => Err(Error::NotBuilt("strategy brain")),
-        StrategyKind::Calm => Err(Error::NotBuilt("strategy calm")),
-        StrategyKind::Coin => Err(Error::NotBuilt("strategy coin")),
     }
 }
 
@@ -82,29 +84,40 @@ pub struct Plain;
 
 impl Strategy for Plain {
     fn decide(&mut self, view: &View) -> Decision {
-        if view.unwinding {
-            return Decision::none(Reason::Unwinding);
-        }
-        if !view.feed_fresh {
-            return Decision::none(Reason::FeedStale);
-        }
-        let (Some(bid), Some(ask)) = (view.book.best(Side::Buy), view.book.best(Side::Sell)) else {
-            return Decision::none(Reason::WaitingForBook);
-        };
-        let (Some(buy_qty), Some(sell_qty)) = (order_qty(view, bid.px), order_qty(view, ask.px)) else {
-            return Decision::none(Reason::OrderTooSmall);
-        };
-        let cap = view.config.cap_quote.times(Fx(SCALE));
-        let can_buy = (view.position + buy_qty).times(bid.px) <= cap;
-        let can_sell = (-view.position + sell_qty).times(ask.px) <= cap;
-        Decision {
-            bid: can_buy.then_some(Quote { px: bid.px, qty: buy_qty }),
-            ask: can_sell.then_some(Quote { px: ask.px, qty: sell_qty }),
-            reason: match (can_buy, can_sell) {
-                (true, true) => Reason::QuotingBothSides,
-                (false, _) => Reason::NotBuyingInventoryFull,
-                (true, false) => Reason::NotSellingInventoryFull,
-            },
-        }
+        plain(view)
+    }
+}
+
+/// What `Plain` does. The controls start from it and only ever take quotes away.
+pub fn plain(view: &View) -> Decision {
+    if view.unwinding {
+        return Decision::none(Reason::Unwinding);
+    }
+    if !view.feed_fresh {
+        return Decision::none(Reason::FeedStale);
+    }
+    let (Some(bid), Some(ask)) = (view.book.best(Side::Buy), view.book.best(Side::Sell)) else {
+        return Decision::none(Reason::WaitingForBook);
+    };
+    let (Some(buy_qty), Some(sell_qty)) = (order_qty(view, bid.px), order_qty(view, ask.px)) else {
+        return Decision::none(Reason::OrderTooSmall);
+    };
+    let cap = view.config.cap_quote.times(Fx(SCALE));
+    let can_buy = (view.position + buy_qty).times(bid.px) <= cap;
+    let can_sell = (-view.position + sell_qty).times(ask.px) <= cap;
+    Decision {
+        bid: can_buy.then_some(Quote { px: bid.px, qty: buy_qty }),
+        ask: can_sell.then_some(Quote { px: ask.px, qty: sell_qty }),
+        reason: match (can_buy, can_sell) {
+            (true, true) => Reason::QuotingBothSides,
+            (false, _) => Reason::NotBuyingInventoryFull,
+            (true, false) => Reason::NotSellingInventoryFull,
+        },
+    }
+}
+
+impl Decision {
+    pub fn quotes(&self) -> bool {
+        self.bid.is_some() || self.ask.is_some()
     }
 }

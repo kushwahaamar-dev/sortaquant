@@ -3,9 +3,9 @@
 use crate::book::Book;
 use crate::config::{Config, QueueRule};
 use crate::error::{Error, Result};
-use crate::events::{Event, Level, Side, Ts, Venue, MINUTE};
+use crate::events::{Event, Level, Side, Ts, Venue, MINUTE, SECOND};
 use crate::fixed::{decimal, Fx, SCALE};
-use crate::instrument::Instruments;
+use crate::instrument::{Instrument, Instruments};
 use crate::reason::Reason;
 use crate::result::*;
 use crate::strategy::{self, Decision, LeaderPrice, Strategy, View};
@@ -16,6 +16,11 @@ struct Order {
     px: Fx,
     rem: Fx,
     ahead: Fx,
+    /// The size the book last showed at the price, adjusted for trades. Pro rata compares new frames with it.
+    seen: Fx,
+    /// How much a shrinking book took off `ahead` in the last moments. A trade that follows can be the cause.
+    credit: Fx,
+    credit_until: Ts,
     active_at: Ts,
     cancel_at: Option<Ts>,
 }
@@ -58,6 +63,7 @@ struct MinuteAcc {
 struct Pair {
     index: usize,
     strategy: Box<dyn Strategy>,
+    queue_rule: QueueRule,
     book: Book,
     leader: Option<LeaderPrice>,
     position: Fx,
@@ -89,6 +95,11 @@ fn slot_index(side: Side) -> usize {
 }
 
 const SIDES: [Side; 2] = [Side::Buy, Side::Sell];
+
+/// A trade and the book message that shows its effect come from the exchange in one burst, but the recorder
+/// can write them in either order. On the tape, 99.6 % of the book moves that came before the trade that
+/// caused them came within 50 ms of it.
+const SAME_BURST: Ts = 100_000;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Due {
@@ -130,6 +141,8 @@ pub struct Engine {
     bad_lines: u64,
     start: Option<Ts>,
     now: Ts,
+    /// The next whole second the engine's clock will tick at.
+    next_tick: Ts,
 }
 
 fn round4(x: f64) -> f64 {
@@ -146,6 +159,13 @@ fn bp(sign: i64, from: f64, to: f64) -> Option<f64> {
 
 impl Engine {
     pub fn new(config: Config, code_hash: &str) -> Result<Engine> {
+        let make = |pair| strategy::build(&config, pair);
+        let strategies = (0..Instruments::embedded().list.len()).map(make).collect::<Result<Vec<_>>>()?;
+        Engine::with_strategies(config, code_hash, strategies)
+    }
+
+    /// Like `new`, with the given strategy for each pair on the instrument list (one entry per pair, used or not).
+    pub fn with_strategies(config: Config, code_hash: &str, strategies: Vec<Box<dyn Strategy>>) -> Result<Engine> {
         config.validate()?;
         let instruments = Instruments::embedded();
         let mut selected = vec![config.pairs.is_empty(); instruments.list.len()];
@@ -155,7 +175,7 @@ impl Engine {
             selected[index] = true;
         }
         let mut pairs = Vec::new();
-        for (index, instrument) in instruments.list.iter().enumerate() {
+        for ((index, instrument), strategy) in instruments.list.iter().enumerate().zip(strategies) {
             if !selected[index] {
                 pairs.push(None);
                 continue;
@@ -163,7 +183,8 @@ impl Engine {
             let (maker_ppm, taker_ppm) = config.fees.rates_ppm(instrument.fee_class);
             pairs.push(Some(Pair {
                 index,
-                strategy: strategy::build(config.strategy)?,
+                strategy,
+                queue_rule: config.queue_rule,
                 book: Book::default(),
                 leader: None,
                 position: Fx::ZERO,
@@ -186,9 +207,6 @@ impl Engine {
                 reason: Reason::WaitingForBook,
             }));
         }
-        if config.queue_rule != QueueRule::Strict {
-            return Err(Error::NotBuilt("queue rules touch and pro_rata"));
-        }
         Ok(Engine {
             instruments,
             config,
@@ -201,6 +219,7 @@ impl Engine {
             bad_lines: 0,
             start: None,
             now: 0,
+            next_tick: 0,
         })
     }
 
@@ -236,6 +255,10 @@ impl Engine {
                 pair.minute.start = ts - ts.rem_euclid(MINUTE);
             }
         }
+        self.run_clock(ts);
+        if matches!(event, Event::Tick { .. }) {
+            return;
+        }
         self.now = ts;
         let latency = self.config.latency_us;
         let venue_of = |event: &Event| match event {
@@ -252,14 +275,14 @@ impl Engine {
                     p.book.apply_depth(ts, bids, asks);
                     p.fresh = true;
                     p.last_depth = Some(ts);
-                    p.clamp_queues();
+                    p.observe_book(ts);
                 });
                 self.decide(pair);
             }
             Event::Bbo { pair, bid, ask, .. } => {
                 self.with_pair(pair, ts, |p, _| {
                     p.book.apply_bbo(ts, bid, ask);
-                    p.clamp_queues();
+                    p.observe_book(ts);
                 });
                 self.decide(pair);
             }
@@ -272,28 +295,47 @@ impl Engine {
             }
             Event::Leader { leader, bid, ask, .. } => {
                 for pair in 0..self.pairs.len() {
-                    if self.instruments.leader_of[pair] == Some(leader) {
-                        self.with_pair(pair, ts, |p, _| p.leader = Some(LeaderPrice { bid, ask, ts }));
-                        self.decide(pair);
+                    if self.instruments.leader_of[pair] != Some(leader) {
+                        continue;
                     }
+                    let Some(p) = self.pairs[pair].as_mut() else { continue };
+                    // Most leader messages repeat the price. Nothing a strategy could act on has changed.
+                    if let Some(known) = p.leader.as_mut().filter(|l| (l.bid, l.ask) == (bid, ask)) {
+                        known.ts = ts;
+                        continue;
+                    }
+                    self.with_pair(pair, ts, |p, _| p.leader = Some(LeaderPrice { bid, ask, ts }));
+                    self.decide(pair);
                 }
             }
             Event::Gap { venue, reason, .. } => {
                 self.feed[feed_index(venue)].gaps.push(GapRow { t_us: ts, reason });
                 for pair in 0..self.pairs.len() {
                     self.with_pair(pair, ts, |p, _| match venue {
-                        Venue::Us => p.fresh = false,
+                        Venue::Us => p.lose_feed(),
                         Venue::Com => p.leader = None,
                     });
                     self.decide(pair);
                 }
             }
-            Event::Tick { .. } => {
-                for pair in 0..self.pairs.len() {
-                    self.with_pair(pair, ts, |_, _| ());
-                    self.decide(pair);
-                }
+            Event::Tick { .. } => {}
+        }
+    }
+
+    /// The engine's own clock: every whole second that has passed gets a tick, so a strategy is asked again even
+    /// when the feed is silent. Ticks come from the times on the events alone, so replaying a tape, feeding it
+    /// line by line and feeding it in pieces all give the same ticks. `Event::Tick` only moves time forward.
+    fn run_clock(&mut self, ts: Ts) {
+        if self.next_tick == 0 {
+            self.next_tick = (ts / SECOND + 1) * SECOND;
+        }
+        while self.next_tick <= ts {
+            self.now = self.next_tick;
+            for pair in 0..self.pairs.len() {
+                self.with_pair(pair, self.now, |_, _| ());
+                self.decide(pair);
             }
+            self.next_tick += SECOND;
         }
     }
 
@@ -313,22 +355,7 @@ impl Engine {
 
     fn decide(&mut self, index: usize) {
         let Some(pair) = self.pairs[index].as_mut() else { return };
-        let instrument = &self.instruments.list[index];
-        let view = View {
-            now: self.now,
-            instrument,
-            book: &pair.book,
-            leader: pair.leader,
-            position: pair.position,
-            bid_quote: pair.slots[0].intended(),
-            ask_quote: pair.slots[1].intended(),
-            feed_fresh: pair.fresh,
-            unwinding: pair.unwind_due.is_some(),
-            config: &self.config,
-        };
-        let decision = pair.strategy.decide(&view);
-        pair.reason = decision.reason;
-        pair.place(decision, self.now, self.config.latency_us);
+        pair.decide_for(self.now, &self.instruments.list[index], &self.config);
     }
 
     /// Ends the session and writes the result. Positions still open are valued as if sold into the last book.
@@ -393,6 +420,13 @@ impl Engine {
     }
 }
 
+fn opposite(side: Side) -> Side {
+    match side {
+        Side::Buy => Side::Sell,
+        Side::Sell => Side::Buy,
+    }
+}
+
 fn feed_index(venue: Venue) -> usize {
     match venue {
         Venue::Us => 0,
@@ -423,15 +457,43 @@ impl Pair {
         self.last_trade_id = Some(self.last_trade_id.map_or(id, |last| last.max(id)));
     }
 
-    /// Strict rule: the size ahead of an order can only be cut down to what the book still shows at its price.
-    fn clamp_queues(&mut self) {
+    /// A new look at the book. What the book shows at an order's price says how much can still be ahead of it.
+    /// Touch ignores it. Strict only cuts the queue down to what is visible, because a drop in size might all
+    /// have been behind the order. Pro rata assumes a drop that no trade explains left from everywhere in the
+    /// queue alike, so the part ahead shrinks in the same proportion.
+    fn observe_book(&mut self, ts: Ts) {
         for side in SIDES {
-            if let Some(order) = self.slots[slot_index(side)].cur.as_mut() {
-                if let Some(visible) = self.book.qty_at(side, order.px) {
-                    order.ahead = order.ahead.min(visible);
+            let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { continue };
+            let Some(visible) = self.book.qty_at(side, order.px) else { continue };
+            let before = order.ahead;
+            match self.queue_rule {
+                QueueRule::Touch => {}
+                QueueRule::Strict => order.ahead = order.ahead.min(visible),
+                QueueRule::ProRata => {
+                    if visible < order.seen {
+                        let kept = i128::from(order.ahead.0) * i128::from(visible.0) / i128::from(order.seen.0);
+                        order.ahead = Fx(kept as i64);
+                    }
                 }
             }
+            order.seen = visible;
+            let taken_off = before - order.ahead;
+            if taken_off > Fx::ZERO {
+                let kept = if ts <= order.credit_until { order.credit } else { Fx::ZERO };
+                order.credit = kept + taken_off;
+                order.credit_until = ts + SAME_BURST;
+            }
         }
+    }
+
+    /// The connection to Binance.US dropped or came back. Nothing can be known about the window in between, so
+    /// every order is treated as gone from the moment it was noticed and the book is forgotten.
+    fn lose_feed(&mut self) {
+        self.fresh = false;
+        self.last_depth = None;
+        self.slots = [Slot::default(), Slot::default()];
+        self.unwind_due = None;
+        self.book.forget();
     }
 
     /// Applies what the exchange did on its own between the last call and `ts`, in time order.
@@ -444,9 +506,13 @@ impl Pair {
                 Due::Unwind => {
                     self.unwind_due = None;
                     self.unwind(due_at, ledger);
+                    self.decide(due_at, ledger);
                 }
                 Due::Markout => self.settle_markouts(due_at, ledger),
-                Due::Stale => self.fresh = false,
+                Due::Stale => {
+                    self.fresh = false;
+                    self.decide(due_at, ledger);
+                }
             }
         }
         self.roll_to(ts, ledger);
@@ -480,15 +546,24 @@ impl Pair {
         best
     }
 
+    /// An order reaches the exchange. Orders are post-only, so one that would trade at once is turned away.
     fn activate(&mut self, side: Side) {
         let slot = &mut self.slots[slot_index(side)];
         let Some(mut order) = slot.next.take() else { return };
-        let best = self.book.best(side);
-        order.ahead = match best {
-            Some(top) if order.px > top.px && side == Side::Buy => Fx::ZERO,
-            Some(top) if order.px < top.px && side == Side::Sell => Fx::ZERO,
-            _ => self.book.qty_at(side, order.px).unwrap_or(Fx::ZERO),
-        };
+        let (own, far) = (self.book.best(side), self.book.best(opposite(side)));
+        let crosses = far.is_some_and(|far| match side {
+            Side::Buy => order.px >= far.px,
+            Side::Sell => order.px <= far.px,
+        });
+        if crosses {
+            return;
+        }
+        let better_than_best = own.is_some_and(|top| match side {
+            Side::Buy => order.px > top.px,
+            Side::Sell => order.px < top.px,
+        });
+        order.seen = if better_than_best { Fx::ZERO } else { self.book.qty_at(side, order.px).unwrap_or(Fx::ZERO) };
+        order.ahead = if self.queue_rule == QueueRule::Touch { Fx::ZERO } else { order.seen };
         slot.cur = Some(order);
     }
 
@@ -537,6 +612,29 @@ impl Pair {
         });
     }
 
+    /// Asks the strategy what it wants now and moves the resting orders towards it.
+    fn decide(&mut self, now: Ts, ledger: &Ledger) {
+        self.decide_for(now, &ledger.instruments.list[self.index], ledger.config);
+    }
+
+    fn decide_for(&mut self, now: Ts, instrument: &Instrument, config: &Config) {
+        let view = View {
+            now,
+            instrument,
+            book: &self.book,
+            leader: self.leader,
+            position: self.position,
+            bid_quote: self.slots[0].intended(),
+            ask_quote: self.slots[1].intended(),
+            feed_fresh: self.fresh,
+            unwinding: self.unwind_due.is_some(),
+            config,
+        };
+        let decision = self.strategy.decide(&view);
+        self.reason = decision.reason;
+        self.place(decision, now, config.latency_us);
+    }
+
     /// Moves the resting orders towards what the strategy asked for.
     fn place(&mut self, decision: Decision, now: Ts, latency: Ts) {
         for (side, want) in [(Side::Buy, decision.bid), (Side::Sell, decision.ask)] {
@@ -553,6 +651,9 @@ impl Pair {
                     px: quote.px,
                     rem: quote.qty,
                     ahead: Fx::ZERO,
+                    seen: Fx::ZERO,
+                    credit: Fx::ZERO,
+                    credit_until: 0,
                     active_at: now + latency,
                     cancel_at: None,
                 });
@@ -576,9 +677,19 @@ impl Pair {
         }
         let mut available = qty;
         if at {
-            let used = available.min(order.ahead);
+            // The book message that shows this trade's effect often arrives just before the trade message. The
+            // queue has already been cut for it, so that part of the trade must not cut it again.
+            let explained = if ts <= order.credit_until { order.credit.min(qty) } else { Fx::ZERO };
+            order.credit = order.credit - explained;
+            let counted = qty - explained;
+            let used = counted.min(order.ahead);
             order.ahead = order.ahead - used;
-            available = available - used;
+            order.seen = order.seen - counted.min(order.seen);
+            available = counted - used;
+        } else {
+            // Everything that was ahead of the order has traded, or the price would not have got this far.
+            order.ahead = Fx::ZERO;
+            order.seen = Fx::ZERO;
         }
         let filled = available.min(order.rem);
         if filled <= Fx::ZERO {

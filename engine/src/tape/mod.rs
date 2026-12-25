@@ -5,9 +5,11 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 
 use crate::error::{Error, Result};
-use crate::events::{Event, Level, Ts, Venue, SECOND};
+use crate::events::{Event, Level, Venue};
 use crate::fixed::Fx;
 use crate::instrument::Instruments;
+
+mod fast;
 
 #[derive(Deserialize)]
 struct Line<'a> {
@@ -62,6 +64,15 @@ fn from_json<'a, T: Deserialize<'a>>(raw: &'a RawValue) -> Result<T> {
 
 /// Turns one recorded line into an event. Lines the study does not use give `None`.
 pub fn parse_line(venue: Venue, line: &str, instruments: &Instruments) -> Result<Option<Event>> {
+    match fast::parse(venue, line, instruments) {
+        fast::Parsed::Event(event) => Ok(Some(event)),
+        fast::Parsed::Unused => Ok(None),
+        fast::Parsed::Unsure => parse_line_with_serde(venue, line, instruments),
+    }
+}
+
+/// The slow and general reader. `fast` handles the recorder's usual lines and hands anything else to this.
+fn parse_line_with_serde(venue: Venue, line: &str, instruments: &Instruments) -> Result<Option<Event>> {
     let parsed: Line = serde_json::from_str(line).map_err(|e| Error::Parse(e.to_string()))?;
     let ts = parsed.r / 1000;
     if let Some(reason) = parsed.gap {
@@ -105,15 +116,38 @@ pub fn parse_line(venue: Venue, line: &str, instruments: &Instruments) -> Result
     }
 }
 
+/// Where recorded lines come from. Each call gives the next line, valid until the next call, so a reader can
+/// reuse one buffer for a whole file.
+pub trait LineSource {
+    fn next_line(&mut self) -> Option<&str>;
+}
+
+/// Lines that are already in memory as strings, for tests and for callers that hold them anyway.
+pub struct Owned<I> {
+    iter: I,
+    line: String,
+}
+
+pub fn owned<L: IntoIterator<Item = String>>(lines: L) -> Owned<L::IntoIter> {
+    Owned { iter: lines.into_iter(), line: String::new() }
+}
+
+impl<I: Iterator<Item = String>> LineSource for Owned<I> {
+    fn next_line(&mut self) -> Option<&str> {
+        self.line = self.iter.next()?;
+        Some(&self.line)
+    }
+}
+
 /// Merges per-venue line streams, each already in receive order, into one stream in receive order.
 /// Lines that fail to parse come out as errors, in place, so the caller can count them.
-pub struct Merge<'a, I: Iterator<Item = String>> {
+pub struct Merge<'a, S: LineSource> {
     instruments: &'a Instruments,
-    sources: Vec<(Venue, I)>,
+    sources: Vec<(Venue, S)>,
     heads: Vec<Option<Result<Event>>>,
 }
 
-pub fn merge<I: Iterator<Item = String>>(sources: Vec<(Venue, I)>, instruments: &Instruments) -> Merge<'_, I> {
+pub fn merge<S: LineSource>(sources: Vec<(Venue, S)>, instruments: &Instruments) -> Merge<'_, S> {
     let heads = sources.iter().map(|_| None).collect();
     let mut merged = Merge { instruments, sources, heads };
     for i in 0..merged.sources.len() {
@@ -122,14 +156,19 @@ pub fn merge<I: Iterator<Item = String>>(sources: Vec<(Venue, I)>, instruments: 
     merged
 }
 
-impl<I: Iterator<Item = String>> Merge<'_, I> {
+impl<S: LineSource> Merge<'_, S> {
     fn refill(&mut self, i: usize) {
-        let (venue, lines) = &mut self.sources[i];
-        self.heads[i] = lines.find_map(|line| parse_line(*venue, &line, self.instruments).transpose());
+        let (venue, source) = &mut self.sources[i];
+        self.heads[i] = loop {
+            let Some(line) = source.next_line() else { break None };
+            if let Some(parsed) = parse_line(*venue, line, self.instruments).transpose() {
+                break Some(parsed);
+            }
+        };
     }
 }
 
-impl<I: Iterator<Item = String>> Iterator for Merge<'_, I> {
+impl<S: LineSource> Iterator for Merge<'_, S> {
     type Item = Result<Event>;
 
     fn next(&mut self) -> Option<Result<Event>> {
@@ -150,35 +189,6 @@ impl<I: Iterator<Item = String>> Iterator for Merge<'_, I> {
         let out = self.heads[i].take();
         self.refill(i);
         out
-    }
-}
-
-/// Adds a one-second clock tick whenever the stream's time passes a second boundary.
-pub struct WithTicks<I: Iterator<Item = Result<Event>>> {
-    inner: I,
-    next_tick: Option<Ts>,
-    held: Option<Result<Event>>,
-}
-
-pub fn with_ticks<I: Iterator<Item = Result<Event>>>(inner: I) -> WithTicks<I> {
-    WithTicks { inner, next_tick: None, held: None }
-}
-
-impl<I: Iterator<Item = Result<Event>>> Iterator for WithTicks<I> {
-    type Item = Result<Event>;
-
-    fn next(&mut self) -> Option<Result<Event>> {
-        let item = self.held.take().or_else(|| self.inner.next())?;
-        if let Ok(event) = &item {
-            let ts = event.ts();
-            let tick = *self.next_tick.get_or_insert((ts / SECOND + 1) * SECOND);
-            if tick <= ts {
-                self.next_tick = Some(tick + SECOND);
-                self.held = Some(item);
-                return Some(Ok(Event::Tick { ts: tick }));
-            }
-        }
-        Some(item)
     }
 }
 
@@ -225,7 +235,7 @@ mod tests {
         let ins = Instruments::embedded();
         let us = vec![DEPTH.to_string(), TRADE.to_string()];
         let com = vec![BOOK.to_string()];
-        let kinds: Vec<&str> = merge(vec![(Venue::Us, us.into_iter()), (Venue::Com, com.into_iter())], &ins)
+        let kinds: Vec<&str> = merge(vec![(Venue::Us, owned(us)), (Venue::Com, owned(com))], &ins)
             .map(|e| match e.unwrap() {
                 Event::Depth { .. } => "depth",
                 Event::Leader { .. } => "leader",
@@ -237,15 +247,35 @@ mod tests {
     }
 
     #[test]
-    fn ticks_fill_the_silence_between_messages() {
-        let at = |ts: Ts| Ok(Event::Gap { ts, venue: Venue::Us, reason: String::new() });
-        let events = vec![at(500_000), at(3_200_000)];
-        let ticks: Vec<Ts> = with_ticks(events.into_iter())
-            .filter_map(|e| match e.unwrap() {
-                Event::Tick { ts } => Some(ts),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(ticks, [1_000_000, 2_000_000, 3_000_000]);
+    fn the_fast_reader_agrees_with_the_general_one() {
+        let ins = Instruments::embedded();
+        let tape = crate::testtape::generate(&["BTCUSD", "ETHUSDT", "USDCUSD"], 300, 5);
+        let mut checked = 0;
+        for (venue, lines) in [(Venue::Us, &tape.us), (Venue::Com, &tape.com)] {
+            for line in
+                lines.iter().chain([&DEPTH.to_string(), &BOOK.to_string(), &TRADE.to_string(), &GAP.to_string()])
+            {
+                let slow = parse_line_with_serde(venue, line, &ins).unwrap();
+                match fast::parse(venue, line, &ins) {
+                    fast::Parsed::Event(event) => assert_eq!(Some(event), slow, "{line}"),
+                    fast::Parsed::Unused => assert_eq!(slow, None, "{line}"),
+                    fast::Parsed::Unsure => assert!(line.contains("gap"), "the fast reader gave up on {line}"),
+                }
+                checked += 1;
+            }
+        }
+        assert!(checked > 2000);
+    }
+
+    #[test]
+    fn the_fast_reader_gives_up_on_anything_odd_and_the_general_reader_decides() {
+        let ins = Instruments::embedded();
+        let spaced = TRADE.replace("\"m\":true,\"M\":true", "\"m\": true");
+        assert!(matches!(fast::parse(Venue::Us, &spaced, &ins), fast::Parsed::Unsure));
+        assert!(matches!(parse_line(Venue::Us, &spaced, &ins), Ok(Some(Event::Trade { buyer_is_maker: true, .. }))));
+        let long_decimals = BOOK.replace("50437.89000000", "50437.891234567");
+        assert!(matches!(parse_line(Venue::Com, &long_decimals, &ins), Ok(Some(Event::Leader { .. }))));
+        let cut = &TRADE[..TRADE.len() - 9];
+        assert!(parse_line(Venue::Us, cut, &ins).is_err());
     }
 }

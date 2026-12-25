@@ -10,7 +10,11 @@ serde_json.workspace = true
 schemars = "1"
 sha2 = "0.10"
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+
 [dev-dependencies]
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 jsonschema = { version = "0.30", default-features = false }
 
 [lints]
