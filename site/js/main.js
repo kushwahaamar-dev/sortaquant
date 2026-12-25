@@ -392,7 +392,8 @@ function renderAccount() {
   $('quotes').innerHTML = `<div><dt>${mark('buy')}Buy order</dt><dd>${queueText(snap.bid_order, instrument)}</dd></div><div><dt>${mark('sell')}Sell order</dt><dd>${queueText(snap.ask_order, instrument)}</dd></div>`;
   const mid = snap.bids.length && snap.asks.length ? (Number(snap.bids[0].px) + Number(snap.asks[0].px)) / 2 : 0;
   const position = Number(snap.position);
-  $('holding').textContent = position === 0 ? 'nothing' : `${plain(position, 6).replace(/\.?0+$/, '')} ${instrument.base}, about ${dollars(position * mid)}`;
+  const amount = `${plain(Math.abs(position), 6).replace(/\.?0+$/, '')} ${instrument.base}, about ${dollars(position * mid)}`;
+  $('holding').textContent = position === 0 ? 'nothing' : position > 0 ? amount : `owes ${amount} (it has sold more than it bought)`;
   const strict = Number(snap.net_quote) * 100;
   const touch = app.touchSnapshot ? Number(app.touchSnapshot.net_quote) * 100 : null;
   const parts = [`${signed(strict)} \u00A2`];
