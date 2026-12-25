@@ -1,7 +1,7 @@
 {
   "format": "sortaquant-session",
   "version": 1,
-  "code_hash": "10f9bd6531743ed07fc44d03b1c64385b130cccb",
+  "code_hash": "ec8cc4face68f5e08bf802d520bfb3b455329ea5",
   "engine_version": "0.2.0",
   "config": {
     "strategy": "plain",
@@ -12,13 +12,16 @@
     "cap_quote": "100",
     "stale_after_us": 2000000,
     "seed": 0,
+    "calm_window_us": 10000000,
+    "calm_max_range_bp": 2.0,
+    "coin_share": 0.5,
     "pairs": [
       "BTCUSD",
       "ETHUSDT",
       "XRPUSDT"
     ]
   },
-  "config_hash": "07aa5eb784aaa328e406ef15cddb9a64fd30f5904ea540825d5771d5030dcd3d",
+  "config_hash": "d7bd91b3a44a14b044b3d739a692b5407fc529128deb943b8be15abbffa4e2bc",
   "instruments_fetched": "2026-12-25",
   "start_us": 1798194269744803,
   "end_us": 1798194449727531,
@@ -32,38 +35,38 @@
   "pairs": [
     {
       "symbol": "BTCUSD",
-      "maker_fills": 139,
-      "unwind_fills": 16,
+      "maker_fills": 129,
+      "unwind_fills": 0,
       "maker_fee_quote": "0",
-      "taker_fee_quote": "0.12821236948",
-      "cash_quote": "-50.90063666948",
-      "position": "0.001",
-      "closing_value_quote": "50.48808246358",
-      "net_quote": "-0.4125542059",
+      "taker_fee_quote": "0",
+      "cash_quote": "-50.0683942",
+      "position": "0.00099",
+      "closing_value_quote": "49.98322965434",
+      "net_quote": "-0.08516454566",
       "trade_id_holes": 0
     },
     {
       "symbol": "ETHUSDT",
-      "maker_fills": 84,
-      "unwind_fills": 5,
+      "maker_fills": 72,
+      "unwind_fills": 10,
       "maker_fee_quote": "0",
-      "taker_fee_quote": "0.0338942196",
-      "cash_quote": "-57.3897202196",
-      "position": "0.0355",
-      "closing_value_quote": "56.9993218552",
-      "net_quote": "-0.3903983644",
+      "taker_fee_quote": "0.0707007366",
+      "cash_quote": "-7.3243167366",
+      "position": "0.0043",
+      "closing_value_quote": "6.9043908456",
+      "net_quote": "-0.419925891",
       "trade_id_holes": 0
     },
     {
       "symbol": "XRPUSDT",
-      "maker_fills": 35,
-      "unwind_fills": 3,
+      "maker_fills": 30,
+      "unwind_fills": 2,
       "maker_fee_quote": "0",
-      "taker_fee_quote": "0.032492582",
-      "cash_quote": "63.476117418",
-      "position": "-77.1",
-      "closing_value_quote": "-63.77445234",
-      "net_quote": "-0.298334922",
+      "taker_fee_quote": "0.015362252",
+      "cash_quote": "31.788477748",
+      "position": "-38.6",
+      "closing_value_quote": "-31.92858444",
+      "net_quote": "-0.140106692",
       "trade_id_holes": 0
     }
   ],
@@ -166,37 +169,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194290621174,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50414.52",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00033",
-      "markout_own_bp": [
-        -1.1465,
-        -0.7478,
-        -0.118,
-        5.3011,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.4442,
-        -0.0456,
-        0.5869,
-        6.0042,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194290621209,
       "side": "buy",
       "kind": "maker",
       "price": "50414.52",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00036",
+      "position_after": "-0.00002",
       "markout_own_bp": [
         -1.1465,
         -0.7478,
@@ -209,30 +188,6 @@
         -0.0456,
         0.5869,
         6.0042,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194293690238,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50415.45",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00074",
-      "markout_own_bp": [
-        -0.1795,
-        -0.1805,
-        -0.2509,
-        6.2273,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -0.1209,
-        6.4062,
         null
       ]
     },
@@ -244,7 +199,7 @@
       "price": "50415.45",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00077",
+      "position_after": "0.00001",
       "markout_own_bp": [
         -0.1795,
         -0.1805,
@@ -255,30 +210,6 @@
       "markout_leader_bp": [
         0.0,
         0.0,
-        -0.1209,
-        6.4062,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194294233481,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50414.29",
-      "qty": "0.00003",
-      "fee_quote": "0",
-      "position_after": "0.0008",
-      "markout_own_bp": [
-        0.0496,
-        -0.7994,
-        -0.0496,
-        6.4575,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -0.6067,
         -0.1209,
         6.4062,
         null
@@ -292,7 +223,7 @@
       "price": "50414.29",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00083",
+      "position_after": "0.00004",
       "markout_own_bp": [
         -0.4671,
         -0.0724,
@@ -316,7 +247,7 @@
       "price": "50414.29",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00086",
+      "position_after": "0.00007",
       "markout_own_bp": [
         -0.4671,
         -0.0724,
@@ -334,37 +265,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194295039606,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50411.68",
-      "qty": "0.00003",
-      "fee_quote": "0",
-      "position_after": "0.00089",
-      "markout_own_bp": [
-        -0.2817,
-        0.4959,
-        0.4681,
-        6.3596,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0258,
-        0.5116,
-        0.5116,
-        6.4245,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194295039677,
       "side": "buy",
       "kind": "maker",
       "price": "50411.68",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00092",
+      "position_after": "0.0001",
       "markout_own_bp": [
         -0.2817,
         0.4959,
@@ -388,7 +295,7 @@
       "price": "50411.68",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00095",
+      "position_after": "0.00013",
       "markout_own_bp": [
         -0.2817,
         0.4959,
@@ -412,7 +319,7 @@
       "price": "50411.68",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00098",
+      "position_after": "0.00016",
       "markout_own_bp": [
         -0.2817,
         0.4959,
@@ -430,37 +337,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194300480969,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50413.89",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00136",
-      "markout_own_bp": [
-        -0.0635,
-        -0.2331,
-        1.1118,
-        7.0774,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -0.1705,
-        1.15,
-        7.1202,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194300480973,
       "side": "buy",
       "kind": "maker",
       "price": "50413.89",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00139",
+      "position_after": "0.00019",
       "markout_own_bp": [
         -0.0635,
         -0.2331,
@@ -473,30 +356,6 @@
         -0.1705,
         1.15,
         7.1202,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194304699852,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1600.05",
-      "qty": "0.0112",
-      "fee_quote": "0",
-      "position_after": "-0.0112",
-      "markout_own_bp": [
-        -0.2187,
-        -2.2812,
-        -4.3436,
-        -13.0933,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -1.8749,
-        -3.9998,
-        -12.9367,
         null
       ]
     },
@@ -508,7 +367,7 @@
       "price": "1600.22",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0224",
+      "position_after": "-0.0112",
       "markout_own_bp": [
         -1.2186,
         -1.2186,
@@ -532,7 +391,7 @@
       "price": "50413.87",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00101",
+      "position_after": "-0.00019",
       "markout_own_bp": [
         -1.1158,
         -1.1158,
@@ -549,26 +408,170 @@
       ]
     },
     {
-      "pair": "ETHUSDT",
-      "t_us": 1798194307689955,
-      "side": "sell",
+      "pair": "BTCUSD",
+      "t_us": 1798194310063530,
+      "side": "buy",
       "kind": "maker",
-      "price": "1600.55",
-      "qty": "0.0112",
+      "price": "50422.68",
+      "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "-0.0336",
+      "position_after": "-0.00016",
       "markout_own_bp": [
-        -0.8122,
-        -1.2183,
-        -5.6855,
-        -10.7151,
+        -0.6912,
+        -1.2227,
+        3.7037,
+        8.2096,
         null
       ],
       "markout_leader_bp": [
-        -0.0,
-        -0.3748,
-        -4.8105,
-        -9.8084,
+        -1.2251,
+        -1.2251,
+        3.6774,
+        8.8773,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194310072429,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50422.68",
+      "qty": "0.00003",
+      "fee_quote": "0",
+      "position_after": "-0.00013",
+      "markout_own_bp": [
+        -0.6912,
+        -1.2227,
+        3.7037,
+        8.2096,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.9833,
+        -0.9833,
+        3.9193,
+        9.1194,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194310087606,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50422.68",
+      "qty": "0.00003",
+      "fee_quote": "0",
+      "position_after": "-0.0001",
+      "markout_own_bp": [
+        -0.6912,
+        -1.2227,
+        3.7037,
+        8.2096,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.9833,
+        -0.9833,
+        3.9193,
+        9.1194,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194310094650,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50422.68",
+      "qty": "0.00003",
+      "fee_quote": "0",
+      "position_after": "-0.00007",
+      "markout_own_bp": [
+        -0.6912,
+        -1.2227,
+        3.7037,
+        8.2096,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.9833,
+        -0.9833,
+        3.9193,
+        9.1194,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194310102674,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50422.68",
+      "qty": "0.00003",
+      "fee_quote": "0",
+      "position_after": "-0.00004",
+      "markout_own_bp": [
+        -0.6912,
+        -1.2227,
+        3.7037,
+        8.2096,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        4.9031,
+        10.1037,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194310102690,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50422.68",
+      "qty": "0.00035",
+      "fee_quote": "0",
+      "position_after": "0.00031",
+      "markout_own_bp": [
+        -0.6912,
+        -1.2227,
+        3.7037,
+        8.2096,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        4.9031,
+        10.1037,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194311830240,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1600.74",
+      "qty": "0.0113",
+      "fee_quote": "0",
+      "position_after": "-0.0225",
+      "markout_own_bp": [
+        -2.4364,
+        -4.4979,
+        -4.2168,
+        -9.0583,
+        null
+      ],
+      "markout_leader_bp": [
+        -1.2492,
+        -2.8108,
+        -2.7483,
+        -6.9332,
         null
       ]
     },
@@ -580,7 +583,7 @@
       "price": "50428.93",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00063",
+      "position_after": "-0.00007",
       "markout_own_bp": [
         -1.4307,
         -2.4599,
@@ -604,7 +607,7 @@
       "price": "1601.51",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0223",
+      "position_after": "-0.0112",
       "markout_own_bp": [
         -0.3434,
         -0.5932,
@@ -628,7 +631,7 @@
       "price": "1601.51",
       "qty": "0.0022",
       "fee_quote": "0",
-      "position_after": "-0.0201",
+      "position_after": "-0.009",
       "markout_own_bp": [
         -0.3434,
         -0.5932,
@@ -652,7 +655,7 @@
       "price": "1601.51",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0089",
+      "position_after": "0.0022",
       "markout_own_bp": [
         -0.3434,
         -0.5932,
@@ -670,37 +673,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194320118492,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50441.22",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00101",
-      "markout_own_bp": [
-        -0.9585,
-        0.005,
-        0.4996,
-        3.7013,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.7194,
-        0.2438,
-        0.7392,
-        5.4379,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194320118496,
       "side": "buy",
       "kind": "maker",
       "price": "50441.22",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00139",
+      "position_after": "0.00031",
       "markout_own_bp": [
         -0.9585,
         0.005,
@@ -724,7 +703,7 @@
       "price": "50441.22",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00142",
+      "position_after": "0.00034",
       "markout_own_bp": [
         -0.9585,
         0.005,
@@ -746,9 +725,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "50441.22",
-      "qty": "0.0002",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00162",
+      "position_after": "0.00072",
       "markout_own_bp": [
         -0.8971,
         0.005,
@@ -766,73 +745,49 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194320313976,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50436.44",
+      "t_us": 1798194320214043,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50441.22",
       "qty": "0.00003",
-      "fee_quote": "0.00030261864",
-      "position_after": "0.00159",
+      "fee_quote": "0",
+      "position_after": "0.00075",
       "markout_own_bp": [
-        -0.2647,
-        -0.9527,
-        -1.4484,
-        -4.6494,
+        -0.8971,
+        0.005,
+        0.5006,
+        3.7013,
         null
       ],
       "markout_leader_bp": [
-        -0.2537,
-        -0.9018,
-        -1.3992,
-        -6.0962,
+        0.0614,
+        0.9632,
+        1.4606,
+        6.1577,
         null
       ]
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194320313976,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50436.13",
-      "qty": "0.00003",
-      "fee_quote": "0.00030261678",
-      "position_after": "0.00156",
+      "t_us": 1798194320214141,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50441.22",
+      "qty": "0.00017",
+      "fee_quote": "0",
+      "position_after": "0.00092",
       "markout_own_bp": [
-        -0.3262,
-        -1.0142,
-        -1.5098,
-        -4.7109,
+        -0.8971,
+        0.005,
+        0.5006,
+        3.7013,
         null
       ],
       "markout_leader_bp": [
-        -0.2537,
-        -0.9018,
-        -1.3992,
-        -6.0962,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194320313976,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50429.32",
-      "qty": "0.00156",
-      "fee_quote": "0.01573394784",
-      "position_after": "0",
-      "markout_own_bp": [
-        -1.6766,
-        -2.3647,
-        -2.8604,
-        -6.0619,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.2537,
-        -0.9018,
-        -1.3992,
-        -6.0962,
+        0.0614,
+        0.9632,
+        1.4606,
+        6.1577,
         null
       ]
     },
@@ -844,7 +799,7 @@
       "price": "1601.74",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0023",
+      "position_after": "0.0134",
       "markout_own_bp": [
         -0.1873,
         -1.0613,
@@ -868,7 +823,7 @@
       "price": "1601.74",
       "qty": "0.0001",
       "fee_quote": "0",
-      "position_after": "0.0024",
+      "position_after": "0.0135",
       "markout_own_bp": [
         -0.1873,
         -1.0613,
@@ -892,7 +847,7 @@
       "price": "50449.61",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00003",
+      "position_after": "0.00095",
       "markout_own_bp": [
         -0.5481,
         -1.1635,
@@ -916,7 +871,7 @@
       "price": "50446.59",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00006",
+      "position_after": "0.00098",
       "markout_own_bp": [
         -0.565,
         -0.564,
@@ -940,7 +895,7 @@
       "price": "50444",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00032",
+      "position_after": "0.0006",
       "markout_own_bp": [
         -1.0338,
         -1.1042,
@@ -964,7 +919,7 @@
       "price": "1601.61",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0089",
+      "position_after": "0.0022",
       "markout_own_bp": [
         -3.434,
         -3.2155,
@@ -988,7 +943,7 @@
       "price": "1602.1",
       "qty": "0.0006",
       "fee_quote": "0",
-      "position_after": "-0.0083",
+      "position_after": "0.0028",
       "markout_own_bp": [
         0.156,
         -1.8101,
@@ -1012,7 +967,7 @@
       "price": "1602.1",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0029",
+      "position_after": "0.014",
       "markout_own_bp": [
         -0.9363,
         -1.9038,
@@ -1036,7 +991,7 @@
       "price": "1602.1",
       "qty": "0.0079",
       "fee_quote": "0",
-      "position_after": "0.0108",
+      "position_after": "0.0219",
       "markout_own_bp": [
         -0.9363,
         -1.9038,
@@ -1060,7 +1015,7 @@
       "price": "1602.1",
       "qty": "0.0033",
       "fee_quote": "0",
-      "position_after": "0.0141",
+      "position_after": "0.0252",
       "markout_own_bp": [
         -0.9363,
         -2.0598,
@@ -1084,7 +1039,7 @@
       "price": "1602.1",
       "qty": "0.0082",
       "fee_quote": "0",
-      "position_after": "0.0223",
+      "position_after": "0.0334",
       "markout_own_bp": [
         -0.9363,
         -2.0598,
@@ -1102,61 +1057,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194333404148,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50460.8",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00006",
-      "markout_own_bp": [
-        -1.2683,
-        0.6005,
-        0.9007,
-        4.3737,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.7944,
-        1.1787,
-        2.3673,
-        5.5132,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194333404155,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50460.8",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00044",
-      "markout_own_bp": [
-        -1.2683,
-        0.6005,
-        0.9007,
-        4.3737,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.7944,
-        1.1787,
-        2.3673,
-        5.5132,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194333404160,
       "side": "buy",
       "kind": "maker",
       "price": "50460.8",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00067",
+      "position_after": "0.00098",
       "markout_own_bp": [
         -1.2683,
         0.6005,
@@ -1169,30 +1076,6 @@
         1.1787,
         2.3673,
         5.5132,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194334044265,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1601.84",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.0109",
-      "markout_own_bp": [
-        -1.0301,
-        -1.9041,
-        -2.4035,
-        -29.7158,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.2798,
-        -2.0601,
-        -2.5596,
-        -29.6535,
         null
       ]
     },
@@ -1204,7 +1087,7 @@
       "price": "1601.84",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0003",
+      "position_after": "0.0222",
       "markout_own_bp": [
         -1.0301,
         -1.9041,
@@ -1228,7 +1111,7 @@
       "price": "50454.66",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00029",
+      "position_after": "0.0006",
       "markout_own_bp": [
         -0.4836,
         -1.9413,
@@ -1246,37 +1129,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194337397971,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1601.96",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "-0.0117",
-      "markout_own_bp": [
-        -0.3433,
-        -2.2785,
-        -0.4682,
-        -29.4327,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -1.7478,
-        0.3121,
-        -28.9018,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
       "t_us": 1798194337592190,
       "side": "sell",
       "kind": "maker",
       "price": "1602.08",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0229",
+      "position_after": "0.011",
       "markout_own_bp": [
         -1.1547,
         -1.1235,
@@ -1300,7 +1159,7 @@
       "price": "1602.25",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0341",
+      "position_after": "-0.0002",
       "markout_own_bp": [
         -0.6241,
         -0.4681,
@@ -1324,7 +1183,7 @@
       "price": "1602.25",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0454",
+      "position_after": "-0.0115",
       "markout_own_bp": [
         -0.6241,
         -0.4681,
@@ -1342,13 +1201,37 @@
     },
     {
       "pair": "ETHUSDT",
+      "t_us": 1798194342857417,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1602",
+      "qty": "0.0113",
+      "fee_quote": "0",
+      "position_after": "-0.0228",
+      "markout_own_bp": [
+        -1.4045,
+        -1.3421,
+        -1.03,
+        -27.3408,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.0,
+        -0.0,
+        -0.0,
+        -25.9652,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
       "t_us": 1798194350817044,
       "side": "buy",
       "kind": "maker",
       "price": "1602.43",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0341",
+      "position_after": "-0.0115",
       "markout_own_bp": [
         -0.2496,
         -0.5616,
@@ -1372,7 +1255,7 @@
       "price": "1602.43",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0229",
+      "position_after": "-0.0003",
       "markout_own_bp": [
         -0.2496,
         -0.5616,
@@ -1396,7 +1279,7 @@
       "price": "1602.43",
       "qty": "0.0012",
       "fee_quote": "0",
-      "position_after": "-0.0217",
+      "position_after": "0.0009",
       "markout_own_bp": [
         -0.2496,
         -0.5616,
@@ -1414,13 +1297,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194353245655,
+      "t_us": 1798194353249493,
       "side": "sell",
       "kind": "maker",
       "price": "1602.57",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0329",
+      "position_after": "-0.0103",
       "markout_own_bp": [
         -0.3744,
         -2.4024,
@@ -1438,25 +1321,97 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194353249493,
+      "t_us": 1798194353840651,
       "side": "sell",
       "kind": "maker",
-      "price": "1602.57",
-      "qty": "0.0112",
+      "price": "1602.78",
+      "qty": "0.0095",
       "fee_quote": "0",
-      "position_after": "-0.0441",
+      "position_after": "-0.0198",
       "markout_own_bp": [
-        -0.3744,
-        -2.4024,
-        -31.1063,
-        -23.0879,
+        -0.4055,
+        -3.4939,
+        -26.4228,
+        -21.1508,
         null
       ],
       "markout_leader_bp": [
-        -0.0624,
-        -2.2465,
-        -30.4519,
-        -24.399,
+        -0.0,
+        -2.3083,
+        -25.3293,
+        -20.6503,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194353840712,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1602.78",
+      "qty": "0.0018",
+      "fee_quote": "0",
+      "position_after": "-0.0216",
+      "markout_own_bp": [
+        -0.4055,
+        -3.4939,
+        -26.4228,
+        -21.1508,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.0,
+        -2.3083,
+        -25.3293,
+        -20.6503,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194353840716,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1602.78",
+      "qty": "0.0077",
+      "fee_quote": "0",
+      "position_after": "-0.0293",
+      "markout_own_bp": [
+        -0.4055,
+        -3.4939,
+        -26.4228,
+        -21.1508,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.0,
+        -2.3083,
+        -25.3293,
+        -20.6503,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194353840734,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1602.78",
+      "qty": "0.0035",
+      "fee_quote": "0",
+      "position_after": "-0.0328",
+      "markout_own_bp": [
+        -0.4055,
+        -3.4939,
+        -26.4228,
+        -21.1508,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.0,
+        -2.3083,
+        -25.3293,
+        -20.6503,
         null
       ]
     },
@@ -1468,7 +1423,7 @@
       "price": "50479.23",
       "qty": "0.00009",
       "fee_quote": "0",
-      "position_after": "0.0002",
+      "position_after": "0.00051",
       "markout_own_bp": [
         -2.4129,
         -2.5397,
@@ -1492,7 +1447,7 @@
       "price": "50479.23",
       "qty": "0.00019",
       "fee_quote": "0",
-      "position_after": "0.00001",
+      "position_after": "0.00032",
       "markout_own_bp": [
         -2.4129,
         -2.5397,
@@ -1516,7 +1471,7 @@
       "price": "50479.23",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "-0.00002",
+      "position_after": "0.00029",
       "markout_own_bp": [
         -3.8937,
         -2.5397,
@@ -1540,7 +1495,7 @@
       "price": "50479.23",
       "qty": "0.00024",
       "fee_quote": "0",
-      "position_after": "-0.00026",
+      "position_after": "0.00005",
       "markout_own_bp": [
         -3.5619,
         -2.5397,
@@ -1564,7 +1519,7 @@
       "price": "50479.23",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00064",
+      "position_after": "-0.00033",
       "markout_own_bp": [
         -2.1355,
         -2.5397,
@@ -1588,7 +1543,7 @@
       "price": "50479.23",
       "qty": "0.00006",
       "fee_quote": "0",
-      "position_after": "-0.0007",
+      "position_after": "-0.00039",
       "markout_own_bp": [
         -3.029,
         -2.5397,
@@ -1612,7 +1567,7 @@
       "price": "1607.01",
       "qty": "0.0143",
       "fee_quote": "0",
-      "position_after": "-0.0298",
+      "position_after": "-0.0185",
       "markout_own_bp": [
         1.5246,
         6.8761,
@@ -1636,7 +1591,7 @@
       "price": "1607.01",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0185",
+      "position_after": "-0.0072",
       "markout_own_bp": [
         1.5246,
         6.8761,
@@ -1660,7 +1615,7 @@
       "price": "1607.01",
       "qty": "0.0055",
       "fee_quote": "0",
-      "position_after": "-0.013",
+      "position_after": "-0.0017",
       "markout_own_bp": [
         1.5246,
         6.8761,
@@ -1684,7 +1639,7 @@
       "price": "50499.61",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00032",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -0.0871,
         -2.5515,
@@ -1708,7 +1663,7 @@
       "price": "50499.61",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00006",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.0871,
         -2.5515,
@@ -1732,7 +1687,7 @@
       "price": "50498.42",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00044",
+      "position_after": "0.00075",
       "markout_own_bp": [
         -1.2614,
         -1.0832,
@@ -1756,7 +1711,7 @@
       "price": "1607.28",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0242",
+      "position_after": "-0.0129",
       "markout_own_bp": [
         -2.6131,
         2.1776,
@@ -1780,7 +1735,7 @@
       "price": "1607.28",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0354",
+      "position_after": "-0.0241",
       "markout_own_bp": [
         -2.6131,
         3.0486,
@@ -1804,7 +1759,7 @@
       "price": "50492.81",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00006",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.6159,
         -1.7735,
@@ -1828,7 +1783,7 @@
       "price": "50492.81",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00032",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -0.6159,
         -1.7735,
@@ -1845,26 +1800,74 @@
       ]
     },
     {
-      "pair": "XRPUSDT",
-      "t_us": 1798194356403514,
+      "pair": "ETHUSDT",
+      "t_us": 1798194356407968,
       "side": "sell",
       "kind": "maker",
-      "price": "0.8263",
-      "qty": "12.9",
+      "price": "1607.94",
+      "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-12.9",
+      "position_after": "-0.0354",
       "markout_own_bp": [
-        -0.6051,
-        -0.0,
-        -12.7072,
-        -9.6817,
+        -1.0883,
+        -0.0622,
+        10.1372,
+        6.6545,
         null
       ],
       "markout_leader_bp": [
-        -1.2101,
-        -1.2101,
-        -10.8913,
-        -8.471,
+        2.1449,
+        2.0517,
+        13.7709,
+        10.0407,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194356413196,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1607.94",
+      "qty": "0.0113",
+      "fee_quote": "0",
+      "position_after": "-0.0467",
+      "markout_own_bp": [
+        -1.0883,
+        -0.0622,
+        10.1372,
+        6.6545,
+        null
+      ],
+      "markout_leader_bp": [
+        3.854,
+        3.7607,
+        15.478,
+        11.7484,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194356421533,
+      "side": "sell",
+      "kind": "maker",
+      "price": "1607.94",
+      "qty": "0.0084",
+      "fee_quote": "0",
+      "position_after": "-0.0551",
+      "markout_own_bp": [
+        -1.0883,
+        -0.0622,
+        10.1372,
+        6.6545,
+        null
+      ],
+      "markout_leader_bp": [
+        6.7425,
+        6.6493,
+        18.3632,
+        14.6346,
         null
       ]
     },
@@ -1876,7 +1879,7 @@
       "price": "50492.81",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "-0.00055",
+      "position_after": "-0.00024",
       "markout_own_bp": [
         -0.6159,
         -1.7329,
@@ -1893,6 +1896,78 @@
       ]
     },
     {
+      "pair": "ETHUSDT",
+      "t_us": 1798194356513196,
+      "side": "buy",
+      "kind": "unwind",
+      "price": "1608.41",
+      "qty": "0.0224",
+      "fee_quote": "0.0072056768",
+      "position_after": "-0.0327",
+      "markout_own_bp": [
+        -4.1034,
+        -1.8341,
+        -13.0564,
+        -9.9788,
+        null
+      ],
+      "markout_leader_bp": [
+        -3.2647,
+        0.4353,
+        -11.6285,
+        -8.3327,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194356513196,
+      "side": "buy",
+      "kind": "unwind",
+      "price": "1608.52",
+      "qty": "0.0143",
+      "fee_quote": "0.0046003672",
+      "position_after": "-0.0184",
+      "markout_own_bp": [
+        -4.787,
+        -2.5178,
+        -13.7393,
+        -10.662,
+        null
+      ],
+      "markout_leader_bp": [
+        -3.2647,
+        0.4353,
+        -11.6285,
+        -8.3327,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194356513196,
+      "side": "buy",
+      "kind": "unwind",
+      "price": "1609.38",
+      "qty": "0.0184",
+      "fee_quote": "0.0059225184",
+      "position_after": "0",
+      "markout_own_bp": [
+        -10.1281,
+        -7.8602,
+        -19.0757,
+        -16.0,
+        null
+      ],
+      "markout_leader_bp": [
+        -3.2647,
+        0.4353,
+        -11.6285,
+        -8.3327,
+        null
+      ]
+    },
+    {
       "pair": "BTCUSD",
       "t_us": 1798194356589353,
       "side": "buy",
@@ -1900,7 +1975,7 @@
       "price": "50492.74",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00017",
+      "position_after": "0.00014",
       "markout_own_bp": [
         -1.1041,
         2.6548,
@@ -1924,7 +1999,7 @@
       "price": "50492.74",
       "qty": "0.00061",
       "fee_quote": "0",
-      "position_after": "0.00044",
+      "position_after": "0.00075",
       "markout_own_bp": [
         -1.1041,
         2.6548,
@@ -1937,78 +2012,6 @@
         3.0724,
         -4.7037,
         2.2845,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194356914396,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50492.8",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00082",
-      "markout_own_bp": [
-        -1.2081,
-        0.3218,
-        -5.9206,
-        2.4588,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.0017,
-        1.5877,
-        -5.5293,
-        2.4014,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194357121126,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50485.94",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.0012",
-      "markout_own_bp": [
-        -0.6843,
-        3.0939,
-        -4.936,
-        3.8179,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.7682,
-        2.7046,
-        -4.4152,
-        3.5163,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194357121159,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8262",
-      "qty": "12.9",
-      "fee_quote": "0",
-      "position_after": "0",
-      "markout_own_bp": [
-        -0.6052,
-        17.5502,
-        13.9191,
-        4.2363,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        16.9461,
-        13.3148,
-        4.8417,
         null
       ]
     },
@@ -2068,7 +2071,7 @@
       "price": "1607.22",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0241",
+      "position_after": "0.0113",
       "markout_own_bp": [
         1.431,
         3.4532,
@@ -2092,7 +2095,7 @@
       "price": "1607.22",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0129",
+      "position_after": "0.0225",
       "markout_own_bp": [
         1.9599,
         3.4532,
@@ -2116,7 +2119,7 @@
       "price": "1607.22",
       "qty": "0.0086",
       "fee_quote": "0",
-      "position_after": "-0.0043",
+      "position_after": "0.0311",
       "markout_own_bp": [
         1.3066,
         3.4532,
@@ -2140,7 +2143,7 @@
       "price": "50485.94",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00158",
+      "position_after": "0.00113",
       "markout_own_bp": [
         -0.6843,
         2.2551,
@@ -2153,30 +2156,6 @@
         3.473,
         -3.6473,
         5.2531,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194357293756,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50480.09",
-      "qty": "0.00158",
-      "fee_quote": "0.01595170844",
-      "position_after": "0",
-      "markout_own_bp": [
-        -4.2938,
-        -3.1359,
-        3.2924,
-        -5.9459,
-        null
-      ],
-      "markout_leader_bp": [
-        -2.6087,
-        -2.2098,
-        1.3959,
-        -5.2531,
         null
       ]
     },
@@ -2301,222 +2280,6 @@
       ]
     },
     {
-      "pair": "BTCUSD",
-      "t_us": 1798194357649284,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50506.14",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00038",
-      "markout_own_bp": [
-        -0.6465,
-        -3.5194,
-        -7.3971,
-        0.8791,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -2.4762,
-        -4.8653,
-        1.4608,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194357657873,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50506.14",
-      "qty": "0.0006",
-      "fee_quote": "0",
-      "position_after": "0.00098",
-      "markout_own_bp": [
-        -0.6465,
-        -3.5194,
-        -7.3971,
-        0.8791,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -2.4762,
-        -4.8653,
-        1.4608,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194358240670,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50500.71",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00136",
-      "markout_own_bp": [
-        -0.6653,
-        -0.0782,
-        -4.3306,
-        -0.6426,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        1.3105,
-        -3.1971,
-        0.7919,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194358319548,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1607.53",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.0071",
-      "markout_own_bp": [
-        -1.1819,
-        -0.4043,
-        -5.0388,
-        -8.4913,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.1244,
-        0.6222,
-        -3.3597,
-        -7.2172,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194359203635,
-      "side": "sell",
-      "kind": "maker",
-      "price": "0.8275",
-      "qty": "12.9",
-      "fee_quote": "0",
-      "position_after": "-69.3",
-      "markout_own_bp": [
-        -1.2085,
-        -1.2085,
-        0.6042,
-        13.8973,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -1.2084,
-        1.2084,
-        14.5006,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194359203644,
-      "side": "sell",
-      "kind": "maker",
-      "price": "0.8275",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "-82.1",
-      "markout_own_bp": [
-        -1.2085,
-        -1.2085,
-        0.6042,
-        13.8973,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -1.2084,
-        1.2084,
-        14.5006,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194359203653,
-      "side": "sell",
-      "kind": "maker",
-      "price": "0.8275",
-      "qty": "12.9",
-      "fee_quote": "0",
-      "position_after": "-95",
-      "markout_own_bp": [
-        -1.2085,
-        -1.2085,
-        0.6042,
-        13.8973,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -1.2084,
-        1.2084,
-        14.5006,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194359303653,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "0.8277",
-      "qty": "95",
-      "fee_quote": "0.0157263",
-      "position_after": "0",
-      "markout_own_bp": [
-        -1.2082,
-        -1.2082,
-        -3.0204,
-        -16.3103,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -1.2084,
-        -15.709,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194359537704,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1607.4",
-      "qty": "0.0019",
-      "fee_quote": "0",
-      "position_after": "0.009",
-      "markout_own_bp": [
-        -0.9954,
-        -4.3238,
-        -5.5369,
-        -9.0519,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.9333,
-        -3.4842,
-        -4.6663,
-        -7.9638,
-        null
-      ]
-    },
-    {
       "pair": "XRPUSDT",
       "t_us": 1798194359540915,
       "side": "buy",
@@ -2524,7 +2287,7 @@
       "price": "0.8275",
       "qty": "12.8",
       "fee_quote": "0",
-      "position_after": "12.8",
+      "position_after": "-43.6",
       "markout_own_bp": [
         1.2085,
         -1.2085,
@@ -2548,7 +2311,7 @@
       "price": "0.8275",
       "qty": "0.1",
       "fee_quote": "0",
-      "position_after": "12.9",
+      "position_after": "-43.5",
       "markout_own_bp": [
         1.2085,
         -1.2085,
@@ -2572,7 +2335,7 @@
       "price": "0.8275",
       "qty": "12.8",
       "fee_quote": "0",
-      "position_after": "25.7",
+      "position_after": "-30.7",
       "markout_own_bp": [
         1.2085,
         -1.2085,
@@ -2590,265 +2353,73 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194359890955,
+      "t_us": 1798194363084231,
       "side": "sell",
       "kind": "maker",
-      "price": "50492.38",
+      "price": "50469.66",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00098",
+      "position_after": "0.00075",
       "markout_own_bp": [
-        -0.0129,
-        3.9323,
-        1.6488,
-        0.8526,
+        -1.3196,
+        -2.977,
+        -1.7307,
+        -5.3775,
         null
       ],
       "markout_leader_bp": [
-        -1.1027,
-        3.5002,
-        1.372,
-        0.3999,
+        -1.5864,
+        -2.7451,
+        -1.7548,
+        -5.4941,
         null
       ]
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194360252602,
-      "side": "buy",
+      "t_us": 1798194363084235,
+      "side": "sell",
       "kind": "maker",
-      "price": "50495.76",
+      "price": "50469.66",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00136",
+      "position_after": "0.00037",
       "markout_own_bp": [
-        -3.735,
-        -6.2183,
-        -0.9258,
-        -1.5219,
+        -1.3196,
+        -2.977,
+        -1.7307,
+        -5.3775,
         null
       ],
       "markout_leader_bp": [
-        -0.5445,
-        -3.4015,
-        1.3068,
-        0.4475,
+        -1.5864,
+        -2.7451,
+        -1.7548,
+        -5.4941,
         null
       ]
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194360252607,
-      "side": "buy",
+      "t_us": 1798194363088636,
+      "side": "sell",
       "kind": "maker",
-      "price": "50495.76",
-      "qty": "0.00002",
-      "fee_quote": "0",
-      "position_after": "0.00138",
-      "markout_own_bp": [
-        -3.735,
-        -6.2183,
-        -0.9258,
-        -1.5219,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.5445,
-        -3.4015,
-        1.3068,
-        0.4475,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194360252688,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50495.76",
-      "qty": "0.00036",
-      "fee_quote": "0",
-      "position_after": "0.00174",
-      "markout_own_bp": [
-        -3.735,
-        -6.2183,
-        -0.9258,
-        -1.5219,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.5445,
-        -3.4015,
-        1.3068,
-        0.4475,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194360252936,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50495.76",
+      "price": "50469.66",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00197",
+      "position_after": "0.00014",
       "markout_own_bp": [
-        -3.735,
-        -6.2183,
-        -0.9258,
-        -1.5219,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.5445,
-        -3.4015,
-        1.3068,
-        0.4475,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194360352688,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50468.16",
-      "qty": "0.00197",
-      "fee_quote": "0.01988445504",
-      "position_after": "0",
-      "markout_own_bp": [
-        -2.8444,
-        -0.0168,
-        -4.5425,
-        -3.8737,
+        -1.3196,
+        -2.977,
+        -1.7307,
+        -5.3775,
         null
       ],
       "markout_leader_bp": [
         -0.0,
-        2.8572,
-        -1.8513,
-        -0.2871,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194361834188,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1606.29",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.0204",
-      "markout_own_bp": [
-        -1.8365,
-        0.8404,
-        3.2373,
-        -0.9961,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.3113,
-        1.9925,
-        4.6076,
-        0.6849,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194363075452,
-      "side": "sell",
-      "kind": "maker",
-      "price": "50469.66",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "-0.00038",
-      "markout_own_bp": [
-        -1.3196,
-        -2.977,
-        -1.7307,
-        -5.3775,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.5864,
-        -2.7451,
-        -1.7548,
-        -5.4941,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194363075458,
-      "side": "sell",
-      "kind": "maker",
-      "price": "50469.66",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "-0.00076",
-      "markout_own_bp": [
-        -1.3196,
-        -2.977,
-        -1.7307,
-        -5.3775,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.5864,
-        -2.7451,
-        -1.7548,
-        -5.4941,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194363075462,
-      "side": "sell",
-      "kind": "maker",
-      "price": "50469.66",
-      "qty": "0.00023",
-      "fee_quote": "0",
-      "position_after": "-0.00099",
-      "markout_own_bp": [
-        -1.3196,
-        -2.977,
-        -1.7307,
-        -5.3775,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.5864,
-        -2.7451,
-        -1.7548,
-        -5.4941,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194364618265,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8275",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "38.5",
-      "markout_own_bp": [
-        0.6042,
-        0.6042,
-        -4.2296,
-        -13.8973,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -6.0419,
-        -15.709,
+        -1.1585,
+        -0.1683,
+        -3.9071,
         null
       ]
     },
@@ -2860,7 +2431,7 @@
       "price": "0.8275",
       "qty": "0.1",
       "fee_quote": "0",
-      "position_after": "38.6",
+      "position_after": "-30.6",
       "markout_own_bp": [
         0.6042,
         0.6042,
@@ -2878,37 +2449,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194364677617,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.6",
-      "qty": "0.0113",
-      "fee_quote": "0",
-      "position_after": "0.0091",
-      "markout_own_bp": [
-        -0.4668,
-        -2.6765,
-        2.9566,
-        2.7076,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -2.1162,
-        3.61,
-        2.8009,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
       "t_us": 1798194364677621,
       "side": "sell",
       "kind": "maker",
       "price": "1606.6",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0021",
+      "position_after": "0.0199",
       "markout_own_bp": [
         -0.4668,
         -2.6765,
@@ -2930,9 +2477,9 @@
       "side": "sell",
       "kind": "maker",
       "price": "1606.6",
-      "qty": "0.0086",
+      "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0107",
+      "position_after": "0.0087",
       "markout_own_bp": [
         -0.4668,
         -2.6765,
@@ -2956,7 +2503,7 @@
       "price": "50484.5",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00137",
+      "position_after": "-0.00024",
       "markout_own_bp": [
         -1.0528,
         -0.5556,
@@ -2980,7 +2527,7 @@
       "price": "50484.5",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00175",
+      "position_after": "-0.00062",
       "markout_own_bp": [
         -1.0528,
         -0.5556,
@@ -3004,7 +2551,7 @@
       "price": "50484.5",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "-0.00198",
+      "position_after": "-0.00085",
       "markout_own_bp": [
         -1.0528,
         -0.5556,
@@ -3022,85 +2569,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194365071633,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "50492.89",
-      "qty": "0.0004",
-      "fee_quote": "0.0040394312",
-      "position_after": "-0.00158",
-      "markout_own_bp": [
-        -0.3575,
-        -1.8626,
-        -4.562,
-        -0.2565,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -1.8213,
-        -4.3236,
-        -0.2871,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194365071633,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "50500.84",
-      "qty": "0.00158",
-      "fee_quote": "0.01595826544",
-      "position_after": "0",
-      "markout_own_bp": [
-        -1.9317,
-        -3.4366,
-        -6.1355,
-        -1.8307,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -1.8213,
-        -4.3236,
-        -0.2871,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194365842086,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50489.09",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00038",
-      "markout_own_bp": [
-        -0.3535,
-        -1.1101,
-        -3.8097,
-        -1.2537,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.5544,
-        -0.5544,
-        -3.057,
-        -0.295,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194365842093,
       "side": "buy",
       "kind": "maker",
       "price": "50489.09",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00076",
+      "position_after": "-0.00047",
       "markout_own_bp": [
         -0.3535,
         -1.1101,
@@ -3122,9 +2597,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "50489.09",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00099",
+      "position_after": "-0.00009",
       "markout_own_bp": [
         -0.3535,
         -1.1101,
@@ -3142,25 +2617,25 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194367593248,
+      "t_us": 1798194365855405,
       "side": "buy",
       "kind": "maker",
-      "price": "50483.67",
-      "qty": "0.00038",
+      "price": "50489.09",
+      "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00137",
+      "position_after": "0.00014",
       "markout_own_bp": [
-        -1.0439,
-        -1.0449,
-        -1.8194,
-        -1.7669,
+        -0.3535,
+        -1.1101,
+        -3.8097,
+        -1.2537,
         null
       ],
       "markout_leader_bp": [
-        -0.4,
-        -0.4,
-        -1.1346,
-        -0.4,
+        -0.1584,
+        -0.1584,
+        -2.6611,
+        0.101,
         null
       ]
     },
@@ -3172,7 +2647,7 @@
       "price": "50483.67",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00175",
+      "position_after": "0.00052",
       "markout_own_bp": [
         -1.0439,
         -1.0449,
@@ -3194,9 +2669,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "50483.67",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00198",
+      "position_after": "0.0009",
       "markout_own_bp": [
         -1.0439,
         -1.0449,
@@ -3214,49 +2689,49 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194367693252,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50477.31",
-      "qty": "0.00038",
-      "fee_quote": "0.00383627556",
-      "position_after": "0.0016",
+      "t_us": 1798194367593357,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50483.67",
+      "qty": "0.00008",
+      "fee_quote": "0",
+      "position_after": "0.00098",
       "markout_own_bp": [
-        -0.2159,
-        -0.214,
-        0.319,
-        0.5072,
+        -1.0439,
+        -1.0449,
+        -1.8194,
+        -1.7669,
         null
       ],
       "markout_leader_bp": [
-        -0.0,
-        1.501,
-        0.7347,
-        -0.0,
+        -0.4,
+        -0.4,
+        -1.1346,
+        -0.4,
         null
       ]
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194367693252,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50471.55",
-      "qty": "0.0016",
-      "fee_quote": "0.016150896",
-      "position_after": "0",
+      "t_us": 1798194367593374,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50483.67",
+      "qty": "0.00015",
+      "fee_quote": "0",
+      "position_after": "0.00113",
       "markout_own_bp": [
-        -1.3572,
-        -1.3552,
-        -0.8222,
-        -0.634,
+        -1.0439,
+        -1.0449,
+        -1.8194,
+        -1.7669,
         null
       ],
       "markout_leader_bp": [
-        -0.0,
-        1.501,
-        0.7347,
-        -0.0,
+        -0.4,
+        -0.4,
+        -1.1346,
+        -0.4,
         null
       ]
     },
@@ -3268,7 +2743,7 @@
       "price": "0.8276",
       "qty": "13.7",
       "fee_quote": "0",
-      "position_after": "24.9",
+      "position_after": "-44.3",
       "markout_own_bp": [
         2.4166,
         5.4374,
@@ -3285,54 +2760,6 @@
       ]
     },
     {
-      "pair": "XRPUSDT",
-      "t_us": 1798194367960070,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8274",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "37.7",
-      "markout_own_bp": [
-        0.0,
-        -3.0215,
-        -2.4172,
-        -17.5248,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -2.4176,
-        -1.2088,
-        -15.7147,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194367960074,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8274",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "50.5",
-      "markout_own_bp": [
-        0.0,
-        -3.0215,
-        -2.4172,
-        -17.5248,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -2.4176,
-        -1.2088,
-        -15.7147,
-        null
-      ]
-    },
-    {
       "pair": "ETHUSDT",
       "t_us": 1798194368442710,
       "side": "buy",
@@ -3340,7 +2767,7 @@
       "price": "1606.32",
       "qty": "0.0114",
       "fee_quote": "0",
-      "position_after": "0.0007",
+      "position_after": "0.0201",
       "markout_own_bp": [
         -1.4318,
         -2.0544,
@@ -3364,7 +2791,7 @@
       "price": "1606.32",
       "qty": "0.0114",
       "fee_quote": "0",
-      "position_after": "0.0121",
+      "position_after": "0.0315",
       "markout_own_bp": [
         -1.4318,
         -2.0544,
@@ -3388,7 +2815,7 @@
       "price": "1606.32",
       "qty": "0.0083",
       "fee_quote": "0",
-      "position_after": "0.0204",
+      "position_after": "0.0398",
       "markout_own_bp": [
         -1.4318,
         -2.0544,
@@ -3405,102 +2832,6 @@
       ]
     },
     {
-      "pair": "BTCUSD",
-      "t_us": 1798194368693509,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50477.31",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00038",
-      "markout_own_bp": [
-        -1.4511,
-        -1.5264,
-        -0.319,
-        -0.6518,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        0.7665,
-        1.3844,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194370734968,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1606.14",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.0318",
-      "markout_own_bp": [
-        -0.249,
-        -1.4009,
-        -3.0819,
-        -7.876,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -0.6849,
-        -2.9263,
-        -6.4129,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194370734974,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1606.14",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.0432",
-      "markout_own_bp": [
-        -0.249,
-        -1.4009,
-        -3.0819,
-        -7.876,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -0.6849,
-        -2.9263,
-        -6.4129,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194371819967,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.11",
-      "qty": "0.0112",
-      "fee_quote": "0",
-      "position_after": "0.032",
-      "markout_own_bp": [
-        -0.3736,
-        -2.1169,
-        0.8094,
-        8.5611,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.4981,
-        -1.2452,
-        1.4942,
-        8.1559,
-        null
-      ]
-    },
-    {
       "pair": "ETHUSDT",
       "t_us": 1798194371819971,
       "side": "sell",
@@ -3508,7 +2839,7 @@
       "price": "1606.11",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0208",
+      "position_after": "0.0286",
       "markout_own_bp": [
         -0.3736,
         -2.1169,
@@ -3532,7 +2863,7 @@
       "price": "50470.68",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0",
+      "position_after": "0.00075",
       "markout_own_bp": [
         -0.1486,
         -0.9946,
@@ -3550,37 +2881,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194373760948,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1606.02",
-      "qty": "0.0112",
-      "fee_quote": "0",
-      "position_after": "0.032",
-      "markout_own_bp": [
-        -0.6227,
-        -2.0236,
-        1.7746,
-        -7.8766,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0311,
-        -2.3972,
-        1.4632,
-        -7.316,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
       "t_us": 1798194373768449,
       "side": "buy",
       "kind": "maker",
       "price": "1606.02",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0432",
+      "position_after": "0.0398",
       "markout_own_bp": [
         -0.6227,
         -2.8954,
@@ -3602,9 +2909,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "1606.02",
-      "qty": "0.0087",
+      "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0519",
+      "position_after": "0.051",
       "markout_own_bp": [
         -0.6227,
         -2.8954,
@@ -3626,8 +2933,8 @@
       "side": "sell",
       "kind": "unwind",
       "price": "1605.85",
-      "qty": "0.0519",
-      "fee_quote": "0.016668723",
+      "qty": "0.051",
+      "fee_quote": "0.01637967",
       "position_after": "0",
       "markout_own_bp": [
         0.7161,
@@ -3641,78 +2948,6 @@
         2.366,
         -1.4943,
         7.0981,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194374427124,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8271",
-      "qty": "12.7",
-      "fee_quote": "0",
-      "position_after": "63.2",
-      "markout_own_bp": [
-        0.6045,
-        -0.6045,
-        0.0,
-        -14.5085,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        0.0,
-        -13.3003,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194374427128,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8271",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "76",
-      "markout_own_bp": [
-        0.6045,
-        -0.6045,
-        0.0,
-        -14.5085,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        0.0,
-        -13.3003,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194374427131,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8271",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "88.8",
-      "markout_own_bp": [
-        0.6045,
-        -0.6045,
-        0.0,
-        -14.5085,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        0.0,
-        -13.3003,
         null
       ]
     },
@@ -3772,7 +3007,7 @@
       "price": "50475.53",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00038",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.1486,
         -1.6018,
@@ -3796,7 +3031,7 @@
       "price": "50475.53",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00076",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -0.1486,
         -1.6018,
@@ -3881,30 +3116,6 @@
         2.0851,
         2.9564,
         9.7406,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194378951013,
-      "side": "sell",
-      "kind": "maker",
-      "price": "0.8271",
-      "qty": "12.9",
-      "fee_quote": "0",
-      "position_after": "75.9",
-      "markout_own_bp": [
-        -0.0,
-        -0.0,
-        0.6045,
-        11.4859,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -0.0,
-        1.2091,
-        10.8821,
         null
       ]
     },
@@ -4006,37 +3217,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194379159866,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50484.7",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "-0.00038",
-      "markout_own_bp": [
-        -0.5546,
-        -1.5371,
-        -0.1288,
-        -4.538,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        1.2832,
-        -2.2139,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194379159870,
       "side": "buy",
       "kind": "maker",
       "price": "50484.7",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.5546,
         -1.5371,
@@ -4058,9 +3245,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "50484.7",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00023",
+      "position_after": "0.00075",
       "markout_own_bp": [
         -0.5546,
         -1.5371,
@@ -4132,7 +3319,7 @@
       "price": "50475.53",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00015",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -4.1406,
         -2.836,
@@ -4156,7 +3343,7 @@
       "price": "50475.53",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00053",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -4.1406,
         -2.836,
@@ -4180,7 +3367,7 @@
       "price": "50475.53",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "-0.00076",
+      "position_after": "-0.00024",
       "markout_own_bp": [
         -4.1406,
         -1.7395,
@@ -4221,30 +3408,6 @@
       ]
     },
     {
-      "pair": "ETHUSDT",
-      "t_us": 1798194382109201,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.36",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "-0.0002",
-      "markout_own_bp": [
-        -1.1517,
-        0.5603,
-        -0.7782,
-        10.6452,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        1.0581,
-        -0.0622,
-        10.8302,
-        null
-      ]
-    },
-    {
       "pair": "BTCUSD",
       "t_us": 1798194382613977,
       "side": "buy",
@@ -4252,7 +3415,7 @@
       "price": "50495.16",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00038",
+      "position_after": "0.00014",
       "markout_own_bp": [
         -0.9318,
         -2.324,
@@ -4276,7 +3439,7 @@
       "price": "50490",
       "qty": "0.00011",
       "fee_quote": "0",
-      "position_after": "-0.00027",
+      "position_after": "0.00025",
       "markout_own_bp": [
         -0.2832,
         -1.3022,
@@ -4300,7 +3463,7 @@
       "price": "50490",
       "qty": "0.00027",
       "fee_quote": "0",
-      "position_after": "0",
+      "position_after": "0.00052",
       "markout_own_bp": [
         -0.2832,
         -1.3022,
@@ -4324,7 +3487,7 @@
       "price": "50490",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00038",
+      "position_after": "0.0009",
       "markout_own_bp": [
         -0.2832,
         -1.3022,
@@ -4348,7 +3511,7 @@
       "price": "50490",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00061",
+      "position_after": "0.00113",
       "markout_own_bp": [
         -1.2517,
         -1.3022,
@@ -4372,7 +3535,7 @@
       "price": "50484.5",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00023",
+      "position_after": "0.00075",
       "markout_own_bp": [
         -0.0485,
         -3.3862,
@@ -4396,7 +3559,7 @@
       "price": "50484.5",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00015",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.0485,
         -3.3862,
@@ -4420,7 +3583,7 @@
       "price": "1606.25",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0115",
+      "position_after": "-0.0001",
       "markout_own_bp": [
         -1.6809,
         -1.5253,
@@ -4444,7 +3607,7 @@
       "price": "1606.25",
       "qty": "0.0143",
       "fee_quote": "0",
-      "position_after": "-0.0258",
+      "position_after": "-0.0144",
       "markout_own_bp": [
         -1.6809,
         -1.5253,
@@ -4462,37 +3625,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194384898945,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1606.5",
-      "qty": "0.0021",
-      "fee_quote": "0",
-      "position_after": "-0.0237",
-      "markout_own_bp": [
-        -1.6184,
-        0.0934,
-        -3.4547,
-        -9.7728,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.4669,
-        1.8364,
-        -2.7079,
-        -8.0614,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
       "t_us": 1798194384898980,
       "side": "buy",
       "kind": "maker",
       "price": "1606.5",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0125",
+      "position_after": "-0.0032",
       "markout_own_bp": [
         -1.6184,
         0.0934,
@@ -4516,7 +3655,7 @@
       "price": "1606.5",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "-0.0013",
+      "position_after": "0.008",
       "markout_own_bp": [
         -1.6184,
         0.0934,
@@ -4540,7 +3679,7 @@
       "price": "1606.5",
       "qty": "0.0032",
       "fee_quote": "0",
-      "position_after": "0.0019",
+      "position_after": "0.0112",
       "markout_own_bp": [
         -1.6184,
         0.0934,
@@ -4558,37 +3697,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194385985075,
-      "side": "sell",
-      "kind": "maker",
-      "price": "50502.59",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "-0.00053",
-      "markout_own_bp": [
-        -0.2079,
-        -0.5198,
-        3.4513,
-        8.7788,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.4602,
-        -0.478,
-        3.3658,
-        7.9539,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194385985079,
       "side": "sell",
       "kind": "maker",
       "price": "50502.59",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00091",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -0.2079,
         -0.5198,
@@ -4601,54 +3716,6 @@
         -0.478,
         3.3658,
         7.9539,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194386000073,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.62",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "-0.0095",
-      "markout_own_bp": [
-        -1.4938,
-        0.3423,
-        4.1391,
-        10.5812,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.8402,
-        0.6535,
-        4.6367,
-        10.0514,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194386000077,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.62",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "-0.0209",
-      "markout_own_bp": [
-        -1.4938,
-        0.3423,
-        4.1391,
-        10.5812,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.8402,
-        0.6535,
-        4.6367,
-        10.0514,
         null
       ]
     },
@@ -4658,9 +3725,9 @@
       "side": "sell",
       "kind": "maker",
       "price": "1606.62",
-      "qty": "0.0083",
+      "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "-0.0292",
+      "position_after": "-0.0001",
       "markout_own_bp": [
         -1.4938,
         0.3423,
@@ -4682,9 +3749,9 @@
       "side": "sell",
       "kind": "maker",
       "price": "50502.59",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00114",
+      "position_after": "-0.00039",
       "markout_own_bp": [
         -0.4277,
         -0.5198,
@@ -4701,6 +3768,174 @@
       ]
     },
     {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386674910,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "0.2",
+      "fee_quote": "0",
+      "position_after": "-44.1",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        -3.6282,
+        -3.6282,
+        -7.2565,
+        -10.8847,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386674914,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "5.5",
+      "fee_quote": "0",
+      "position_after": "-38.6",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        -3.6282,
+        -3.6282,
+        -7.2565,
+        -10.8847,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386677513,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "7.3",
+      "fee_quote": "0",
+      "position_after": "-31.3",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        -3.6295,
+        -7.2591,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386677554,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "12.8",
+      "fee_quote": "0",
+      "position_after": "-18.5",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        -3.6295,
+        -7.2591,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386677557,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "5.7",
+      "fee_quote": "0",
+      "position_after": "-12.8",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        -3.6295,
+        -7.2591,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386681692,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "18.5",
+      "fee_quote": "0",
+      "position_after": "5.7",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        1.21,
+        1.21,
+        -2.42,
+        -6.05,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194386681713,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.827",
+      "qty": "10.4",
+      "fee_quote": "0",
+      "position_after": "16.1",
+      "markout_own_bp": [
+        -3.023,
+        -5.4414,
+        -7.8597,
+        -12.6965,
+        null
+      ],
+      "markout_leader_bp": [
+        1.21,
+        1.21,
+        -2.42,
+        -6.05,
+        null
+      ]
+    },
+    {
       "pair": "ETHUSDT",
       "t_us": 1798194386793122,
       "side": "buy",
@@ -4708,7 +3943,7 @@
       "price": "1606.64",
       "qty": "0.007",
       "fee_quote": "0",
-      "position_after": "-0.0222",
+      "position_after": "0.0069",
       "markout_own_bp": [
         -0.4668,
         -0.6224,
@@ -4725,50 +3960,50 @@
       ]
     },
     {
-      "pair": "ETHUSDT",
-      "t_us": 1798194387918143,
-      "side": "buy",
+      "pair": "BTCUSD",
+      "t_us": 1798194387386458,
+      "side": "sell",
       "kind": "maker",
-      "price": "1606.5",
-      "qty": "0.0112",
+      "price": "50511.17",
+      "qty": "0.00076",
       "fee_quote": "0",
-      "position_after": "-0.011",
+      "position_after": "-0.00115",
       "markout_own_bp": [
-        -0.4669,
-        -3.517,
-        -1.4317,
-        -10.1463,
+        -0.0356,
+        2.7133,
+        3.2983,
+        10.3155,
         null
       ],
       "markout_leader_bp": [
-        -0.1245,
-        -3.7346,
-        -1.8051,
-        -9.2743,
+        -0.5957,
+        2.2502,
+        2.3333,
+        9.3984,
         null
       ]
     },
     {
-      "pair": "ETHUSDT",
-      "t_us": 1798194387918147,
-      "side": "buy",
+      "pair": "BTCUSD",
+      "t_us": 1798194387388453,
+      "side": "sell",
       "kind": "maker",
-      "price": "1606.5",
-      "qty": "0.0112",
+      "price": "50511.17",
+      "qty": "0.00022",
       "fee_quote": "0",
-      "position_after": "0.0002",
+      "position_after": "-0.00137",
       "markout_own_bp": [
-        -0.4669,
-        -3.517,
-        -1.4317,
-        -10.1463,
+        -0.0356,
+        2.7133,
+        3.2983,
+        10.3155,
         null
       ],
       "markout_leader_bp": [
-        -0.1245,
-        -3.7346,
-        -1.8051,
-        -9.2743,
+        -0.5957,
+        2.2502,
+        2.3333,
+        9.3984,
         null
       ]
     },
@@ -4778,9 +4013,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "1606.5",
-      "qty": "0.0087",
+      "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0089",
+      "position_after": "0.0181",
       "markout_own_bp": [
         -0.4669,
         -3.517,
@@ -4798,37 +4033,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194388036994,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50506.12",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "-0.00076",
-      "markout_own_bp": [
-        -1.5958,
-        -2.4631,
-        -1.8453,
-        -9.4375,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.2865,
-        -2.0346,
-        -1.3696,
-        -8.4354,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194388037012,
       "side": "buy",
       "kind": "maker",
       "price": "50506.12",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00038",
+      "position_after": "-0.00099",
       "markout_own_bp": [
         -1.5958,
         -2.4631,
@@ -4850,9 +4061,81 @@
       "side": "buy",
       "kind": "maker",
       "price": "50506.12",
+      "qty": "0.00038",
+      "fee_quote": "0",
+      "position_after": "-0.00061",
+      "markout_own_bp": [
+        -1.5968,
+        -2.4631,
+        -1.8453,
+        -9.4375,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        -0.7482,
+        -0.0831,
+        -7.1498,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194388044674,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.8265",
+      "qty": "12.9",
+      "fee_quote": "0",
+      "position_after": "29",
+      "markout_own_bp": [
+        -1.8149,
+        -2.4198,
+        -1.8149,
+        -6.6546,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        -1.21,
+        -2.42,
+        -6.05,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194388044677,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.8265",
+      "qty": "12.8",
+      "fee_quote": "0",
+      "position_after": "41.8",
+      "markout_own_bp": [
+        -1.8149,
+        -2.4198,
+        -1.8149,
+        -6.6546,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        -1.21,
+        -2.42,
+        -6.05,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194388046478,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50506.12",
       "qty": "0.00022",
       "fee_quote": "0",
-      "position_after": "-0.00016",
+      "position_after": "-0.00039",
       "markout_own_bp": [
         -1.5968,
         -2.4631,
@@ -4870,37 +4153,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194388571930,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50496.39",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00022",
-      "markout_own_bp": [
-        -0.4525,
-        -0.6496,
-        0.2555,
-        -5.7054,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -1.1086,
-        0.6652,
-        -5.4182,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194388571933,
       "side": "buy",
       "kind": "maker",
       "price": "50496.39",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.0006",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -0.4525,
         -0.6496,
@@ -4912,30 +4171,6 @@
         0.0,
         -1.1086,
         0.6652,
-        -5.4182,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194389513583,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50493.83",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00098",
-      "markout_own_bp": [
-        -0.1426,
-        -1.8438,
-        -1.0724,
-        -5.1987,
-        null
-      ],
-      "markout_leader_bp": [
-        -1.1086,
-        -1.8133,
-        -0.0831,
         -5.4182,
         null
       ]
@@ -4948,7 +4183,7 @@
       "price": "50493.83",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00136",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.2515,
         -1.8438,
@@ -4970,9 +4205,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "50493.83",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00159",
+      "position_after": "0.00075",
       "markout_own_bp": [
         -0.2515,
         -1.8438,
@@ -4990,109 +4225,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194389620534,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50491.47",
-      "qty": "0.00038",
-      "fee_quote": "0.00383735172",
-      "position_after": "0.00121",
-      "markout_own_bp": [
-        0.6724,
-        1.2527,
-        0.6051,
-        4.8573,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        0.7048,
-        -0.5722,
-        4.3101,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194389620534,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50491.45",
-      "qty": "0.00038",
-      "fee_quote": "0.0038373502",
-      "position_after": "0.00083",
-      "markout_own_bp": [
-        0.6684,
-        1.2487,
-        0.6011,
-        4.8533,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        0.7048,
-        -0.5722,
-        4.3101,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194389620534,
-      "side": "sell",
-      "kind": "unwind",
-      "price": "50482.43",
-      "qty": "0.00083",
-      "fee_quote": "0.00838008338",
-      "position_after": "0",
-      "markout_own_bp": [
-        -1.1182,
-        -0.5378,
-        -1.1856,
-        3.0674,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        0.7048,
-        -0.5722,
-        4.3101,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194391023238,
-      "side": "sell",
-      "kind": "maker",
-      "price": "50485.61",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "-0.00038",
-      "markout_own_bp": [
-        -0.2644,
-        -0.3813,
-        0.5645,
-        4.5934,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -0.3406,
-        0.004,
-        4.3797,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194391023242,
       "side": "sell",
       "kind": "maker",
       "price": "50485.61",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00076",
+      "position_after": "0.00037",
       "markout_own_bp": [
         -0.2644,
         -0.3813,
@@ -5114,9 +4253,9 @@
       "side": "sell",
       "kind": "maker",
       "price": "50485.61",
-      "qty": "0.00023",
+      "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00099",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -0.2644,
         -0.3813,
@@ -5140,7 +4279,7 @@
       "price": "50491.9",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00137",
+      "position_after": "-0.00039",
       "markout_own_bp": [
         -0.5169,
         -0.9705,
@@ -5164,7 +4303,7 @@
       "price": "50491.9",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00175",
+      "position_after": "-0.00077",
       "markout_own_bp": [
         -0.5169,
         -0.9705,
@@ -5188,7 +4327,7 @@
       "price": "50491.9",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "-0.00198",
+      "position_after": "-0.001",
       "markout_own_bp": [
         -0.5169,
         -0.9705,
@@ -5206,133 +4345,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194392387954,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "50494.52",
-      "qty": "0.00038",
-      "fee_quote": "0.00383758352",
-      "position_after": "-0.0016",
-      "markout_own_bp": [
-        0.4505,
-        0.4515,
-        -3.9153,
-        -6.2333,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -3.7373,
-        -6.853,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194392387954,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "50494.55",
-      "qty": "0.00038",
-      "fee_quote": "0.0038375858",
-      "position_after": "-0.00122",
-      "markout_own_bp": [
-        0.4446,
-        0.4456,
-        -3.9212,
-        -6.2393,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -3.7373,
-        -6.853,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194392387954,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "50496.8",
-      "qty": "0.0004",
-      "fee_quote": "0.004039744",
-      "position_after": "-0.00082",
-      "markout_own_bp": [
-        -0.001,
-        0.0,
-        -4.3666,
-        -6.6846,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -3.7373,
-        -6.853,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194392387954,
-      "side": "buy",
-      "kind": "unwind",
-      "price": "50502.78",
-      "qty": "0.00082",
-      "fee_quote": "0.00828245592",
-      "position_after": "0",
-      "markout_own_bp": [
-        -1.1851,
-        -1.1841,
-        -5.5502,
-        -7.8679,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -3.7373,
-        -6.853,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194393851729,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50497.23",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00038",
-      "markout_own_bp": [
-        -1.9575,
-        -1.8209,
-        -5.8696,
-        -6.7994,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -0.4533,
-        -4.4304,
-        -6.1052,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194393851733,
       "side": "buy",
       "kind": "maker",
       "price": "50497.23",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00076",
+      "position_after": "-0.00062",
       "markout_own_bp": [
         -1.9575,
         -1.8209,
@@ -5354,9 +4373,33 @@
       "side": "buy",
       "kind": "maker",
       "price": "50497.23",
+      "qty": "0.00038",
+      "fee_quote": "0",
+      "position_after": "-0.00024",
+      "markout_own_bp": [
+        -1.9575,
+        -1.8209,
+        -5.8696,
+        -6.7994,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        -0.4533,
+        -4.4304,
+        -6.1052,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194393860806,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50497.23",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00099",
+      "position_after": "-0.00001",
       "markout_own_bp": [
         -1.9575,
         -1.8209,
@@ -5380,7 +4423,7 @@
       "price": "1606.07",
       "qty": "0.0113",
       "fee_quote": "0",
-      "position_after": "0.0202",
+      "position_after": "0.0294",
       "markout_own_bp": [
         -0.934,
         -1.899,
@@ -5404,7 +4447,7 @@
       "price": "1606.07",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0314",
+      "position_after": "0.0406",
       "markout_own_bp": [
         -0.934,
         -1.899,
@@ -5421,50 +4464,74 @@
       ]
     },
     {
-      "pair": "BTCUSD",
-      "t_us": 1798194402275281,
+      "pair": "XRPUSDT",
+      "t_us": 1798194397014492,
       "side": "buy",
       "kind": "maker",
-      "price": "50468.69",
-      "qty": "0.00038",
+      "price": "0.8263",
+      "qty": "12.8",
       "fee_quote": "0",
-      "position_after": "0.00137",
+      "position_after": "54.6",
       "markout_own_bp": [
-        -0.6162,
-        -0.8748,
-        -0.8163,
-        2.8384,
+        -3.0255,
+        -4.2357,
+        -4.8409,
+        0.0,
         null
       ],
       "markout_leader_bp": [
         0.0,
         0.0,
         0.0,
-        2.7748,
+        3.6322,
         null
       ]
     },
     {
       "pair": "XRPUSDT",
-      "t_us": 1798194407238352,
-      "side": "sell",
+      "t_us": 1798194397014496,
+      "side": "buy",
       "kind": "maker",
-      "price": "0.826",
-      "qty": "12.8",
+      "price": "0.8263",
+      "qty": "5.7",
       "fee_quote": "0",
-      "position_after": "63.1",
+      "position_after": "60.3",
       "markout_own_bp": [
-        -1.2107,
-        -1.816,
-        0.6053,
-        -10.8959,
+        -3.0255,
+        -4.2357,
+        -4.8409,
+        0.0,
         null
       ],
       "markout_leader_bp": [
-        -1.2106,
-        -1.2106,
-        1.2106,
-        -9.6846,
+        0.0,
+        0.0,
+        0.0,
+        3.6322,
+        null
+      ]
+    },
+    {
+      "pair": "XRPUSDT",
+      "t_us": 1798194397015572,
+      "side": "buy",
+      "kind": "maker",
+      "price": "0.8263",
+      "qty": "7.1",
+      "fee_quote": "0",
+      "position_after": "67.4",
+      "markout_own_bp": [
+        -3.0255,
+        -4.2357,
+        -4.8409,
+        0.0,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        0.0,
+        3.6322,
         null
       ]
     },
@@ -5476,7 +4543,7 @@
       "price": "0.826",
       "qty": "12.9",
       "fee_quote": "0",
-      "position_after": "50.2",
+      "position_after": "54.5",
       "markout_own_bp": [
         -1.2107,
         -1.816,
@@ -5494,37 +4561,13 @@
     },
     {
       "pair": "XRPUSDT",
-      "t_us": 1798194410781366,
-      "side": "buy",
-      "kind": "maker",
-      "price": "0.8261",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "63",
-      "markout_own_bp": [
-        0.0,
-        -1.2105,
-        -1.8158,
-        9.6841,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        -1.2104,
-        -2.4209,
-        8.473,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
       "t_us": 1798194410781374,
       "side": "buy",
       "kind": "maker",
       "price": "0.8261",
       "qty": "12.9",
       "fee_quote": "0",
-      "position_after": "75.9",
+      "position_after": "67.4",
       "markout_own_bp": [
         0.0,
         -1.2105,
@@ -5548,7 +4591,7 @@
       "price": "0.8261",
       "qty": "25.6",
       "fee_quote": "0",
-      "position_after": "101.5",
+      "position_after": "93",
       "markout_own_bp": [
         0.0,
         -1.2105,
@@ -5572,7 +4615,7 @@
       "price": "0.826",
       "qty": "25.6",
       "fee_quote": "0.00422912",
-      "position_after": "75.9",
+      "position_after": "67.4",
       "markout_own_bp": [
         -0.0,
         -0.0,
@@ -5594,8 +4637,8 @@
       "side": "sell",
       "kind": "unwind",
       "price": "0.8259",
-      "qty": "75.9",
-      "fee_quote": "0.012537162",
+      "qty": "67.4",
+      "fee_quote": "0.011133132",
       "position_after": "0",
       "markout_own_bp": [
         -1.2108,
@@ -5620,7 +4663,7 @@
       "price": "50459.39",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00099",
+      "position_after": "-0.00039",
       "markout_own_bp": [
         -1.302,
         0.1437,
@@ -5644,7 +4687,7 @@
       "price": "50459.39",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00061",
+      "position_after": "-0.00077",
       "markout_own_bp": [
         -1.302,
         0.1437,
@@ -5668,7 +4711,7 @@
       "price": "50459.39",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00038",
+      "position_after": "-0.001",
       "markout_own_bp": [
         -1.302,
         0.1437,
@@ -5686,13 +4729,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194414317089,
+      "t_us": 1798194414321374,
       "side": "buy",
       "kind": "maker",
       "price": "50469.03",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00076",
+      "position_after": "-0.00062",
       "markout_own_bp": [
         -0.6984,
         -2.1786,
@@ -5701,22 +4744,22 @@
         null
       ],
       "markout_leader_bp": [
-        -0.001,
-        -1.4864,
-        -0.5021,
-        4.2276,
+        0.0,
+        -1.4854,
+        -0.5011,
+        4.2286,
         null
       ]
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194414317093,
+      "t_us": 1798194414321379,
       "side": "buy",
       "kind": "maker",
       "price": "50469.03",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00114",
+      "position_after": "-0.00024",
       "markout_own_bp": [
         -0.6984,
         -2.1786,
@@ -5725,34 +4768,34 @@
         null
       ],
       "markout_leader_bp": [
-        -0.001,
-        -1.4864,
-        -0.5021,
-        4.2276,
+        0.0,
+        -1.4854,
+        -0.5011,
+        4.2286,
         null
       ]
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194414317097,
+      "t_us": 1798194414337067,
       "side": "buy",
       "kind": "maker",
       "price": "50469.03",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00137",
+      "position_after": "-0.00001",
       "markout_own_bp": [
-        -0.6984,
+        -1.0254,
         -2.1786,
         -0.2873,
         4.2353,
         null
       ],
       "markout_leader_bp": [
-        -0.001,
-        -1.4864,
-        -0.5021,
-        4.2276,
+        -1.4854,
+        -1.4854,
+        -0.5011,
+        4.2286,
         null
       ]
     },
@@ -5764,7 +4807,7 @@
       "price": "50462.42",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00099",
+      "position_after": "-0.00039",
       "markout_own_bp": [
         -1.0275,
         -1.0225,
@@ -5788,7 +4831,7 @@
       "price": "50462.42",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00061",
+      "position_after": "-0.00077",
       "markout_own_bp": [
         -1.0275,
         -1.0225,
@@ -5812,7 +4855,7 @@
       "price": "50462.42",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00038",
+      "position_after": "-0.001",
       "markout_own_bp": [
         -1.0275,
         -1.0225,
@@ -5836,7 +4879,7 @@
       "price": "50466.49",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00076",
+      "position_after": "-0.00062",
       "markout_own_bp": [
         -0.3527,
         -0.8065,
@@ -5860,7 +4903,7 @@
       "price": "50466.49",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00114",
+      "position_after": "-0.00024",
       "markout_own_bp": [
         -0.3527,
         -0.8065,
@@ -5872,6 +4915,54 @@
         0.0,
         -0.1367,
         0.0713,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194424324376,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50462.64",
+      "qty": "0.00038",
+      "fee_quote": "0",
+      "position_after": "0.00014",
+      "markout_own_bp": [
+        -0.4142,
+        0.2586,
+        4.0376,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.3962,
+        0.2773,
+        4.0548,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194424324379,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50462.64",
+      "qty": "0.00003",
+      "fee_quote": "0",
+      "position_after": "0.00017",
+      "markout_own_bp": [
+        -0.4142,
+        0.2586,
+        4.0376,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.3962,
+        0.2773,
+        4.0548,
         null,
         null
       ]
@@ -5925,54 +5016,6 @@
       ]
     },
     {
-      "pair": "XRPUSDT",
-      "t_us": 1798194425878799,
-      "side": "sell",
-      "kind": "maker",
-      "price": "0.8262",
-      "qty": "12.8",
-      "fee_quote": "0",
-      "position_after": "-38.5",
-      "markout_own_bp": [
-        -0.6052,
-        -1.2104,
-        -1.8155,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -0.0,
-        -1.2103,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "XRPUSDT",
-      "t_us": 1798194425878802,
-      "side": "sell",
-      "kind": "maker",
-      "price": "0.8262",
-      "qty": "12.9",
-      "fee_quote": "0",
-      "position_after": "-51.4",
-      "markout_own_bp": [
-        -0.6052,
-        -1.2104,
-        -1.8155,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -0.0,
-        -1.2103,
-        null,
-        null
-      ]
-    },
-    {
       "pair": "BTCUSD",
       "t_us": 1798194426968660,
       "side": "sell",
@@ -5980,7 +5023,7 @@
       "price": "50471.1",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00111",
+      "position_after": "0.00014",
       "markout_own_bp": [
         -1.0362,
         -2.0071,
@@ -6004,7 +5047,7 @@
       "price": "50471.1",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00073",
+      "position_after": "-0.00024",
       "markout_own_bp": [
         -1.2264,
         -2.0071,
@@ -6028,7 +5071,7 @@
       "price": "50471.1",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00035",
+      "position_after": "-0.00062",
       "markout_own_bp": [
         -1.2264,
         -2.0071,
@@ -6052,7 +5095,7 @@
       "price": "50471.1",
       "qty": "0.0002",
       "fee_quote": "0",
-      "position_after": "0.00015",
+      "position_after": "-0.00082",
       "markout_own_bp": [
         -1.2264,
         -2.0071,
@@ -6070,37 +5113,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194428933711,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.14",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.02",
-      "markout_own_bp": [
-        -1.8056,
-        -1.0896,
-        -0.4358,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        -0.0,
-        0.6848,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
       "t_us": 1798194428933734,
       "side": "sell",
       "kind": "maker",
       "price": "1606.14",
       "qty": "0.0114",
       "fee_quote": "0",
-      "position_after": "0.0086",
+      "position_after": "0.0292",
       "markout_own_bp": [
         -1.8056,
         -1.0896,
@@ -6112,30 +5131,6 @@
         -0.0,
         -0.0,
         0.6848,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
-      "t_us": 1798194432308353,
-      "side": "buy",
-      "kind": "maker",
-      "price": "1606.29",
-      "qty": "0.0112",
-      "fee_quote": "0",
-      "position_after": "0.0198",
-      "markout_own_bp": [
-        -1.2451,
-        -0.9961,
-        0.4669,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        0.9338,
         null,
         null
       ]
@@ -6148,7 +5143,7 @@
       "price": "1606.29",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.031",
+      "position_after": "0.0404",
       "markout_own_bp": [
         -1.2451,
         -0.9961,
@@ -6170,9 +5165,9 @@
       "side": "buy",
       "kind": "maker",
       "price": "1606.29",
-      "qty": "0.0087",
+      "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0397",
+      "position_after": "0.0516",
       "markout_own_bp": [
         -1.2451,
         -0.9961,
@@ -6189,25 +5184,73 @@
       ]
     },
     {
-      "pair": "XRPUSDT",
-      "t_us": 1798194432794019,
-      "side": "sell",
+      "pair": "ETHUSDT",
+      "t_us": 1798194432308363,
+      "side": "buy",
       "kind": "maker",
-      "price": "0.8264",
-      "qty": "12.8",
+      "price": "1606.29",
+      "qty": "0.0087",
       "fee_quote": "0",
-      "position_after": "-64.2",
+      "position_after": "0.0603",
       "markout_own_bp": [
-        -1.8151,
-        -2.4201,
-        -6.6554,
+        -1.2451,
+        -0.9961,
+        0.4669,
         null,
         null
       ],
       "markout_leader_bp": [
-        -1.2101,
-        -2.4203,
-        -6.0507,
+        0.0,
+        0.0,
+        0.9338,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194432408360,
+      "side": "sell",
+      "kind": "unwind",
+      "price": "1606.01",
+      "qty": "0.0112",
+      "fee_quote": "0.0035974624",
+      "position_after": "0.0491",
+      "markout_own_bp": [
+        -0.4981,
+        -0.7472,
+        -2.2104,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.0,
+        -0.0,
+        -0.9338,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "ETHUSDT",
+      "t_us": 1798194432408360,
+      "side": "sell",
+      "kind": "unwind",
+      "price": "1605.86",
+      "qty": "0.0491",
+      "fee_quote": "0.0157695452",
+      "position_after": "0",
+      "markout_own_bp": [
+        -1.4323,
+        -1.6813,
+        -3.1447,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        -0.0,
+        -0.0,
+        -0.9338,
         null,
         null
       ]
@@ -6220,7 +5263,7 @@
       "price": "0.8264",
       "qty": "12.9",
       "fee_quote": "0",
-      "position_after": "-77.1",
+      "position_after": "-38.6",
       "markout_own_bp": [
         -1.8151,
         -2.4201,
@@ -6238,37 +5281,13 @@
     },
     {
       "pair": "ETHUSDT",
-      "t_us": 1798194436432213,
-      "side": "sell",
-      "kind": "maker",
-      "price": "1606.25",
-      "qty": "0.0114",
-      "fee_quote": "0",
-      "position_after": "0.0283",
-      "markout_own_bp": [
-        -1.5875,
-        -0.716,
-        -0.4669,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        -0.0,
-        0.1245,
-        0.1867,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "ETHUSDT",
       "t_us": 1798194436432216,
       "side": "sell",
       "kind": "maker",
       "price": "1606.25",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0171",
+      "position_after": "-0.0112",
       "markout_own_bp": [
         -1.5875,
         -0.716,
@@ -6290,9 +5309,9 @@
       "side": "sell",
       "kind": "maker",
       "price": "1606.25",
-      "qty": "0.0085",
+      "qty": "0.0114",
       "fee_quote": "0",
-      "position_after": "0.0086",
+      "position_after": "-0.0226",
       "markout_own_bp": [
         -1.5875,
         -0.716,
@@ -6316,7 +5335,7 @@
       "price": "1606.35",
       "qty": "0.0089",
       "fee_quote": "0",
-      "position_after": "0.0175",
+      "position_after": "-0.0137",
       "markout_own_bp": [
         -0.1245,
         -0.1556,
@@ -6334,61 +5353,13 @@
     },
     {
       "pair": "BTCUSD",
-      "t_us": 1798194439977545,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50492.21",
-      "qty": "0.00003",
-      "fee_quote": "0",
-      "position_after": "0.00018",
-      "markout_own_bp": [
-        0.0475,
-        0.0505,
-        -0.0218,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -0.0732,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194439977549,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50492.21",
-      "qty": "0.00038",
-      "fee_quote": "0",
-      "position_after": "0.00056",
-      "markout_own_bp": [
-        0.0475,
-        0.0505,
-        -0.0218,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        -0.0732,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
       "t_us": 1798194439977552,
       "side": "buy",
       "kind": "maker",
       "price": "50492.21",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00094",
+      "position_after": "-0.00044",
       "markout_own_bp": [
         0.0475,
         0.0505,
@@ -6410,9 +5381,57 @@
       "side": "buy",
       "kind": "maker",
       "price": "50492.21",
+      "qty": "0.00038",
+      "fee_quote": "0",
+      "position_after": "-0.00006",
+      "markout_own_bp": [
+        0.0475,
+        0.0505,
+        -0.0218,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        -0.0732,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194440037319,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50492.21",
+      "qty": "0.00003",
+      "fee_quote": "0",
+      "position_after": "-0.00003",
+      "markout_own_bp": [
+        0.0475,
+        0.0505,
+        -0.0218,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.0,
+        -0.0732,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194440037322,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50492.21",
       "qty": "0.0002",
       "fee_quote": "0",
-      "position_after": "0.00114",
+      "position_after": "0.00017",
       "markout_own_bp": [
         0.0475,
         0.0505,
@@ -6436,7 +5455,7 @@
       "price": "1606.3",
       "qty": "0.0112",
       "fee_quote": "0",
-      "position_after": "0.0287",
+      "position_after": "-0.0025",
       "markout_own_bp": [
         -0.5292,
         -0.7471,
@@ -6460,7 +5479,7 @@
       "price": "1606.3",
       "qty": "0.0068",
       "fee_quote": "0",
-      "position_after": "0.0355",
+      "position_after": "0.0043",
       "markout_own_bp": [
         -0.5292,
         -0.7471,
@@ -6478,13 +5497,85 @@
     },
     {
       "pair": "BTCUSD",
+      "t_us": 1798194443942059,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50490.99",
+      "qty": "0.00038",
+      "fee_quote": "0",
+      "position_after": "0.00055",
+      "markout_own_bp": [
+        -0.714,
+        0.2198,
+        2.2875,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.9325,
+        2.9995,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194443942062,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50490.99",
+      "qty": "0.00038",
+      "fee_quote": "0",
+      "position_after": "0.00093",
+      "markout_own_bp": [
+        -0.714,
+        0.2198,
+        2.2875,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.9325,
+        2.9995,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
+      "t_us": 1798194443942065,
+      "side": "buy",
+      "kind": "maker",
+      "price": "50490.99",
+      "qty": "0.00023",
+      "fee_quote": "0",
+      "position_after": "0.00116",
+      "markout_own_bp": [
+        -0.714,
+        0.2198,
+        2.2875,
+        null,
+        null
+      ],
+      "markout_leader_bp": [
+        0.0,
+        0.9325,
+        2.9995,
+        null,
+        null
+      ]
+    },
+    {
+      "pair": "BTCUSD",
       "t_us": 1798194444660059,
       "side": "sell",
       "kind": "maker",
       "price": "50490.91",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00076",
+      "position_after": "0.00078",
       "markout_own_bp": [
         -0.2357,
         -0.2347,
@@ -6508,7 +5599,7 @@
       "price": "50490.91",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00038",
+      "position_after": "0.0004",
       "markout_own_bp": [
         -0.2357,
         -0.2347,
@@ -6532,7 +5623,7 @@
       "price": "50490.91",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "0.00015",
+      "position_after": "0.00017",
       "markout_own_bp": [
         -0.2357,
         -0.2347,
@@ -6556,7 +5647,7 @@
       "price": "50494.5",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00023",
+      "position_after": "-0.00021",
       "markout_own_bp": [
         -0.3792,
         -1.4229,
@@ -6580,7 +5671,7 @@
       "price": "50494.5",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00061",
+      "position_after": "-0.00059",
       "markout_own_bp": [
         -0.3792,
         -1.4229,
@@ -6604,7 +5695,7 @@
       "price": "50494.5",
       "qty": "0.00023",
       "fee_quote": "0",
-      "position_after": "-0.00084",
+      "position_after": "-0.00082",
       "markout_own_bp": [
         -0.3792,
         -1.4229,
@@ -6628,7 +5719,7 @@
       "price": "50501.66",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "-0.00081",
+      "position_after": "-0.00079",
       "markout_own_bp": [
         0.0,
         0.0059,
@@ -6652,7 +5743,7 @@
       "price": "50501.66",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00043",
+      "position_after": "-0.00041",
       "markout_own_bp": [
         0.0,
         0.0059,
@@ -6676,7 +5767,7 @@
       "price": "50501.66",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "-0.0004",
+      "position_after": "-0.00038",
       "markout_own_bp": [
         0.0,
         0.0059,
@@ -6700,7 +5791,7 @@
       "price": "50501.66",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "-0.00002",
+      "position_after": "0",
       "markout_own_bp": [
         0.0,
         0.0059,
@@ -6724,7 +5815,7 @@
       "price": "50501.67",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00036",
+      "position_after": "0.00038",
       "markout_own_bp": [
         -0.6594,
         0.1109,
@@ -6748,7 +5839,7 @@
       "price": "50501.67",
       "qty": "0.00038",
       "fee_quote": "0",
-      "position_after": "0.00074",
+      "position_after": "0.00076",
       "markout_own_bp": [
         -0.6594,
         0.1109,
@@ -6772,7 +5863,7 @@
       "price": "50501.67",
       "qty": "0.00003",
       "fee_quote": "0",
-      "position_after": "0.00077",
+      "position_after": "0.00079",
       "markout_own_bp": [
         0.003,
         0.1109,
@@ -6796,34 +5887,10 @@
       "price": "50501.67",
       "qty": "0.0002",
       "fee_quote": "0",
-      "position_after": "0.00097",
+      "position_after": "0.00099",
       "markout_own_bp": [
         0.003,
         0.1109,
-        null,
-        null,
-        null
-      ],
-      "markout_leader_bp": [
-        0.0,
-        0.0,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "pair": "BTCUSD",
-      "t_us": 1798194447998770,
-      "side": "buy",
-      "kind": "maker",
-      "price": "50501.68",
-      "qty": "0.00003",
-      "fee_quote": "0",
-      "position_after": "0.001",
-      "markout_own_bp": [
-        0.001,
-        0.1703,
         null,
         null,
         null
@@ -6845,9 +5912,9 @@
       "ask_quote_us": 29411679,
       "stale_us": 0,
       "orders_sent": 188,
-      "maker_fills": 15,
+      "maker_fills": 11,
       "unwind_fills": 0,
-      "position_end": "0.00098",
+      "position_end": "0.00016",
       "mid_close": "50414.04",
       "reason": "quoting_both_sides"
     },
@@ -6880,76 +5947,76 @@
     {
       "pair": "BTCUSD",
       "minute_us": 1798194300000000,
-      "bid_quote_us": 42432281,
-      "ask_quote_us": 55437597,
+      "bid_quote_us": 53520141,
+      "ask_quote_us": 55697815,
       "stale_us": 0,
-      "orders_sent": 634,
-      "maker_fills": 36,
-      "unwind_fills": 4,
-      "position_end": "0.00098",
+      "orders_sent": 686,
+      "maker_fills": 34,
+      "unwind_fills": 0,
+      "position_end": "0.00113",
       "mid_close": "50492.445",
-      "reason": "quoting_both_sides"
+      "reason": "not_buying_inventory_full"
     },
     {
       "pair": "ETHUSDT",
       "minute_us": 1798194300000000,
-      "bid_quote_us": 54629206,
-      "ask_quote_us": 32835126,
+      "bid_quote_us": 53226133,
+      "ask_quote_us": 52605469,
       "stale_us": 0,
-      "orders_sent": 745,
-      "maker_fills": 35,
-      "unwind_fills": 0,
-      "position_end": "0.009",
+      "orders_sent": 850,
+      "maker_fills": 37,
+      "unwind_fills": 3,
+      "position_end": "0.0311",
       "mid_close": "1607.13",
       "reason": "quoting_both_sides"
     },
     {
       "pair": "XRPUSDT",
       "minute_us": 1798194300000000,
-      "bid_quote_us": 59415153,
-      "ask_quote_us": 59141236,
+      "bid_quote_us": 59465025,
+      "ask_quote_us": 59261603,
       "stale_us": 0,
-      "orders_sent": 136,
-      "maker_fills": 15,
-      "unwind_fills": 1,
-      "position_end": "25.7",
+      "orders_sent": 137,
+      "maker_fills": 10,
+      "unwind_fills": 0,
+      "position_end": "-30.7",
       "mid_close": "0.8276",
       "reason": "quoting_both_sides"
     },
     {
       "pair": "BTCUSD",
       "minute_us": 1798194360000000,
-      "bid_quote_us": 39115067,
-      "ask_quote_us": 52327204,
+      "bid_quote_us": 46078925,
+      "ask_quote_us": 50421343,
       "stale_us": 0,
-      "orders_sent": 709,
-      "maker_fills": 65,
-      "unwind_fills": 12,
-      "position_end": "0.00114",
+      "orders_sent": 722,
+      "maker_fills": 57,
+      "unwind_fills": 0,
+      "position_end": "-0.00024",
       "mid_close": "50464.71",
-      "reason": "not_buying_inventory_full"
+      "reason": "quoting_both_sides"
     },
     {
       "pair": "ETHUSDT",
       "minute_us": 1798194360000000,
-      "bid_quote_us": 29677347,
-      "ask_quote_us": 54007221,
+      "bid_quote_us": 27775891,
+      "ask_quote_us": 54311692,
       "stale_us": 0,
-      "orders_sent": 742,
-      "maker_fills": 38,
+      "orders_sent": 732,
+      "maker_fills": 26,
       "unwind_fills": 5,
-      "position_end": "0.0314",
+      "position_end": "0.0406",
       "mid_close": "1604.815",
       "reason": "not_buying_inventory_full"
     },
     {
       "pair": "XRPUSDT",
       "minute_us": 1798194360000000,
-      "bid_quote_us": 26995028,
+      "bid_quote_us": 49473884,
       "ask_quote_us": 59482798,
       "stale_us": 0,
-      "orders_sent": 70,
-      "maker_fills": 14,
+      "orders_sent": 90,
+      "maker_fills": 17,
       "unwind_fills": 2,
       "position_end": "0",
       "mid_close": "0.82595",
@@ -6958,41 +6025,41 @@
     {
       "pair": "BTCUSD",
       "minute_us": 1798194420000000,
-      "bid_quote_us": 15670911,
-      "ask_quote_us": 28156012,
+      "bid_quote_us": 27829447,
+      "ask_quote_us": 28145360,
       "stale_us": 0,
-      "orders_sent": 219,
-      "maker_fills": 23,
+      "orders_sent": 275,
+      "maker_fills": 27,
       "unwind_fills": 0,
-      "position_end": "0.001",
+      "position_end": "0.00099",
       "mid_close": "50502.54",
-      "reason": "not_buying_inventory_full"
+      "reason": "quoting_both_sides"
     },
     {
       "pair": "ETHUSDT",
       "minute_us": 1798194420000000,
-      "bid_quote_us": 8152084,
-      "ask_quote_us": 28786888,
+      "bid_quote_us": 20171555,
+      "ask_quote_us": 28786887,
       "stale_us": 0,
-      "orders_sent": 103,
-      "maker_fills": 11,
-      "unwind_fills": 0,
-      "position_end": "0.0355",
+      "orders_sent": 131,
+      "maker_fills": 9,
+      "unwind_fills": 2,
+      "position_end": "0.0043",
       "mid_close": "1606.13",
-      "reason": "not_buying_inventory_full"
+      "reason": "quoting_both_sides"
     },
     {
       "pair": "XRPUSDT",
       "minute_us": 1798194420000000,
       "bid_quote_us": 29630092,
-      "ask_quote_us": 12791522,
+      "ask_quote_us": 29437484,
       "stale_us": 0,
-      "orders_sent": 20,
-      "maker_fills": 6,
+      "orders_sent": 30,
+      "maker_fills": 3,
       "unwind_fills": 0,
-      "position_end": "-77.1",
+      "position_end": "-38.6",
       "mid_close": "0.82695",
-      "reason": "not_selling_inventory_full"
+      "reason": "quoting_both_sides"
     }
   ],
   "feed": [
