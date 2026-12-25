@@ -11,6 +11,8 @@ use crate::result::*;
 use crate::strategy::{self, Decision, LeaderPrice, Strategy, View};
 use crate::tape;
 
+pub mod snapshot;
+
 /// An order the exchange has accepted. `ahead` is the visible size queued before it.
 struct Order {
     px: Fx,
