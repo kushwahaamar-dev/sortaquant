@@ -1,0 +1,25 @@
+{
+ "sessions": 1,
+ "sessions_counted": 1,
+ "sessions_dropped": {},
+ "code_hashes": {
+  "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab": 1
+ },
+ "code_hash": "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab",
+ "days": 1,
+ "first_day": "2026-12-26",
+ "last_day": "2026-12-26",
+ "failures": [],
+ "headline": "plain-strict-free",
+ "pooled": null,
+ "verdict": "cant_tell",
+ "verdict_text": "Can't tell. Only 1 day so far; an interval needs at least two days.",
+ "generous": null,
+ "pooled_without_btc_eth": null,
+ "days_needed": null,
+ "january": null,
+ "january_verdict": "cant_tell",
+ "january_pairs": [],
+ "pairs": [],
+ "comparisons": []
+}

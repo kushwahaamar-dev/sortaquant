@@ -1,0 +1,14 @@
+{
+ "format": "sortaquant-index",
+ "version": 1,
+ "sessions": [
+  {
+   "path": "sessions/2026/12/26/1539.json",
+   "start_us": 1798299576355065,
+   "end_us": 1798302575768275,
+   "code_hash": "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab",
+   "config_hash": "2643b0630dddb164d75827538a979a87b6231897dc65f54bd0a52001d73048cf",
+   "maker_fills": 1580
+  }
+ ]
+}
