@@ -153,8 +153,8 @@ def days_needed(estimate: Estimate) -> int | None:
 
 def pair_table(days: Days, name: str) -> list[JsonDict]:
     """Every pair that traded, with its interval at the family level and whether it clears zero after Holm's
-    correction. A pair filled on fewer than MIN_PAIR_DAYS days is listed as too thin to test and is not part of
-    the family."""
+    correction. A pair filled on fewer than MIN_PAIR_DAYS days is listed as too thin to test and is not part
+    of the family."""
     rows: list[JsonDict] = []
     tested: list[tuple[str, Estimate]] = []
     for symbol in days.pairs(name):

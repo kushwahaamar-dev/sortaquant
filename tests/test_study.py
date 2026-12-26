@@ -220,7 +220,7 @@ def test_a_january_loss_that_vanishes_under_the_touch_rule_is_not_a_no() -> None
 
 
 def _comparison_runs(leader_and_brain_bp: float) -> list[dict]:  # type: ignore[type-arg]
-    """Leader and brain earn `leader_and_brain_bp` more than plain, calm and coin, give or take a fixed wobble."""
+    """Leader and brain earn `leader_and_brain_bp` more than the others, give or take a fixed wobble."""
     names = (
         "plain-strict-free",
         "leader-strict-free",
