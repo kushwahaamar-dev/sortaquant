@@ -120,7 +120,17 @@ def run(
     minutes: int, seed: int, push_ticks: int, rule: str, fees: str, latency_us: int
 ) -> tuple[JsonDict, list[tuple[int, int]]]:
     lines, mids = make_tape(minutes, seed, push_ticks)
-    config = json.dumps({"queue_rule": rule, "fees": fees, "latency_us": latency_us, "pairs": [SYMBOL]})
+    # The check is about the engine's arithmetic, so the account's order limits are lifted.
+    config = json.dumps(
+        {
+            "queue_rule": rule,
+            "fees": fees,
+            "latency_us": latency_us,
+            "pairs": [SYMBOL],
+            "orders_per_10s": 1_000_000,
+            "orders_per_day": 1_000_000,
+        }
+    )
     session = json.loads(
         replay_lines(config, "theory", lines, [json.dumps({"r": START_NS, "gap": "connected"})])
     )

@@ -13,6 +13,7 @@ is exploratory.
 
 import argparse
 import glob
+import gzip
 import heapq
 import json
 from pathlib import Path
@@ -276,6 +277,7 @@ def delay(args: argparse.Namespace) -> None:
             makers = [f for f in session["fills"] if f["kind"] == "maker"]
             traded = sum(float(f["price"]) * float(f["qty"]) for f in makers)
             net = sum(float(p["net_quote"]) for p in session["pairs"])
+            hours = (session["end_us"] - session["start_us"]) / 3.6e9
             rows.append(
                 {
                     "latency_us": latency_us,
@@ -287,7 +289,27 @@ def delay(args: argparse.Namespace) -> None:
                 }
             )
             print(rows[-1], flush=True)
-    args.out.write_text(json.dumps({"pair": "BTCUSD", "rows": rows}, indent=1) + "\n")
+    out = {"pair": "BTCUSD", "hours": hours, "rows": rows, "recorder_lag": recorder_lag(expand(args.us)[0])}
+    args.out.write_text(json.dumps(out, indent=1) + "\n")
+
+
+def recorder_lag(path: str, lines: int = 400_000) -> JsonDict:
+    """How long after the exchange's own time stamp the recorder saw each trade, at the start of one file."""
+    lags = []
+    with gzip.open(path, "rt") as file:
+        for line, text in enumerate(file):
+            if line >= lines:
+                break
+            if '@trade"' in text and text.endswith("\n"):
+                message = json.loads(text)
+                lags.append(message["r"] / 1e6 - message["m"]["data"]["T"])
+    lags.sort()
+    return {
+        "file": Path(path).name,
+        "trades": len(lags),
+        "median_ms": lags[len(lags) // 2],
+        "min_ms": lags[0],
+    }
 
 
 def replay_lines_of(config: JsonDict, us: list[str], com: list[str]) -> JsonDict:

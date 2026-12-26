@@ -1,6 +1,14 @@
 # The study
 
-This is the rule for the confirmatory study, written before any confirmatory data exists. The code that runs it is tagged `{{tag}}` and the schedule runs that tag. Nothing in this file can be changed after the tag. If something turns out to be wrong, the repository gets a new, labelled note and the old rule and result stay as they were.
+This is the rule for the confirmatory study, written before any confirmatory data exists. The code that runs it is tagged `{{tag}}` and the schedule runs that tag. The copy of this file in the tagged commit is the rule, and nothing in it can be changed after the tag. If something turns out to be wrong, the repository gets a new, labelled note and the old rule and result stay as they were.
+
+What keeps that true is partly outside the repository, in its settings. The schedule's own file is read from the default branch, not from the tag, and a tag or a branch can be moved by anyone who may write to it. So before the tag is made the owner has to set these, and I could not set them from here:
+
+- a tag rule on `{{tag}}` that forbids moving or deleting it;
+- a rule on the branch `results` that forbids force pushes and deletion, so that its history only grows;
+- a rule on `main` that asks for a review of changes under `.github/` and `scripts/`;
+- the tag in place before the first session of {{latest_tag}} at the latest (from that day {{late_days}} calendar days of sessions fit before the fees change, which leaves about {{late_margin}} days of margin over the minimum of {{min_days}});
+- one dry run of the schedule's steps from a throwaway workflow on a runner, because the workflow has not run on GitHub yet and the first scheduled session is otherwise its first test.
 
 Numbers in this file come from files in the repository (`docs/coverage.json`, `docs/power.json`, `docs/exploratory.json`) and a test fails if they disagree.
 
@@ -12,7 +20,7 @@ On the {{chunk_count}} stretches of {{chunk_minutes}} minutes recorded so far, e
 
 ## The questions
 
-1. **Primary.** While making is free on Binance.US, does a small passive maker earn money once being picked off and the taker fee for getting rid of inventory are counted? First all {{pair_count}} pairs together, then pair by pair, corrected for looking at many.
+1. **Primary.** While making is free on Binance.US, does this robot earn money once being picked off and the taker fee for getting rid of inventory are counted? The robot is a maker with orders of 50 dollars that holds at most 100 dollars of a coin, that moves its quote whenever the best price moves, that acts 100 ms after it decides, and that is held to the exchange's limit on new orders. It is one reasonable small maker, not every small maker: a maker that leaves its quotes still, or holds more, could do differently. First all {{pair_count}} pairs together, then pair by pair, corrected for looking at many.
 2. **Second.** Does reading the leading price on Binance.com protect the maker (`leader`)? Does the regime signal (`brain`) add anything over a plain maker, over one volatility rule (`calm`), and over quoting at random for the same share of the time (`coin`)? These are paired comparisons on the same days.
 3. **Third.** The same fills under the fees from 15 January 2027: what is left.
 
@@ -22,11 +30,12 @@ Only `plain` with the strict queue rule and free making has to run for question 
 
 - **Venue and data.** Binance.US, read from its public stream: the twenty best levels of each book every 100 ms, the best bid and offer, and every trade. The leading price is the best bid and offer of the matching Binance.com symbol. Pairs with no such symbol (HYPEUSD and the three stablecoin pairs) have no leader.
 - **Pairs.** All {{pair_count}} pairs the exchange lists as active on 25 December 2026, from `engine/data/instruments-2026-12-25.json`. Amounts quoted in USDT or USDC are counted as dollars.
-- **Strategies.** `plain` joins the best price on both sides. `leader` is the same but pulls a quote the leader has moved past. `brain` is plain gated by regime signals. `calm` is plain, quiet when one volatility measure is high. `coin` is plain, quiet at random for the same share of time as `brain`.
-- **Size.** Each order is 50 dollars. The robot stops adding to a side when holding would pass 100 dollars. When its position comes within half an order of that cap it sells (or buys back) the whole position as a taker, one delay after the trigger, walking the visible book level by level. This unwind rule is ours, not the exchange's.
-- **Delay.** 100 milliseconds between a decision and the exchange acting on it. An order moved to a new price goes to the back of the queue.
-- **Queue rules.** `strict`: only trades at the order's price move it forward, and a shrinking book never does. `touch`: any trade at or through the price fills it. `pro_rata`: the size ahead shrinks in proportion when the book shrinks. The queue position cannot be known, so these are bounds on fills, not on profit. Every claim of a yes needs `strict`. A no also needs `touch` to be below zero when `touch` ran, because a loss that vanishes under a generous guess is not a loss we know about.
-- **Fills.** At the order's own price, partial fills allowed. A trade through the price fills at most the trade's size, which may understate fills.
+- **Strategies.** `plain` joins the best price on both sides. `leader` is the same, but a quote is moved away when the leader's fair value has gone past it (a bid with fair value below it, an ask with fair value above it). The tolerance is {{leader_edge}} bp, and it is fixed here before the tag. Larger values were tried on the exploratory tape as a sensitivity check and are in `docs/EXPLORATORY.md`; none was chosen from them. `brain` is plain gated by regime signals. `calm` is plain, quiet when one volatility measure is high. `coin` is plain, quiet at random for the same share of time as `brain`.
+- **Size.** Each order is 50 dollars. The robot stops adding to a side when holding would pass 100 dollars. When its position comes within half an order of that cap it sells (or buys back) the whole position as a taker, one delay after the trigger, walking the visible book level by level. This unwind rule is ours, not the exchange's. Two same-side fills reach it, so the robot is a maker that holds very little, and the result is a statement about that maker. `docs/EXPLORATORY.md` has a sensitivity row for larger caps.
+- **Delay.** 100 milliseconds between a decision and the exchange acting on it. An order moved to a new price goes to the back of the queue. The delay is not tested at 0 ms: with no delay the cancel of a stale order lands before the trade message that the exchange matched first, so the robot never gets picked off, which no account can achieve (the tape arrives about 80 ms late as it is).
+- **Order limits.** Binance.US allows an account {{orders_10s}} new orders per 10 seconds and {{orders_day}} per day. The robot is held to both, over all its pairs together. A new quote that would pass the limit is not sent, the old order is cancelled anyway, and the next event tries again. Cancels are not limited. Without this the robot would send about {{orders_free_rate}} new orders a second on the exploratory tape, far over the limit; with it, it sends about {{orders_rate}}. The pairs the limit starves get fewer fills, and that is part of what the study measures.
+- **Queue rules.** `strict`: the size ahead of the order falls only through trades at its price, and it can never be more than the book shows at that price, so a book that flickers to a smaller size pulls the order forward for good. `touch`: any trade at or through the price fills it. `pro_rata`: the size ahead shrinks in proportion when the book shrinks. The queue position cannot be known, so these are bounds on fills, not on profit. Every claim of a yes needs `strict`. A no also needs `touch` to be below zero when `touch` ran, because a loss that vanishes under a generous guess is not a loss we know about.
+- **Fills.** At the order's own price, partial fills allowed. A trade through the price fills at most the trade's size, which may understate fills. A fill is one matched trade message, so one order can fill in many small pieces. On the exploratory tape {{through_share}}% of the plain maker's fills were by a trade that printed through the order's price, after the best price had already moved away and while the 100 ms cancel was still on its way. The robot is mostly measured on the picking-off of quotes it was slow to move, and the three queue rules agree because queue position hardly matters for those fills.
 - **Paper fills do not move the market.** The real book never reacts to the robot.
 
 ### Fees
@@ -35,7 +44,7 @@ Until 15 January 2027, 7:00 New York time (12:00 UTC), Binance.US charges makers
 
 {{fee_table}}
 
-(https://support.binance.us/en/articles/19013181-updates-to-advanced-spot-trading-fees-effective-january-15-2027). The third question is answered by running the same sessions with those rates, in the configuration `plain-strict-jan`.
+(https://support.binance.us/en/articles/19013181-updates-to-advanced-spot-trading-fees-effective-january-15-2027). The third question is answered by running the same sessions with those rates, in the configuration `plain-strict-jan`. These are the lowest volume tier with no discount for paying in BNB. The notice has lower fees at higher volumes, which this study does not model, so the January numbers are for the highest fees a new account would face.
 
 ## The primary measure
 
@@ -68,23 +77,23 @@ We tested this on made-up days (`scripts/coverage.py`, 4,000 runs per row, so ea
 
 {{coverage_table}}
 
-The rule's interval keeps its promise at carry-over 0 and 0.4, at 5, 10 and 21 days. It holds about 85% to 90% when the carry-over is 0.7, so if days really are that alike the intervals are too narrow and a yes or no could be wrong more often than 5%. The plain t interval falls short as soon as there is carry-over. Resampling days falls short everywhere, so it is not used.
+The rule's interval keeps its promise at carry-over 0 and 0.4, at 5, 10 and 21 days. It holds about 85% to 90% when the carry-over is 0.7, so if days really are that alike the intervals are too narrow and a yes or no could be wrong more often than 5%. The made-up days have no rare shock days, such as a day of triple volume on which the edge is far worse. The interval describes the days that were observed. It does not promise anything about the long-run edge when such days exist and the window happens to hold none. A no is safe against that, since shocks make a maker's losses larger. A yes is not. The plain t interval falls short as soon as there is carry-over. Resampling days falls short everywhere, so it is not used.
 
 Intervals are 95% and two-sided.
 
 ## Many pairs
 
-For the pair-by-pair table, every pair that traded is tested against zero with the same interval, and Holm's step-down procedure holds the chance of calling any pair a yes by luck at {{alpha}}, counting only the pairs that traded. The pair's interval in the table is widened to the family level (the level is 1 minus {{alpha}} divided by the number of pairs). A pair is a yes if Holm rejects it and its estimate is positive, a no if its widened interval is below zero, and can't tell otherwise. Pair results need at least {{min_days}} days.
+For the pair-by-pair table, every pair that traded on at least {{min_pair_days}} days is tested against zero with the same interval, and Holm's step-down procedure holds the chance of calling any pair a yes by luck at {{alpha}}, counting only those pairs. A pair filled on fewer days is listed as too thin to test and is left out of the family. A pair that traded on one day has no spread between days to measure, so its interval says nothing. An interval with no width (every day pulled the same way) is never a yes or a no. The pair's interval in the table is widened to the family level (the level is 1 minus {{alpha}} divided by the number of pairs). A pair is a yes if Holm rejects it and its estimate is positive, a no if its widened interval is below zero, and can't tell otherwise. Pair results also need at least {{min_days}} days in all.
 
 ## How many days
 
-Sessions are scheduled at {{session_hours}} UTC, each lasting {{session_minutes}} minutes: about 3 hours 20 minutes of market a day. With the tag in place from 27 December, 19 days of sessions fit before the fee change.
+Sessions are scheduled at {{session_hours}} UTC, each lasting {{session_minutes}} minutes: about 3 hours 20 minutes of market a day. With the tag in place before the first session on 27 December, {{days_from_27}} calendar days and {{sessions_from_27}} sessions fit before the fee change (the last day, 15 January, has two). A session is not started if it could not end five minutes before the fees change.
 
 Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by {{chunk_sd}} bp (standard deviation), which for a day of 20 such stretches would be {{day_noise}} bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time ({{power_reps}} runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
 
 {{power_table}}
 
-If days wander by 1 bp, 19 days can show an edge of {{mde_19}} bp and no less. With only 5 days the figure is {{mde_5}} bp. If the real edge is -2.4 bp and the days wander by 1 bp, the share of runs ending in a no is: {{no_share}}.
+If days wander by 1 bp, 19 full days can show an edge of {{mde_19}} bp and no less. With only 5 days the figure is {{mde_5}} bp. If the real edge is -2.4 bp and the days wander by 1 bp, the share of runs ending in a no is: {{no_share}}.
 
 The study does not stop early or run long. It ends at the fee change whatever the interval looks like. Below **{{min_days}} days** the answer is can't tell regardless of the interval, because the coverage tests above are only meaningful from there up.
 
@@ -106,13 +115,15 @@ The words, filled in with the numbers, are exactly these, and `sortaquant study`
 
 where the scope sentence is: {{scope}}
 
-For the second question, a comparison A minus B is "A better" if its interval is above zero, "A worse" if below, "not distinguishable" otherwise. The third question reads the interval for `plain-strict-jan` the same way, and the pair table for it is Holm-corrected separately.
+For the second question, a comparison A minus B is "A better" if Holm's procedure over the four rejects it and A is ahead, "A worse" if it rejects it and A is behind, "not distinguishable" otherwise. The third question reads the interval for `plain-strict-jan` the same way, with `plain-touch-jan` as its touch check, and the pair table for it is Holm-corrected separately. The four comparisons of the second question are secondary. They are corrected for looking at four with Holm's procedure, and the interval printed beside each is the plain 95% one.
 
 ## Missing sessions, holidays, broken feeds, bugs found later
 
 - **A session that does not run.** GitHub can skip or delay a scheduled run. Nothing is made up for it and no session is re-run. A day with fewer sessions counts with its smaller weight. A day with none is not a day.
 - **Holidays.** 31 December and 1 January are in. So is the weekend. The study describes those weeks, not an average week, and says so.
-- **A session that does not count.** A run file is left out of every number, and listed with the reason, if: the live-versus-replay check failed (the engine's result from the raw frames did not match the one produced live); it lasted under 45 minutes; the depth feed counted as lost for more than {{max_stale}}% of pair-time (a pair's feed counts as lost from a dropped connection until its next depth frame, and while no message at all has come from Binance.US for two seconds; a pair that is only quiet while others speak is not lost); it was made by other code than the tag; or it ended after the fee change. Nothing else is left out. A feed that dropped for a while and came back stays in, with the robot's quotes pulled while it was down.
+- **A session that does not count.** A run file is left out of every number, and listed with the reason, if: the live-versus-replay check failed (the engine's result from the raw frames did not match the one produced live); it lasted under 45 minutes; the depth feed counted as lost for more than {{max_stale}}% of pair-time (a pair's feed counts as lost from a dropped connection until its next depth frame, and while no message at all has come from Binance.US for two seconds; a pair that is only quiet while others speak is not lost); it was made by other code than the tag; or it ended after the fee change; or more than {{max_unreadable}}% of its frames could not be read (a change in the message format would otherwise leave days with no fills in the sample); or the plain maker had no fill at all. Nothing else is left out. A feed that dropped for a while and came back stays in, with the robot's quotes pulled while it was down, and a position at the cap when the feed comes back is unwound then. A session that ends with a lost feed values what it holds at the last mid it saw, less the taker fee. Dropping the sessions whose feed was lost tends to remove violent markets, where a maker loses most, so a no is conservative and a yes is flattered.
+- **After the window.** The schedule keeps firing four times a day after 15 January, but its first step ends the job once two days have passed since the window closed, before anything is built. `SUMMARY.md` and `summary.json` say "Interim, not the verdict" until `FINAL.md` exists.
+- **Size of the record.** A run file keeps every fill and minute row of the headline configuration and totals for the others. {{run_file_size}} Nothing in the rule depends on the size, but a branch of run files this large is something to watch from the first live days.
 - **Binance.com down.** The leader is then missing, `leader` and `brain` lose their input, and the engine says so in the run file. The primary question does not need it.
 - **Lost trades.** Trade ids count up by one, so holes are counted per pair and published. They are not a reason to drop a session.
 - **A bug found later.** Run files are never edited or replaced. If the engine is wrong, a fix goes under a new tag, and any result that depends on it is labelled as a separate run next to the original. A mistake in the statistics can be rerun on the stored run files, and both results are shown. The verdict on the record is the one the rule gave.

@@ -26,7 +26,7 @@ JsonDict = dict[str, Any]
 
 STRATEGIES = ("plain", "leader", "brain", "calm", "coin")
 RULES = ("strict", "pro_rata", "touch")
-DELAYS_MS = (0, 100, 500)
+DELAYS_MS = (10, 100, 500)
 HORIZONS = ("0.1 s", "1 s", "5 s", "30 s", "5 min")
 BLUE, ORANGE, GREY = "#257de0", "#f47230", "#8a8f9a"
 
@@ -183,12 +183,14 @@ def pair_table(grid: JsonDict) -> tuple[str, JsonDict]:
             [chunk.get(symbol, [0.0] * len(keys))[index["maker_notional"]] for chunk in rows_by_chunk]
         )
         fills = int(sum(chunk.get(symbol, [0] * len(keys))[index["maker_n"]] for chunk in rows_by_chunk))
+        through = int(sum(chunk.get(symbol, [0] * len(keys))[index["through_n"]] for chunk in rows_by_chunk))
         stretches = int((traded > 0).sum())
         e = ratio_estimate(net, traded, method=rule.METHOD) if traded.sum() > 0 and len(net) > 1 else None
         results.append(
             {
                 "symbol": symbol,
                 "fills": fills,
+                "through": through,
                 "traded": float(traded.sum()),
                 "stretches": stretches,
                 "estimate": e,
@@ -206,13 +208,22 @@ def pair_table(grid: JsonDict) -> tuple[str, JsonDict]:
         e = r["estimate"]
         verdict = "above zero" if r["holm"] and e.bp > 0 else "below zero" if r["holm"] else "can't tell"
         body.append(
-            [r["symbol"], f"{r['fills']:,}", f"{r['traded']:,.0f}", f"{r['stretches']}", bp_cell(e), verdict]
+            [
+                r["symbol"],
+                f"{r['fills']:,}",
+                f"{100 * r['through'] / r['fills']:.0f}%" if r["fills"] else "none",
+                f"{r['traded']:,.0f}",
+                f"{r['stretches']}",
+                bp_cell(e),
+                verdict,
+            ]
         )
     for r in quiet:
         body.append(
             [
                 r["symbol"],
                 f"{r['fills']:,}",
+                f"{100 * r['through'] / r['fills']:.0f}%" if r["fills"] else "none",
                 f"{r['traded']:,.0f}",
                 f"{r['stretches']}",
                 "too few fills",
@@ -226,11 +237,13 @@ def pair_table(grid: JsonDict) -> tuple[str, JsonDict]:
         "below": sum(1 for r in traded_pairs if r["holm"] and r["estimate"].bp < 0),
         "positive": sum(1 for r in traded_pairs if r["estimate"].bp > 0),
         "quiet": len(quiet),
+        "positive_fills": sorted(r["fills"] for r in traded_pairs if r["estimate"].bp > 0),
     }
     return table(
         [
             "pair",
             "fills",
+            "fills by a price running through the order",
             "paper dollars traded",
             "stretches with a fill",
             "result in bp (95% interval)",
@@ -241,7 +254,8 @@ def pair_table(grid: JsonDict) -> tuple[str, JsonDict]:
 
 
 def comparison_table(grid: JsonDict) -> str:
-    rows = []
+    """The four comparisons with Holm's correction over the four, as the study does it."""
+    found = []
     for a, b in rule.COMPARISONS:
         names = [n.replace("-strict-free", "-strict-100ms-free") for n in (a, b)]
         e = paired_estimate(
@@ -251,18 +265,98 @@ def comparison_table(grid: JsonDict) -> str:
             series(grid, names[1], "traded"),
             method=rule.METHOD,
         )
-        rows.append(
-            [
-                f"{a.split('-')[0]} minus {b.split('-')[0]}",
-                bp_cell(e),
-                "yes" if e.lo > 0 else "no" if e.hi < 0 else "can't tell",
-            ]
-        )
+        found.append((a, b, e, 2 * min(e.p_above_zero, 1 - e.p_above_zero)))
+    rejected = holm([p for *_, p in found])
+    rows = []
+    for (a, b, e, _), ok in zip(found, rejected, strict=True):
+        result = ("better" if e.bp > 0 else "worse") if ok else "can't tell"
+        rows.append([f"{a.split('-')[0]} minus {b.split('-')[0]}", bp_cell(e), result])
     return table(
         [
             "strict queue rule, 100 ms, free making",
             "difference in bp (95% interval)",
-            "better by more than noise",
+            "after Holm over the four",
+        ],
+        rows,
+    )
+
+
+def sensitivity_table(grid: JsonDict, sens: JsonDict) -> str:
+    """One setting changed at a time, next to the study's own."""
+    seconds = len(grid["chunk_messages"]) * grid["chunk_us"] / 1e6
+    labels = {
+        "plain": "plain, the study's settings",
+        "plain-cap-300": "plain, cap 300 dollars instead of 100",
+        "plain-cap-1000": "plain, cap 1,000 dollars",
+        "plain-no-order-limit": "plain, no limit on new orders",
+        "leader-edge-0.5": "leader, tolerance 0.5 bp",
+        "leader-edge-1": "leader, tolerance 1 bp",
+        "leader-edge-2": "leader, tolerance 2 bp",
+    }
+    rows = []
+    sources = {**sens["chunks"], "leader-edge-0": grid["chunks"][name_of("leader", "strict", 100, "free")]}
+    labels["leader-edge-0"] = "leader, tolerance 0 bp (the study's)"
+    for key in (
+        "plain",
+        "plain-cap-300",
+        "plain-cap-1000",
+        "plain-no-order-limit",
+        "leader-edge-0",
+        "leader-edge-0.5",
+        "leader-edge-1",
+        "leader-edge-2",
+    ):
+        chunks = sources[key]
+        e = ratio_estimate(
+            np.array([c["net"] for c in chunks]),
+            np.array([c["maker"]["notional"] for c in chunks]),
+            method=rule.METHOD,
+        )
+        rows.append(
+            [
+                labels[key],
+                f"{sum(c['maker']['n'] for c in chunks):,}",
+                f"{sum(c['orders'] for c in chunks) / seconds:.0f}",
+                bp_cell(e),
+                f"{sum(c['end_inventory_quote'] for c in chunks):,.0f}",
+            ]
+        )
+    return table(
+        [
+            "strict rule, 100 ms, free making",
+            "fills",
+            "new orders per second",
+            "result in bp (95% interval)",
+            "dollars still held at the ends of the stretches",
+        ],
+        rows,
+    )
+
+
+def delay_check_table(check: JsonDict) -> str:
+    by = {(r["latency_us"], r["queue_rule"]): r for r in check["rows"]}
+    delays = sorted({r["latency_us"] for r in check["rows"]})
+    rows = []
+    for d in delays:
+        strict, touch = by[(d, "strict")], by[(d, "touch")]
+        rows.append(
+            [
+                f"{d // 1000} ms",
+                f"{strict['fills']:,}",
+                f"{100 * strict['through'] / strict['fills']:.0f}%",
+                f"{1e4 * strict['net'] / strict['traded']:+.2f}",
+                f"{touch['fills']:,}",
+                f"{1e4 * touch['net'] / touch['traded']:+.2f}",
+            ]
+        )
+    return table(
+        [
+            "delay",
+            "strict: fills",
+            "strict: share by a price running through",
+            "strict: bp",
+            "touch: fills",
+            "touch: bp",
         ],
         rows,
     )
@@ -509,21 +603,23 @@ def markout_sentence(grid: JsonDict) -> str:
     )
 
 
-def delay_sentence(grid: JsonDict, theory: JsonDict) -> str:
-    cases = {c["label"]: sum(r["maker_fills"] for r in c["runs"]) for c in theory["cases"]}
-    theory_fills = (
-        cases["no information, no delay, strict rule"],
-        cases["no information, 100 ms delay, strict rule"],
-    )
+def delay_sentence(grid: JsonDict, check: JsonDict) -> str:
     fills = [fills_of(grid, name_of("plain", "strict", d, "free")) for d in DELAYS_MS]
     bps = [estimate(grid, name_of("plain", "strict", d, "free")).bp for d in DELAYS_MS]
+    by = {(r["latency_us"], r["queue_rule"]): r for r in check["rows"]}
+    zero, hundred = by[(0, "strict")], by[(100_000, "strict")]
+    lag = check["recorder_lag"]
     return (
-        f"For the plain maker the result per dollar traded falls with each step of delay ({bps[0]:+.2f}, {bps[1]:+.2f}, "
-        f"{bps[2]:+.2f} bp), while the number of fills rises from {fills[0]:,} at no delay to {fills[1]:,} at 100 ms and "
-        f"falls to {fills[2]:,} at 500 ms. In the made-up market below, a 100 ms delay removed fills ({theory_fills[0]:,} to {theory_fills[1]:,}). "
-        "On the real tape a delay added fills, and I have not traced why. One guess, untested: "
-        "an order that is being moved stays live until the cancel lands, so a price that runs through it fills the old order, "
-        "and those fills are the ones the price then keeps moving away from."
+        f"For the plain maker the result per dollar traded is {bps[0]:+.2f} bp at 10 ms, {bps[1]:+.2f} at 100 ms and {bps[2]:+.2f} at 500 ms, "
+        f"on {fills[0]:,}, {fills[1]:,} and {fills[2]:,} fills. 0 ms is left out of the grid on purpose. "
+        f"On BTCUSD alone over one session (`scripts/explore.py delay`, {check['hours']:.1f} hours) the plain maker has {zero['fills']:,} fills at 0 ms and "
+        f"{hundred['fills']:,} at 100 ms:\n\n{delay_check_table(check)}\n\n"
+        f"Only {100 * zero['through'] / zero['fills']:.0f}% of the fills at 0 ms are by a trade through the order's price, against "
+        f"{100 * hundred['through'] / hundred['fills']:.0f}% at 100 ms. That fits this reading: at 0 ms a cancel takes effect at the time of the book message "
+        "that shows the price move, which the recorder can write a few microseconds before the trade message of the trade the exchange matched first, "
+        "so the order that was really filled is already gone. At 0 ms the simulation loses exactly the fills that are picked off, which no account can do: "
+        f"the trade messages reach this recorder a median of {lag['median_ms']:.0f} ms after the exchange's own time stamp (at least {lag['min_ms']:.0f} ms, "
+        f"{lag['trades']:,} trades at the start of one hour of tape). So a delay of 10 ms is the generous end of the grid."
     )
 
 
@@ -611,6 +707,8 @@ def render() -> dict[str, str]:
     gaps = load("feed-gaps.json")
     before = load("before-stale-fix.json")
     cal = load("calm-calibration.json")
+    check = load("delay-check.json")
+    sens = load("exploratory-sensitivity.json")
     first = grid["first_us"]
     chunks = len(grid["chunk_messages"])
     last = first + chunks * grid["chunk_us"]
@@ -621,9 +719,16 @@ def render() -> dict[str, str]:
     headline = name_of("plain", "strict", 100, "free")
     headline_e = estimate(grid, headline)
     jan_e = estimate(grid, name_of("plain", "strict", 100, "jan"))
-    touch_e = estimate(grid, name_of("plain", "touch", 0, "free"))
+    touch_e = estimate(grid, name_of("plain", "touch", 10, "free"))
     leader_name = name_of("leader", "strict", 100, "free")
     leader_e = estimate(grid, leader_name)
+    leader_diff = paired_estimate(
+        series(grid, leader_name, "net"),
+        series(grid, leader_name, "traded"),
+        series(grid, headline, "net"),
+        series(grid, headline, "traded"),
+        method=rule.METHOD,
+    )
     messages = sum(grid["chunk_messages"])
     stretch_bp = [
         1e4 * c["net"] / c["maker"]["notional"]
@@ -650,7 +755,7 @@ Charts: [exploratory-configurations.svg](exploratory-configurations.svg), [explo
 
 Nothing did. Of the {over["count"]} configurations (5 strategies, 3 queue rules, 3 delays, 2 fee tables), {over["positive"]} have a positive pooled result and {over["above_zero"]} have an interval entirely above zero. {over["below_zero"]} have an interval entirely below zero. The best of them is `{over["best"]}` at {bp_cell(over["best_estimate"])} bp, which is a loss, and it is the best of {over["count"]} looks, so the choosing flatters it.
 
-The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made {bp_cell(headline_e)} bp on {fills_of(grid, headline):,} fills. The same maker under the January 2027 fees made {bp_cell(jan_e)} bp. The most generous setting in the grid for the plain maker, with no delay at all and the touch queue rule (nothing ahead of the order), made {bp_cell(touch_e)} bp.
+The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made {bp_cell(headline_e)} bp on {fills_of(grid, headline):,} fills. The same maker under the January 2027 fees made {bp_cell(jan_e)} bp. The most generous setting in the grid for the plain maker, with a 10 ms delay and the touch queue rule (nothing ahead of the order), made {bp_cell(touch_e)} bp.
 
 ![Result of every strategy and queue rule](exploratory-configurations.svg)
 
@@ -664,7 +769,7 @@ With free making and the strict rule, by delay of the order:
 
 {delay_table(grid)}
 
-{delay_sentence(grid, theory)}
+{delay_sentence(grid, check)}
 
 ## Where the loss comes from
 
@@ -686,7 +791,7 @@ Plain, strict rule, 100 ms, free making. The unit is the stretch, so a pair need
 
 {pairs_md}
 
-{pairs_summary["positive"]} of {pairs_summary["tested"]} pairs have a positive point estimate. After correction, {pairs_summary["above"]} are above zero and {pairs_summary["below"]} are below. {plural(pairs_summary["quiet"], "pair")} had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills most intervals are too wide to say anything, and the pairs with a positive estimate have between 11 and 25 fills in {chunks / 6:.1f} hours.
+{pairs_summary["positive"]} of {pairs_summary["tested"]} pairs have a positive point estimate. After correction, {pairs_summary["above"]} are above zero and {pairs_summary["below"]} are below. {plural(pairs_summary["quiet"], "pair")} had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills most intervals are too wide to say anything, and the pairs with a positive estimate have between {pairs_summary["positive_fills"][0]} and {pairs_summary["positive_fills"][-1]} fills in {chunks / 6:.1f} hours. A fill is one matched trade message, so an order that fills in small pieces counts several times. The study will leave out pairs that were filled on fewer than {rule.MIN_PAIR_DAYS} days instead of testing them.
 
 ## Does the leader or the brain add anything
 
@@ -700,7 +805,15 @@ The share of time each strategy had a quote out and the share of time the feed c
 
 {duty_md}
 
-`leader` quotes about as often as `plain` but gets {fills_of(grid, name_of("plain", "strict", 100, "free")) / fills_of(grid, leader_name):.0f} times fewer fills. Its result per dollar traded is worse ({bp_cell(leader_e)} bp against {bp_cell(headline_e)} bp for `plain`). The brain's gates were all left switched off after its own tests (see `docs/brain-results.md`), so `brain` is `plain` after a warm-up of 60 seconds in each stretch, and the numbers say so: its difference from `plain` is zero within noise.
+`leader` moves a quote when the leading price has gone past it, with a tolerance of 0 bp. That setting was fixed before this run and is the study's. It has {fills_of(grid, leader_name):,} fills against {fills_of(grid, headline):,} for `plain`, and its result per dollar traded is {bp_cell(leader_e)} bp against {bp_cell(headline_e)} bp for `plain`. The tolerances 0.5, 1 and 2 bp were run afterwards as a sensitivity check and are in the table below; none of them was chosen from.
+
+{sensitivity_table(grid, sens)}
+
+Moving the cap from 100 to 300 or 1,000 dollars changes how much the robot holds when a stretch ends, which is marked at the last mid price, so those rows partly measure the drift of a held position and are not new tests. The row without the order limit shows what the limit does to the plain maker. The brain's gates were all left switched off after its own tests (see `docs/brain-results.md`), so `brain` is `plain` after a warm-up of 60 seconds in each stretch, and the numbers say so: its difference from `plain` is zero within noise.
+
+## What the plain maker is
+
+{plain_paragraph(grid, sens)}
 
 ## How sure, and how much data
 
@@ -732,17 +845,19 @@ With a 100 ms delay the engine's markouts are {abs(delay_gap):.2f} bp below the 
 {stale_bullet(grid, gaps, before)}
 * Fills that could not happen: a fill needs a recorded trade at or through the price, after the order went live and, under the strict rule, after the queue ahead was used up. The engine's tests break each of those rules once and fail.
 
-What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it, and the sign of the result is the same under both. Cancels ahead of an order cannot be seen on the tape, so the strict rule moves the order forward only on trades.
+What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it, and the sign of the result is the same under both. Cancels ahead of an order cannot be seen on the tape, so the strict rule lets the size ahead fall only through trades at the price, and cuts it to what the book shows whenever the book shows less. A book that flickers to a smaller size pulls an order forward for good, so on a thin pair strict can give more fills than a rule that looks at trades only.
 
 ## What this says, and what it does not
 
-On this tape a small passive maker on Binance.US lost money under every strategy, queue rule and delay in the grid, a little with free making and a lot under January's fees. The leader made it worse, the brain was the plain maker, and the volatility rule and the random control did about as badly. None of this is a result about the days the study will measure: it is one holiday, the intervals are too narrow, and I chose the controls' settings from the same tape for their share of time.
+On this tape a small passive maker on Binance.US lost money under every strategy, queue rule and delay in the grid, a little with free making and a lot under January's fees. The leader changed the result by {bp_cell(leader_diff)} bp per dollar traded against `plain`, the brain was the plain maker, and the volatility rule and the random control are in the comparison table. None of this is a result about the days the study will measure: it is one holiday, the intervals are too narrow, and I chose the controls' settings from the same tape for their share of time.
 
 ## Commands
 
     uv run python scripts/explore.py calibrate --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks}
     uv run python scripts/explore.py run --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks} --part 0/4 --out part0.json   (and 1/4, 2/4, 3/4)
     uv run python scripts/explore.py merge part0.json part1.json part2.json part3.json
+    uv run python scripts/explore.py sensitivity --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks}
+    uv run python scripts/explore.py delay --us 'tape/binance_us/20261225/1[2-4]-*.gz' --com 'tape/binance_com/20261225/1[2-4]-*.gz'
     uv run python scripts/theory_check.py
     uv run python scripts/audit_fills.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz'
     uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes {gaps["minutes"]}
@@ -754,6 +869,28 @@ On this tape a small passive maker on Binance.US lost money under every strategy
         "exploratory-configurations.svg": configuration_chart(grid),
         "exploratory-markouts.svg": markout_chart(grid),
     }
+
+
+def plain_paragraph(grid: JsonDict, sens: JsonDict) -> str:
+    name = name_of("plain", "strict", 100, "free")
+    chunks = grid["chunks"][name]
+    seconds = len(chunks) * grid["chunk_us"] / 1e6
+    fills = sum(c["maker"]["n"] for c in chunks)
+    through = sum(c["maker"]["through"] for c in chunks)
+    orders = sum(c["orders"] for c in chunks)
+    free = sens["chunks"]["plain-no-order-limit"]
+    free_orders = sum(c["orders"] for c in free)
+    free_fills = sum(c["maker"]["n"] for c in free)
+    return (
+        f"The plain maker moves its quote whenever the best price moves, and it is held to Binance.US's limit of 100 new orders per 10 seconds "
+        f"and 200,000 per day, shared by all its pairs. Without the limit it would send {free_orders / seconds:.0f} new orders a second on this tape, "
+        f"{free_orders / free_fills:.0f} per fill. With it, it sends {orders / seconds:.0f} a second, {orders / fills:.0f} per fill. {100 * through / fills:.0f}% of its fills are by a trade that printed through the order's price after the "
+        "best price had moved away, inside the 100 ms the cancel takes to arrive. Those are quotes the robot was slow to move, and where the order sat in the queue matters little for them. "
+        "A fill here is one matched trade message, so one order can fill in several pieces. So the result is about a robot that follows the touch, "
+        "with orders of 50 dollars, a cap of 100 dollars (two same-side fills reach it, and then everything is sold off as a taker), and a 100 ms delay. "
+        "It is not a result about makers who keep still, skew their quotes or hold more. The January numbers use the lowest volume tier and no BNB discount, "
+        "which is the highest fee a new account would pay: the notice lists lower fees at higher volume, which this study does not model."
+    )
 
 
 def top_share(grid: JsonDict) -> str:

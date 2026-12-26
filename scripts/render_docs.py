@@ -8,6 +8,7 @@ docs/exploratory.json and the captured command output in docs/examples. Nothing 
 """
 
 import argparse
+import datetime as dt
 import json
 import re
 import sys
@@ -95,7 +96,34 @@ def values() -> dict[str, str]:
         "no": rule.WORDING["no"],
         "cant_tell": rule.WORDING["cant_tell"],
     }
+    grid = load("exploratory-grid.json")
+    sens = load("exploratory-sensitivity.json")
+    head = grid["chunks"]["plain-strict-100ms-free"]
+    seconds = len(head) * grid["chunk_us"] / 1e6
+    free = sens["chunks"]["plain-no-order-limit"]
+    through = sum(c["maker"]["through"] for c in head)
+    fills = sum(c["maker"]["n"] for c in head)
+    config = rule.sessions_from(rule.LATEST_TAG_DAY)
+    from_27 = rule.sessions_from("2026-12-27")
+    late_days = len({start // 86_400_000_000 for start in config})
+    size = re.search(r"wrote \S+ \(([\d.]+) MB\)", (ROOT / "docs/examples/live.txt").read_text())
     out = {
+        "latest_tag": dt.date.fromisoformat(rule.LATEST_TAG_DAY).strftime("%-d %B %Y"),
+        "late_days": str(late_days),
+        "late_margin": str(late_days - rule.MIN_DAYS),
+        "min_pair_days": str(rule.MIN_PAIR_DAYS),
+        "max_unreadable": f"{100 * rule.MAX_UNREADABLE_SHARE:.0f}",
+        "leader_edge": re.search(
+            r"DEFAULT_EDGE_BP: f64 = ([\d.]+);", (ROOT / "engine/src/config.rs").read_text()
+        ).group(1),  # type: ignore[union-attr]
+        "orders_10s": "100",
+        "orders_day": "200,000",
+        "orders_rate": f"{sum(c['orders'] for c in head) / seconds:.0f}",
+        "orders_free_rate": f"{sum(c['orders'] for c in free) / seconds:.0f}",
+        "through_share": f"{100 * through / fills:.0f}",
+        "days_from_27": str(len({start // 86_400_000_000 for start in from_27})),
+        "sessions_from_27": str(len(from_27)),
+        "run_file_size": f"A ten-minute live session wrote a run file of {size.group(1)} MB." if size else "",
         "min_days": str(rule.MIN_DAYS),
         "level": f"{100 * rule.LEVEL:.0f}",
         "alpha": f"{rule.ALPHA:g}",

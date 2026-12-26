@@ -54,7 +54,7 @@ def _live(args: argparse.Namespace) -> int:
     run = run_live(args.minutes, args.code_hash, tape=tape)
     write_run(run, args.out)
     check = run["check"]
-    print(f"wrote {args.out}")
+    print(f"wrote {args.out} ({args.out.stat().st_size / 1e6:.1f} MB)")
     print(f"configurations run {check['configs']}, skipped {len(run['skipped'])}, frames {check['frames']}")
     print(
         "replay from the saved frames gave "
