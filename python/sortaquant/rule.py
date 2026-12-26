@@ -32,9 +32,9 @@ reported as too thin to test and left out of the correction for looking at many 
 MIN_SESSION_US = 45 * 60 * 1_000_000
 MAX_STALE_SHARE = 0.10
 MAX_UNREADABLE_SHARE = 0.01
-"""A session counts only if it lasted at least 45 minutes and the live replay matched. It must also have the
-depth feed lost for at most MAX_STALE_SHARE of pair-time, at most MAX_UNREADABLE_SHARE of its frames unreadable,
-and at least one fill of the plain maker."""
+"""A session counts only if it lasted at least 45 minutes and the live replay matched. It must also have
+the depth feed lost for at most MAX_STALE_SHARE of pair-time, at most MAX_UNREADABLE_SHARE of its frames
+unreadable, and at least one fill of the plain maker."""
 
 COMPARISONS = (
     ("leader-strict-free", "plain-strict-free"),
