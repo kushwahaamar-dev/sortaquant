@@ -150,6 +150,33 @@ def numbers_match(browser: Browser) -> None:
     ctx.close()
 
 
+def first_screen(browser: Browser) -> None:
+    for w, h, limit in [(1280, 800, 330), (390, 844, 450)]:
+        ctx = browser.new_context(viewport={"width": w, "height": h})
+        page = ctx.new_page()
+        stub_routes(page, "missing")
+        page.route(re.compile(r"wss?://.*"), lambda r: r.abort())
+        page.goto(BASE)
+        page.wait_for_function("document.querySelector('#answer').textContent.length > 20", timeout=20000)
+        top = page.evaluate("document.querySelector('#fan').getBoundingClientRect().top")
+        check(f"{w}px: the fan starts within {limit}px of the top", top < limit, f"{top}px")
+        answer = page.inner_text("#answer")
+        check(
+            f"{w}px: the one-line answer is plain and says exploratory",
+            "Exploratory" in answer and "basis points of the money it traded" in answer,
+            answer,
+        )
+        weight = page.evaluate("getComputedStyle(document.querySelector('#answer')).fontWeight")
+        check(f"{w}px: the answer is not bold", int(weight) < 600, str(weight))
+        check(
+            f"{w}px: the slow-robot note is on the page",
+            "slow and simple" in page.inner_text("#scope"),
+        )
+        footer = page.inner_text("footer")
+        check(f"{w}px: the footer does not say nothing is stored", "nothing is stored" not in footer)
+        ctx.close()
+
+
 def missing_and_down(browser: Browser) -> None:
     for mode, words in [("missing", "does not exist yet"), ("down", "could not be reached")]:
         ctx = browser.new_context(viewport={"width": 1280, "height": 900})
@@ -255,6 +282,15 @@ def live_states(browser: Browser) -> None:
         "/Your session: [1-9]/.test(document.querySelector('#status').textContent)", timeout=60000
     )
     check("live: first fill arrives and the status counts it", True)
+    page.locator("#fan").focus()
+    page.keyboard.press("ArrowRight")
+    few = page.inner_text("#fan-readout")
+    check(
+        "live: no average is claimed from a handful of fills",
+        "too few" in few or "from ten" in few or "only" in few,
+        few,
+    )
+    page.keyboard.press("Escape")
     shot(page, "t-live-first.png")
     page.locator("#fan").focus()
     page.keyboard.press("ArrowRight")
@@ -346,6 +382,7 @@ def main() -> None:
         browser = pw.chromium.launch()
         steps = [
             numbers_match,
+            first_screen,
             missing_and_down,
             old_browser,
             blocked_stream,

@@ -106,3 +106,19 @@ export function verdictHtml(record, summary) {
   const counted = `${summary.sessions_counted} of ${summary.sessions} sessions count, on ${summary.days} days.`;
   return `<p><strong>No verdict yet.</strong> The study prints its verdict on 15 January 2027. This is the same sentence computed on what exists so far, and it will change. ${counted}</p><p class="interim">${summary.verdict_text}</p>`;
 }
+
+/** Parts of one trade (same side, kind and price, less than a second apart) as one row. */
+export function mergeParts(rows) {
+  const out = [];
+  for (const r of rows) {
+    const last = out.at(-1);
+    if (last && last.side === r.side && last.kind === r.kind && last.price === r.price && Math.abs(r.t_us - last.t_us) < 1e6) {
+      last.parts += 1;
+      last.total += Number(r.qty);
+      last.digits = Math.max(last.digits, decimalsOf(r.qty));
+    } else {
+      out.push({ ...r, parts: 1, total: Number(r.qty), digits: decimalsOf(r.qty) });
+    }
+  }
+  return out;
+}

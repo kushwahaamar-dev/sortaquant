@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sortaquant import rule, runfile
+from sortaquant import instrument_list, rule, runfile
 from sortaquant.stats import Estimate, holm, paired_estimate, ratio_estimate, t_quantile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -815,7 +815,7 @@ Moving the cap from 100 to 300 or 1,000 dollars changes how much the robot holds
 
 {plain_paragraph(grid, sens)}
 
-## How sure, and how much data
+{who_section(grid)}## How sure, and how much data
 
 Every interval above uses {chunks} stretches, {chunks / 6:.1f} hours in all, from one holiday. The study will use days, and its rule asks for at least {rule.MIN_DAYS} of them before it says anything but "can't tell". The plain maker's result per stretch ran from {min(stretch_bp):+.1f} to {max(stretch_bp):+.1f} bp, and {sum(b > 0 for b in stretch_bp)} of {len(stretch_bp)} stretches were above zero. This tape cannot say how the result moves from one day to the next, so it cannot say how long the study needs. {power_sentence()}
 
@@ -862,6 +862,10 @@ On this tape a small passive maker on Binance.US lost money under every strategy
     uv run python scripts/audit_fills.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz'
     uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes {gaps["minutes"]}
     uv run python scripts/power.py
+    uv run python scripts/concentration.py
+    uv run python scripts/tape_notes.py FOLDER_WITH_THREE_HOURS_OF_TAPE   (writes docs/what-the-tape-says.md and docs/tape-notes.json)
+    uv run python scripts/coverage_wander.py
+    uv run python scripts/make_site_record.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks}
     uv run python scripts/render_exploratory.py
 """
     return {
@@ -891,6 +895,50 @@ def plain_paragraph(grid: JsonDict, sens: JsonDict) -> str:
         "It is not a result about makers who keep still, skew their quotes or hold more. The January numbers use the lowest volume tier and no BNB discount, "
         "which is the highest fee a new account would pay: the notice lists lower fees at higher volume, which this study does not model."
     )
+
+
+def who_section(grid: JsonDict) -> str:
+    """What the headline number is about: how late the tape is, how the leader's lead compares, how few pairs
+    make the fills, what a fill is, and the one fee class that is free."""
+    notes = load("tape-notes.json")
+    conc = load("concentration.json")
+    site = json.loads((ROOT / "site/example/exploratory.json").read_text())
+    name = name_of("plain", "strict", 100, "free")
+    chunks = grid["chunks"][name]
+    fills = sum(c["maker"]["n"] for c in chunks)
+    through = sum(c["maker"]["through"] for c in chunks)
+    traded = sum(c["maker"]["notional"] for c in chunks)
+    stable = {symbol for symbol, _, fee_class in instrument_list() if fee_class == "stablecoin"}
+    keys = grid["pair_keys"]
+    net = n = notional = 0.0
+    for chunk in grid["pairs"][name]:
+        for symbol, row in chunk.items():
+            if symbol in stable:
+                net += row[keys.index("net")]
+                n += row[keys.index("maker_n")]
+                notional += row[keys.index("maker_notional")]
+    stable_text = (
+        f"The stablecoin pairs ({', '.join(sorted(stable))}) are the one class that stays free under the January "
+        f"fees. On this tape they had {int(n):,} fills and {notional:,.0f} dollars traded, and made "
+        f"{1e4 * net / notional:+.2f} bp ({net:+.3f} dollars). They are too small a part of the pooled number to "
+        "show in it."
+        if notional
+        else "The stablecoin pairs had no fills."
+    )
+    return f"""## Who this robot is
+
+The result is about a slow, naive maker, and four facts about the tape and the robot say how slow.
+
+* The tape is late. The trade messages reach this Mac a median of {notes["delay_median_ms_us"]:.0f} ms after the exchange stamped them on Binance.US ({notes["delay_p95_ms_us"]:.0f} ms at the 95th percentile, `docs/what-the-tape-says.md`). So the robot's view of the book is that old before it decides anything, and the order delay comes on top. {100 * through / fills:.0f}% of its fills are by a trade that printed through the order's price. The 10 ms row of the delay table is therefore not a fast maker: it still sees prices that are {notes["delay_median_ms_us"]:.0f} ms old.
+* The leader cannot help by construction. On the tape the median pair is level with the leader (at most {notes["follow_median_ms_max"]:.0f} ms behind at the median) and in one case in ten it is {notes["follow_p90_ms_min"]:.0f} to {notes["follow_p90_ms_max"]:.0f} ms behind. The robot needs 100 ms to cancel. A result of "no difference from plain" for `leader` says that a robot this slow cannot use a lead this short. It does not say the leader is useless.
+* The fills are in few pairs. {100 * conc["btc_fill_share"]:.0f}% of the plain maker's fills are in BTCUSDT and BTCUSD, which are one market quoted two ways, and {100 * conc["top3_fill_share"]:.0f}% are in the top three pairs ({", ".join(conc["top3"])}). The pooled figure is {conc["pooled_bp"]:+.2f} bp; without the Bitcoin pairs it is {conc["pooled_without_btc_bp"]:+.2f} bp and without the Bitcoin and Ethereum pairs {conc["pooled_without_btc_eth_bp"]:+.2f} bp (`docs/concentration.json`). "All pairs together" mostly means Bitcoin, and the other pairs did worse, not better.
+* A fill is a piece of a trade. The {fills:,} fills are {site["all"]["bursts"]:,} bursts (fills of one pair and side less than a millisecond apart), and the average fill is {traded / fills:.1f} dollars on an order of 50. The robot also sends only a fraction of the new orders it would like to, because of the account's limit, so each pair is quoted part of the time, and which pair gets the orders depends on which of them asks first.
+
+{stable_text}
+
+The January fee table in this document is the lowest volume tier. The Binance.US notice has lower rates at higher volume in a chart that was not transcribed here, so no sensitivity to those tiers was run. A real account trading what this robot trades would not stay at the lowest tier, so the January numbers are a ceiling on the fees and not a likely figure.
+
+"""
 
 
 def top_share(grid: JsonDict) -> str:

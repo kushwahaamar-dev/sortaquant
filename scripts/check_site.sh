@@ -6,5 +6,5 @@ cd "$(dirname "$0")/.."
 scripts/build_site.sh >/dev/null
 tape="$(mktemp -d)/tape.json"
 uv run python site/tests/make_tape.py "$tape"
-node --test site/tests/stats.test.mjs
+node --test site/tests/stats.test.mjs site/tests/ui.test.mjs
 SQ_TAPE="$tape" node --test site/tests/engine_equal.test.mjs

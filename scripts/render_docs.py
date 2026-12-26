@@ -79,6 +79,28 @@ def fee_rows() -> str:
     )
 
 
+def wander_table() -> str:
+    cells = load("coverage-wander.json")["cells"]
+    rows = []
+    for method, label in (("t", "plain t interval"), ("t_allow", "the rule's interval")):
+        for phi in (0.3, 0.5, 0.7):
+            picked = {c["days"]: c for c in cells if (c["method"], c["phi"]) == (method, phi)}
+            rows.append(
+                [label, f"{phi:.1f}"]
+                + [
+                    f"{100 * picked[d]['covered']:.1f}% held, {100 * picked[d]['too_low']:.1f}% too low, "
+                    f"{100 * picked[d]['too_high']:.1f}% too high"
+                    for d in (10, 21)
+                ]
+            )
+    return table(["interval", "carry-over", "10 days", "21 days"], rows)
+
+
+def lag1(xs: list[float]) -> float:
+    a = [x - sum(xs) / len(xs) for x in xs]
+    return sum(u * v for u, v in zip(a, a[1:], strict=False)) / sum(u * u for u in a)
+
+
 def mde(power: dict[str, Any], days: int) -> str:
     """The smallest edge shown at 80% power when days wander by 1 bp."""
     return next(f"{r['mde_bp']:.2f}" for r in power["mde"] if r["drift_sd_bp"] == 1.0 and r["days"] == days)
@@ -107,7 +129,30 @@ def values() -> dict[str, str]:
     from_27 = rule.sessions_from("2026-12-27")
     late_days = len({start // 86_400_000_000 for start in config})
     size = re.search(r"wrote \S+ \(([\d.]+) MB\)", (ROOT / "docs/examples/live.txt").read_text())
+    notes = load("tape-notes.json")
+    conc = load("concentration.json")
+    wander = load("coverage-wander.json")
+    site = json.loads((ROOT / "site/example/exploratory.json").read_text())
+    rule_cells = [c for c in wander["cells"] if c["method"] == "t_allow"]
     out = {
+        "tape_delay_ms": f"{5 * round(notes['delay_median_ms_us'] / 5)}",
+        "follow_median_max": f"{notes['follow_median_ms_max']:.0f}",
+        "follow_p90_min": f"{notes['follow_p90_ms_min']:.0f}",
+        "follow_p90_max": f"{notes['follow_p90_ms_max']:.0f}",
+        "btc_share": f"{100 * conc['btc_fill_share']:.0f}",
+        "top3_share": f"{100 * conc['top3_fill_share']:.0f}",
+        "pooled_bp": f"{conc['pooled_bp']:+.2f}",
+        "without_btc": f"{conc['pooled_without_btc_bp']:+.2f}",
+        "without_btc_eth": f"{conc['pooled_without_btc_eth_bp']:+.2f}",
+        "wander_sd": f"{wander['drift_sd_bp']:g}",
+        "noise_sd": f"{wander['noise_sd_bp']:g}",
+        "wander_reps": f"{wander['cells'][0]['reps']:,}",
+        "wander_table": wander_table(),
+        "wander_low": f"{100 * min(c['covered'] for c in rule_cells if c['phi'] >= 0.7):.0f}",
+        "wander_mid": f"{100 * max(c['covered'] for c in rule_cells if c['phi'] == 0.5):.0f}",
+        "chunk_lag1": f"{lag1(chunk_bp):.2f}",
+        "exploratory_bursts": f"{site['all']['bursts']:,}",
+        "avg_fill": f"{sum(c['traded_quote'] for c in expl['chunks']) / sum(c['maker_fills'] for c in expl['chunks']):.1f}",
         "latest_tag": dt.date.fromisoformat(rule.LATEST_TAG_DAY).strftime("%-d %B %Y"),
         "late_days": str(late_days),
         "late_margin": str(late_days - rule.MIN_DAYS),

@@ -1,0 +1,9 @@
+{
+ "delay_median_ms_us": 83.0130615234375,
+ "delay_p95_ms_us": 157.604736328125,
+ "delay_median_ms_com": 84.964111328125,
+ "delay_p95_ms_com": 164.19495849609376,
+ "follow_median_ms_max": 2.917888,
+ "follow_p90_ms_min": 16.350464000000002,
+ "follow_p90_ms_max": 98.846976
+}

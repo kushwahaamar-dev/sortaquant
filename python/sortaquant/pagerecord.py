@@ -31,7 +31,9 @@ class Units(Protocol):
 
     days: list[str]
 
-    def series(self, name: str, pair: str | None = None) -> tuple[Floats, Floats] | None: ...
+    def series(
+        self, name: str, pair: str | None = None, skip: tuple[str, ...] = ()
+    ) -> tuple[Floats, Floats] | None: ...
 
     def pairs(self, name: str) -> list[str]: ...
 
@@ -51,9 +53,13 @@ class Stretches:
                     traded[row["pair"]] += float(row["price"]) * float(row["qty"])
             self._traded.append(traded)
 
-    def series(self, name: str, pair: str | None = None) -> tuple[Floats, Floats] | None:
+    def series(
+        self, name: str, pair: str | None = None, skip: tuple[str, ...] = ()
+    ) -> tuple[Floats, Floats] | None:
         def pick(book: list[dict[str, float]]) -> Floats:
-            return np.array([sum(v for k, v in b.items() if pair in (None, k)) for b in book])
+            return np.array(
+                [sum(v for k, v in b.items() if pair in (None, k) and not k.startswith(skip)) for b in book]
+            )
 
         return pick(self._net), pick(self._traded)
 

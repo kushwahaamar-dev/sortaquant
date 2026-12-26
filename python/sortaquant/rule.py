@@ -69,7 +69,7 @@ SCOPE = (
     f"{len(SESSION_HOURS_UTC)} sessions of {SESSION_MINUTES} minutes a day (at {_TIMES} UTC, about {_SHARE}% "
     "of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow "
     "maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are "
-    "already late when they arrive (about 80 milliseconds on the tape recorded on one Mac; the runner's "
+    "already late when they arrive (about 85 milliseconds on the tape recorded on one Mac; the runner's "
     "delay is not measured), so it says nothing about a fast maker."
 )
 

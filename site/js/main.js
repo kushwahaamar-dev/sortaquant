@@ -2,7 +2,7 @@ import { Fan, HORIZON_LABELS, MIN_AVERAGE, ROUGH_BELOW } from './fan.js';
 import { Feed, nowUs } from './live.js';
 import { fanFill, loadExample, loadExploratory, loadResults, waitFor } from './record.js';
 import { Robot, gapLine, isBuilt, loadEngine, messageLine } from './robot.js';
-import { answerText, ago, dateText, decimalsOf, dollars, plain, price, recordRows, seconds, signed, verdictHtml } from './ui.js';
+import { answerText, ago, dateText, decimalsOf, dollars, mergeParts, plain, price, recordRows, seconds, signed, verdictHtml } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -418,22 +418,6 @@ function renderAccount() {
   $('result-note').textContent =
     (touch === null ? 'This is the strict rule, the cautious end of the range. The touch rule, which gives the best case, is not built into the engine yet. ' : 'Strict rule at one end, touch rule at the other. ') +
     'In cents of paper money, after fees, counting what is still held as if sold at once. Fills so far: ' + `${snap.maker_fills}, sell-offs: ${snap.unwind_fills}.`;
-}
-
-/** Parts of one trade (same side, kind and price, less than a second apart) as one row. */
-function mergeParts(rows) {
-  const out = [];
-  for (const r of rows) {
-    const last = out.at(-1);
-    if (last && last.side === r.side && last.kind === r.kind && last.price === r.price && Math.abs(r.t_us - last.t_us) < 1e6) {
-      last.parts += 1;
-      last.total += Number(r.qty);
-      last.digits = Math.max(last.digits, decimalsOf(r.qty));
-    } else {
-      out.push({ ...r, parts: 1, total: Number(r.qty), digits: decimalsOf(r.qty) });
-    }
-  }
-  return out;
 }
 
 function renderFills() {

@@ -6,7 +6,7 @@ from typing import Any
 import jsonschema
 from fakes import START_US, make_run
 from referencing import Registry, Resource
-from sortaquant import Fleet, generate_test_tape
+from sortaquant import Fleet, generate_test_tape, pagerecord, rule
 from sortaquant.runfile import HEADLINE, build_run, matrix, split_buildable
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +27,21 @@ def test_readme_and_study_are_what_the_templates_and_the_numbers_give() -> None:
         assert (ROOT / target).read_text() == renderer.render((ROOT / source).read_text(), values), (
             f"{target} is out of date: run scripts/render_docs.py"
         )
+
+
+def test_the_delay_the_text_quotes_is_the_one_the_tape_notes_measured() -> None:
+    notes = json.loads((ROOT / "docs" / "tape-notes.json").read_text())
+    quoted = 5 * round(notes["delay_median_ms_us"] / 5)
+    assert f"about {quoted} milliseconds on the tape" in rule.SCOPE
+    assert f"already about {quoted} milliseconds old" in (ROOT / "site/index.html").read_text()
+
+
+def test_the_exploratory_record_the_page_ships_has_the_shape_of_the_results_branch_record() -> None:
+    shipped = json.loads((ROOT / "site/example/exploratory.json").read_text())
+    assert shipped["format"] == pagerecord.FORMAT and shipped["kind"] == "exploratory"
+    assert {"sessions", "units", "all", "pairs", "fills"} <= set(shipped)
+    assert all({"symbol", "fills", "bursts", "estimate", "result"} <= set(p) for p in shipped["pairs"])
+    assert all("t_us" in f and len(f["markout_own_bp"]) == 5 for rows in shipped["fills"].values() for f in rows)
 
 
 def test_the_captured_output_shows_the_four_commands_and_a_passing_check() -> None:
