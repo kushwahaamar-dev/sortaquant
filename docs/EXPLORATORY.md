@@ -1,6 +1,6 @@
 # Exploratory results
 
-Everything here is development data. The recorder has run on one machine since 10:22 UTC on 25 December, which was Christmas Day in most of the world. This document uses the part of that tape in 109 full stretches of 10 minutes (18.2 hours), from 10:22 UTC on 25 December to 04:32 UTC on 26 December: 43,387,215 messages from Binance.US and Binance.com (663 per second). The code, the rule and this document were all written with these numbers in view, so none of it is a test. The confirmatory sessions are a different sample and have not started.
+Everything here is development data. The recorder has run on one machine since 10:22 UTC on 25 December, which was Christmas Day in most of the world. This document uses the part of that tape in 123 full stretches of 10 minutes (20.5 hours), from 10:22 UTC on 25 December to 06:52 UTC on 26 December: 46,784,989 messages from Binance.US and Binance.com (634 per second). The code, the rule and this document were all written with these numbers in view, so none of it is a test. The confirmatory sessions are a different sample and have not started.
 
 Each stretch is replayed as its own session with the engine, starting with nothing in hand. A result is the paper money earned after fees, after selling off what the robot holds as a taker, and with what it still holds at the end sold into the visible book, divided by the money it traded as a maker, in basis points (one basis point is a hundredth of a percent). USD, USDT and USDC count as the same dollar. The interval is the study's own (Student's t with a widening for carry-over from one unit to the next), with the 10-minute stretch as the unit. The study's unit is the day. Stretches from one day share one market, so these intervals are too narrow by an amount nobody can measure from this tape.
 
@@ -8,9 +8,9 @@ Charts: [exploratory-configurations.svg](exploratory-configurations.svg), [explo
 
 ## What makes money
 
-Nothing did. Of the 90 configurations (5 strategies, 3 queue rules, 3 delays, 2 fee tables), 0 have a positive pooled result and 0 have an interval entirely above zero. 90 have an interval entirely below zero. The best of them is `leader-touch-10ms-free` at -2.04 (-2.23 to -1.84) bp, which is a loss, and it is the best of 90 looks, so the choosing flatters it.
+Nothing did. Of the 90 configurations (5 strategies, 3 queue rules, 3 delays, 2 fee tables), 0 have a positive pooled result and 0 have an interval entirely above zero. 90 have an interval entirely below zero. The best of them is `leader-touch-10ms-free` at -2.02 (-2.20 to -1.84) bp, which is a loss, and it is the best of 90 looks, so the choosing flatters it.
 
-The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made -2.47 (-2.76 to -2.18) bp on 44,718 fills. The same maker under the January 2027 fees made -18.33 (-19.32 to -17.33) bp. The most generous setting in the grid for the plain maker, with a 10 ms delay and the touch queue rule (nothing ahead of the order), made -2.07 (-2.27 to -1.87) bp.
+The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made -2.44 (-2.71 to -2.18) bp on 49,362 fills. The same maker under the January 2027 fees made -18.50 (-19.45 to -17.55) bp. The most generous setting in the grid for the plain maker, with a 10 ms delay and the touch queue rule (nothing ahead of the order), made -2.05 (-2.24 to -1.86) bp.
 
 ![Result of every strategy and queue rule](exploratory-configurations.svg)
 
@@ -18,21 +18,21 @@ The chart shows the 100 ms delay. Dots are the pooled result and the lines are 9
 
 | strategy, queue rule | fills | free making | January fees |
 | --- | --- | --- | --- |
-| plain, strict | 44,718 | -2.47 (-2.76 to -2.18) | -18.33 (-19.32 to -17.33) |
-| plain, pro rata | 50,551 | -2.42 (-2.69 to -2.14) | -19.65 (-20.62 to -18.68) |
-| plain, touch | 88,971 | -2.23 (-2.44 to -2.02) | -23.69 (-24.47 to -22.91) |
-| leader, strict | 39,515 | -2.52 (-2.79 to -2.26) | -19.00 (-20.12 to -17.89) |
-| leader, pro rata | 43,516 | -2.49 (-2.75 to -2.24) | -20.04 (-21.09 to -19.00) |
-| leader, touch | 74,423 | -2.24 (-2.44 to -2.05) | -24.11 (-24.90 to -23.31) |
-| brain, strict | 40,292 | -2.43 (-2.73 to -2.13) | -18.31 (-19.38 to -17.24) |
-| brain, pro rata | 45,493 | -2.38 (-2.65 to -2.11) | -19.93 (-20.98 to -18.88) |
-| brain, touch | 79,631 | -2.25 (-2.46 to -2.05) | -23.90 (-24.78 to -23.02) |
-| calm, strict | 42,711 | -2.44 (-2.71 to -2.17) | -16.72 (-17.75 to -15.70) |
-| calm, pro rata | 47,282 | -2.37 (-2.61 to -2.12) | -17.99 (-18.91 to -17.07) |
-| calm, touch | 81,695 | -2.21 (-2.38 to -2.04) | -21.93 (-22.68 to -21.18) |
-| coin, strict | 42,763 | -2.46 (-2.78 to -2.15) | -18.06 (-19.08 to -17.04) |
-| coin, pro rata | 48,038 | -2.43 (-2.73 to -2.13) | -19.67 (-20.71 to -18.62) |
-| coin, touch | 84,164 | -2.30 (-2.54 to -2.06) | -23.82 (-24.65 to -22.98) |
+| plain, strict | 49,362 | -2.44 (-2.71 to -2.18) | -18.50 (-19.45 to -17.55) |
+| plain, pro rata | 55,804 | -2.39 (-2.64 to -2.14) | -19.83 (-20.75 to -18.90) |
+| plain, touch | 98,475 | -2.20 (-2.39 to -2.00) | -23.87 (-24.63 to -23.10) |
+| leader, strict | 43,644 | -2.49 (-2.73 to -2.24) | -19.22 (-20.30 to -18.14) |
+| leader, pro rata | 48,157 | -2.46 (-2.69 to -2.22) | -20.26 (-21.29 to -19.23) |
+| leader, touch | 82,772 | -2.22 (-2.39 to -2.04) | -24.38 (-25.19 to -23.57) |
+| brain, strict | 44,531 | -2.39 (-2.66 to -2.11) | -18.47 (-19.48 to -17.45) |
+| brain, pro rata | 50,277 | -2.35 (-2.60 to -2.10) | -20.10 (-21.11 to -19.09) |
+| brain, touch | 88,283 | -2.22 (-2.41 to -2.03) | -24.09 (-24.95 to -23.24) |
+| calm, strict | 47,164 | -2.40 (-2.65 to -2.15) | -17.00 (-18.00 to -15.99) |
+| calm, pro rata | 52,301 | -2.32 (-2.55 to -2.10) | -18.29 (-19.20 to -17.38) |
+| calm, touch | 90,607 | -2.18 (-2.34 to -2.02) | -22.27 (-23.05 to -21.49) |
+| coin, strict | 47,005 | -2.43 (-2.72 to -2.14) | -18.32 (-19.31 to -17.33) |
+| coin, pro rata | 52,827 | -2.39 (-2.66 to -2.11) | -19.94 (-20.93 to -18.94) |
+| coin, touch | 92,852 | -2.25 (-2.47 to -2.02) | -24.01 (-24.84 to -23.19) |
 
 ### Delay
 
@@ -40,13 +40,13 @@ With free making and the strict rule, by delay of the order:
 
 | strategy | 10 ms | 100 ms | 500 ms |
 | --- | --- | --- | --- |
-| plain | -2.31 (-2.60 to -2.03), 38,775 fills | -2.47 (-2.76 to -2.18), 44,718 fills | -2.69 (-3.05 to -2.33), 43,279 fills |
-| leader | -2.32 (-2.60 to -2.03), 32,221 fills | -2.52 (-2.79 to -2.26), 39,515 fills | -2.81 (-3.16 to -2.45), 37,928 fills |
-| brain | -2.27 (-2.56 to -1.97), 34,766 fills | -2.43 (-2.73 to -2.13), 40,292 fills | -2.70 (-3.03 to -2.36), 38,788 fills |
-| calm | -2.25 (-2.50 to -2.00), 37,448 fills | -2.44 (-2.71 to -2.17), 42,711 fills | -2.59 (-2.88 to -2.30), 41,913 fills |
-| coin | -2.31 (-2.60 to -2.03), 36,733 fills | -2.46 (-2.78 to -2.15), 42,763 fills | -2.67 (-3.06 to -2.29), 41,080 fills |
+| plain | -2.28 (-2.54 to -2.02), 42,569 fills | -2.44 (-2.71 to -2.18), 49,362 fills | -2.63 (-2.96 to -2.30), 48,003 fills |
+| leader | -2.30 (-2.56 to -2.04), 35,436 fills | -2.49 (-2.73 to -2.24), 43,644 fills | -2.74 (-3.07 to -2.42), 42,393 fills |
+| brain | -2.23 (-2.50 to -1.96), 38,164 fills | -2.39 (-2.66 to -2.11), 44,531 fills | -2.65 (-2.96 to -2.34), 43,145 fills |
+| calm | -2.21 (-2.44 to -1.98), 41,072 fills | -2.40 (-2.65 to -2.15), 47,164 fills | -2.54 (-2.81 to -2.27), 46,376 fills |
+| coin | -2.28 (-2.54 to -2.02), 40,238 fills | -2.43 (-2.72 to -2.14), 47,005 fills | -2.61 (-2.97 to -2.26), 45,408 fills |
 
-For the plain maker the result per dollar traded is -2.31 bp at 10 ms, -2.47 at 100 ms and -2.69 at 500 ms, on 38,775, 44,718 and 43,279 fills. 0 ms is left out of the grid on purpose. On BTCUSD alone over one session (`scripts/explore.py delay`, 3.0 hours) the plain maker has 2,426 fills at 0 ms and 6,308 at 100 ms:
+For the plain maker the result per dollar traded is -2.28 bp at 10 ms, -2.44 at 100 ms and -2.63 at 500 ms, on 42,569, 49,362 and 48,003 fills. 0 ms is left out of the grid on purpose. On BTCUSD alone over one session (`scripts/explore.py delay`, 3.0 hours) the plain maker has 2,426 fills at 0 ms and 6,308 at 100 ms:
 
 | delay | strict: fills | strict: share by a price running through | strict: bp | touch: fills | touch: bp |
 | --- | --- | --- | --- | --- | --- |
@@ -61,24 +61,24 @@ The fills jump between 0 ms and 1 ms and change little after 10 ms. The likely c
 
 | plain, strict, 100 ms | paper dollars traded as maker | sold off as taker | fees paid | net | still held at the end of the stretches |
 | --- | --- | --- | --- | --- | --- |
-| free making | 677,499 | 146,731 (21.7%) | 29.35 | -167.22 | 51,737 |
-| January fees | 677,499 | 146,731 (21.7%) | 852.51 | -1,241.59 | 51,737 |
+| free making | 742,665 | 160,468 (21.6%) | 32.09 | -181.38 | 57,959 |
+| January fees | 742,665 | 160,468 (21.6%) | 943.40 | -1,373.85 | 57,959 |
 
-Of the 167.22 dollars the plain maker lost with free making, 29.35 (18%) was the taker fee on selling off and on closing the books. The rest is price moving against the fills and the half spread given up when selling off.
+Of the 181.38 dollars the plain maker lost with free making, 32.09 (18%) was the taker fee on selling off and on closing the books. The rest is price moving against the fills and the half spread given up when selling off.
 
 The markout of a fill is the move of the mid after it, in basis points, measured from the fill's own price and counted in the robot's favour. Averages over all fills, with 100 ms delay and free making:
 
 | after the fill | plain, strict | plain, pro rata | plain, touch |
 | --- | --- | --- | --- |
-| 0.1 s | -0.85 | -0.87 | -0.51 |
-| 1 s | -1.34 | -1.36 | -0.97 |
-| 5 s | -1.43 | -1.46 | -1.05 |
-| 30 s | -1.56 | -1.57 | -1.14 |
-| 5 min | -1.78 | -1.57 | -1.10 |
+| 0.1 s | -0.85 | -0.87 | -0.49 |
+| 1 s | -1.32 | -1.35 | -0.93 |
+| 5 s | -1.41 | -1.44 | -1.01 |
+| 30 s | -1.52 | -1.52 | -1.08 |
+| 5 min | -1.62 | -1.41 | -0.95 |
 
 ![Average markout after a fill](exploratory-markouts.svg)
 
-After the average fill of the plain maker (strict rule, 100 ms) the mid has moved 0.85 bp against it within 0.1 s and 1.34 bp within 1 s. After that it moves little more: 1.43 bp at 5 s, 1.78 bp at 5 minutes. Touch, which assumes nothing is ahead of the order, gets more fills and each one is a little less bad, but the markout is negative under all three rules at every horizon. The bars in the chart are 95% intervals over the stretches. The 5 minute column rests on fewer fills, because the last stretch has not yet run 5 minutes past its fills.
+After the average fill of the plain maker (strict rule, 100 ms) the mid has moved 0.85 bp against it within 0.1 s and 1.32 bp within 1 s. After that it moves little more: 1.41 bp at 5 s, 1.62 bp at 5 minutes. Touch, which assumes nothing is ahead of the order, gets more fills and each one is a little less bad, but the markout is negative under all three rules at every horizon. The bars in the chart are 95% intervals over the stretches. The 5 minute column rests on fewer fills, because the last stretch has not yet run 5 minutes past its fills.
 
 ## Pair by pair
 
@@ -86,44 +86,44 @@ Plain, strict rule, 100 ms, free making. The unit is the stretch, so a pair need
 
 | pair | fills | fills by a price running through the order | paper dollars traded | stretches with a fill | result in bp (95% interval) | after Holm over the pairs |
 | --- | --- | --- | --- | --- | --- | --- |
-| DOGEUSD | 23 | 91% | 525 | 18 | +6.23 (-8.64 to +21.10) | can't tell |
-| BNBUSD | 9 | 33% | 150 | 5 | +1.09 (-13.68 to +15.86) | can't tell |
-| XLMUSD | 18 | 100% | 620 | 13 | +0.57 (-10.79 to +11.93) | can't tell |
-| USDTUSD | 150 | 43% | 5,431 | 69 | -1.36 (-1.73 to -0.99) | below zero |
-| BTCUSDT | 16,365 | 90% | 264,307 | 109 | -1.99 (-2.10 to -1.87) | below zero |
+| DOGEUSD | 25 | 92% | 587 | 19 | +3.10 (-13.03 to +19.23) | can't tell |
+| BNBUSD | 9 | 33% | 150 | 5 | +1.09 (-13.66 to +15.83) | can't tell |
+| XLMUSD | 22 | 100% | 808 | 15 | -0.46 (-9.36 to +8.44) | can't tell |
+| USDTUSD | 157 | 41% | 5,631 | 72 | -1.38 (-1.75 to -1.02) | below zero |
+| BTCUSDT | 17,986 | 90% | 289,007 | 123 | -1.97 (-2.08 to -1.86) | below zero |
 | USDCUSDT | 10 | 60% | 405 | 10 | -1.99 (-2.28 to -1.69) | below zero |
-| BTCUSD | 14,733 | 96% | 204,501 | 109 | -2.04 (-2.23 to -1.85) | below zero |
-| ETHUSDT | 4,369 | 95% | 72,495 | 109 | -2.05 (-2.49 to -1.62) | below zero |
-| ZECUSDT | 1,384 | 82% | 16,410 | 109 | -2.99 (-5.36 to -0.63) | can't tell |
-| XRPUSDT | 1,885 | 77% | 25,415 | 107 | -2.99 (-4.17 to -1.82) | below zero |
-| ETHUSD | 1,563 | 98% | 18,603 | 107 | -3.22 (-4.78 to -1.66) | below zero |
-| XRPUSD | 915 | 79% | 13,324 | 104 | -3.89 (-5.88 to -1.89) | below zero |
-| ADAUSD | 175 | 92% | 5,672 | 77 | -4.17 (-7.57 to -0.76) | can't tell |
-| SOLUSD | 452 | 63% | 7,708 | 91 | -4.32 (-7.69 to -0.96) | can't tell |
-| SOLUSDT | 1,024 | 70% | 20,176 | 109 | -4.52 (-6.07 to -2.98) | below zero |
-| HBARUSDT | 103 | 92% | 2,251 | 51 | -4.79 (-9.27 to -0.30) | can't tell |
-| HYPEUSD | 18 | 100% | 809 | 17 | -5.16 (-18.40 to +8.08) | can't tell |
-| VETUSDT | 271 | 100% | 434 | 79 | -5.63 (-12.82 to +1.56) | can't tell |
-| PUMPUSDT | 754 | 98% | 5,464 | 93 | -6.97 (-10.59 to -3.34) | below zero |
-| DASHUSDT | 8 | 100% | 165 | 7 | -6.98 (-38.38 to +24.41) | can't tell |
-| ADAUSDT | 111 | 95% | 2,350 | 62 | -7.07 (-16.30 to +2.16) | can't tell |
-| LTCUSDT | 84 | 75% | 2,494 | 51 | -8.11 (-13.03 to -3.19) | below zero |
-| LINKUSD | 3 | 100% | 54 | 3 | -8.99 (-20.21 to +2.24) | can't tell |
-| BNBUSDT | 10 | 60% | 202 | 7 | -9.02 (-13.31 to -4.73) | below zero |
-| DOGEUSDT | 55 | 87% | 1,677 | 37 | -9.50 (-17.77 to -1.23) | can't tell |
-| BTCUSDC | 83 | 95% | 2,118 | 39 | -10.06 (-18.46 to -1.66) | can't tell |
-| HBARUSD | 26 | 100% | 1,011 | 16 | -12.35 (-22.34 to -2.36) | can't tell |
-| XLMUSDT | 14 | 100% | 335 | 11 | -12.73 (-30.05 to +4.59) | can't tell |
-| LINKUSDT | 23 | 100% | 513 | 19 | -14.34 (-23.75 to -4.93) | can't tell |
-| AVAXUSDT | 10 | 100% | 243 | 5 | -15.06 (-33.72 to +3.59) | can't tell |
-| ALGOUSDT | 24 | 100% | 368 | 20 | -15.56 (-30.30 to -0.83) | can't tell |
-| ZECUSD | 16 | 94% | 645 | 11 | -19.82 (-75.80 to +36.17) | can't tell |
-| AVAXUSD | 3 | 67% | 101 | 3 | -20.16 (-42.62 to +2.31) | can't tell |
-| SUIUSDT | 20 | 100% | 394 | 15 | -20.58 (-35.67 to -5.49) | can't tell |
-| SUIUSD | 6 | 17% | 75 | 3 | -24.08 (-27.17 to -20.99) | below zero |
+| ETHUSDT | 4,780 | 95% | 79,254 | 123 | -2.03 (-2.44 to -1.62) | below zero |
+| BTCUSD | 16,322 | 96% | 222,965 | 123 | -2.05 (-2.22 to -1.87) | below zero |
+| ZECUSDT | 1,499 | 81% | 17,867 | 122 | -2.92 (-5.12 to -0.72) | can't tell |
+| XRPUSDT | 2,036 | 77% | 27,323 | 121 | -2.98 (-4.09 to -1.87) | below zero |
+| ETHUSD | 1,778 | 98% | 21,151 | 121 | -3.00 (-4.39 to -1.61) | below zero |
+| XRPUSD | 1,040 | 80% | 14,789 | 117 | -3.77 (-5.60 to -1.95) | below zero |
+| SOLUSDT | 1,160 | 70% | 23,157 | 123 | -4.29 (-5.66 to -2.91) | below zero |
+| ADAUSD | 191 | 91% | 6,210 | 83 | -4.30 (-7.42 to -1.18) | can't tell |
+| SOLUSD | 511 | 66% | 8,891 | 105 | -4.32 (-7.27 to -1.37) | can't tell |
+| HYPEUSD | 18 | 100% | 809 | 17 | -5.16 (-18.38 to +8.05) | can't tell |
+| HBARUSDT | 155 | 94% | 2,858 | 63 | -5.50 (-9.75 to -1.24) | can't tell |
+| PUMPUSDT | 808 | 98% | 5,870 | 104 | -6.65 (-10.14 to -3.16) | below zero |
+| DASHUSDT | 8 | 100% | 165 | 7 | -6.98 (-38.32 to +24.35) | can't tell |
+| ADAUSDT | 119 | 96% | 2,596 | 69 | -7.36 (-15.83 to +1.12) | can't tell |
+| LTCUSDT | 97 | 78% | 2,815 | 58 | -7.93 (-12.35 to -3.51) | below zero |
+| VETUSDT | 296 | 99% | 496 | 87 | -8.65 (-17.16 to -0.14) | can't tell |
+| BNBUSDT | 10 | 60% | 202 | 7 | -9.02 (-13.30 to -4.73) | below zero |
+| LINKUSD | 4 | 100% | 55 | 4 | -9.07 (-19.94 to +1.80) | can't tell |
+| BTCUSDC | 92 | 96% | 2,371 | 45 | -9.22 (-16.90 to -1.54) | can't tell |
+| HBARUSD | 30 | 100% | 1,174 | 20 | -9.27 (-19.82 to +1.28) | can't tell |
+| DOGEUSDT | 64 | 84% | 1,907 | 44 | -9.64 (-17.09 to -2.19) | can't tell |
+| ALGOUSDT | 32 | 100% | 462 | 25 | -10.47 (-27.68 to +6.74) | can't tell |
+| XLMUSDT | 15 | 100% | 337 | 12 | -12.70 (-29.91 to +4.52) | can't tell |
+| LINKUSDT | 27 | 100% | 601 | 22 | -12.78 (-21.70 to -3.86) | can't tell |
+| SUIUSDT | 21 | 100% | 444 | 16 | -13.81 (-35.68 to +8.05) | can't tell |
+| AVAXUSDT | 11 | 100% | 288 | 6 | -14.31 (-29.78 to +1.17) | can't tell |
+| ZECUSD | 18 | 94% | 743 | 13 | -15.70 (-65.57 to +34.17) | can't tell |
+| AVAXUSD | 4 | 75% | 151 | 4 | -18.78 (-34.15 to -3.41) | can't tell |
+| SUIUSD | 6 | 17% | 75 | 3 | -24.08 (-27.16 to -21.00) | below zero |
 | USDCUSD | 1 | 100% | 50 | 1 | too few fills | can't tell |
 
-3 of 35 pairs have a positive point estimate. After correction, 0 are above zero and 13 are below. 1 pair had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills most intervals are too wide to say anything, and the pairs with a positive estimate have between 9 and 23 fills in 18.2 hours. A fill is one matched trade message, so an order that fills in small pieces counts several times. The study will leave out pairs that were filled on fewer than 8 days instead of testing them.
+2 of 35 pairs have a positive point estimate. After correction, 0 are above zero and 13 are below. 1 pair had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills most intervals are too wide to say anything, and the pairs with a positive estimate have between 9 and 25 fills in 20.5 hours. A fill is one matched trade message, so an order that fills in small pieces counts several times. The study will leave out pairs that were filled on fewer than 8 days instead of testing them.
 
 ## Does the leader or the brain add anything
 
@@ -131,13 +131,13 @@ The two controls are only fair if they quote about as much as the brain does. `c
 
 | strategy | share of time a side has a quote out |
 | --- | --- |
-| calm, range at most 2 bp over 10 s | 35% |
-| calm, range at most 5 bp over 10 s | 49% |
-| calm, range at most 10 bp over 10 s | 51% |
-| calm, range at most 20 bp over 10 s | 51% |
-| calm, range at most 40 bp over 10 s | 51% |
-| plain | 52% |
-| brain | 47% |
+| calm, range at most 2 bp over 10 s | 36% |
+| calm, range at most 5 bp over 10 s | 50% |
+| calm, range at most 10 bp over 10 s | 52% |
+| calm, range at most 20 bp over 10 s | 52% |
+| calm, range at most 40 bp over 10 s | 52% |
+| plain | 53% |
+| brain | 48% |
 
 The range threshold of 5 bp is the candidate closest to the brain's share, and `coin_share` is 0.91, the brain's share divided by the plain maker's. Both were set from this same tape, for the share of time only and not for the result. The study matrix (`sortaquant.runfile.matrix`) uses the same two values.
 
@@ -145,43 +145,56 @@ Same stretches, strict rule, 100 ms, free making. Each line is a paired differen
 
 | strict queue rule, 100 ms, free making | difference in bp (95% interval) | after Holm over the four |
 | --- | --- | --- |
-| leader minus plain | -0.06 (-0.19 to +0.08) | can't tell |
-| brain minus plain | +0.04 (-0.10 to +0.17) | can't tell |
-| brain minus calm | +0.01 (-0.15 to +0.17) | can't tell |
-| brain minus coin | +0.03 (-0.13 to +0.20) | can't tell |
+| leader minus plain | -0.05 (-0.17 to +0.08) | can't tell |
+| brain minus plain | +0.05 (-0.07 to +0.18) | can't tell |
+| brain minus calm | +0.01 (-0.14 to +0.16) | can't tell |
+| brain minus coin | +0.04 (-0.11 to +0.19) | can't tell |
 
 The share of time each strategy had a quote out and the share of time the feed counted as stale:
 
 | strategy | share of time a side has a quote out | share of time the depth feed was stale |
 | --- | --- | --- |
-| plain | 52% | 0.3% |
-| leader | 50% | 0.3% |
-| brain | 47% | 0.3% |
-| calm | 49% | 0.3% |
-| coin | 48% | 0.3% |
+| plain | 53% | 0.3% |
+| leader | 51% | 0.3% |
+| brain | 48% | 0.3% |
+| calm | 50% | 0.3% |
+| coin | 49% | 0.3% |
 
-`leader` moves a quote when the leading price has gone past it, with a tolerance of 0 bp. That setting was fixed before this run and is the study's. It has 39,515 fills against 44,718 for `plain`, and its result per dollar traded is -2.52 (-2.79 to -2.26) bp against -2.47 (-2.76 to -2.18) bp for `plain`. The tolerances 0.5, 1 and 2 bp were run afterwards as a sensitivity check and are in the table below; none of them was chosen from.
+`leader` moves a quote when the leading price has gone past it, with a tolerance of 0 bp. That setting was fixed before this run and is the study's. It has 43,644 fills against 49,362 for `plain`, and its result per dollar traded is -2.49 (-2.73 to -2.24) bp against -2.44 (-2.71 to -2.18) bp for `plain`. The tolerances 0.5, 1 and 2 bp were run afterwards as a sensitivity check and are in the table below; none of them was chosen from.
 
 | strict rule, 100 ms, free making | fills | new orders per second | result in bp (95% interval) | dollars still held at the ends of the stretches |
 | --- | --- | --- | --- | --- |
-| plain, the study's settings | 44,718 | 10 | -2.47 (-2.76 to -2.18) | 51,737 |
-| plain, cap 300 dollars instead of 100 | 49,536 | 10 | -2.55 (-3.16 to -1.93) | 102,842 |
-| plain, cap 1,000 dollars | 50,693 | 10 | -2.57 (-3.28 to -1.86) | 146,464 |
-| plain, no limit on new orders | 100,127 | 56 | -2.45 (-2.65 to -2.26) | 62,051 |
-| leader, tolerance 0 bp (the study's) | 39,515 | 10 | -2.52 (-2.79 to -2.26) | 50,725 |
-| leader, tolerance 0.5 bp | 43,740 | 10 | -2.41 (-2.68 to -2.13) | 50,944 |
-| leader, tolerance 1 bp | 44,454 | 10 | -2.40 (-2.67 to -2.13) | 50,931 |
-| leader, tolerance 2 bp | 44,623 | 10 | -2.43 (-2.72 to -2.14) | 51,274 |
+| plain, the study's settings | 49,362 | 10 | -2.44 (-2.71 to -2.18) | 57,959 |
+| plain, cap 300 dollars instead of 100 | 54,797 | 10 | -2.50 (-3.06 to -1.94) | 117,024 |
+| plain, cap 1,000 dollars | 56,082 | 10 | -2.51 (-3.16 to -1.86) | 166,814 |
+| plain, no limit on new orders | 106,937 | 53 | -2.43 (-2.61 to -2.25) | 69,437 |
+| leader, tolerance 0 bp (the study's) | 43,644 | 10 | -2.49 (-2.73 to -2.24) | 56,522 |
+| leader, tolerance 0.5 bp | 48,240 | 10 | -2.39 (-2.64 to -2.14) | 57,100 |
+| leader, tolerance 1 bp | 49,093 | 10 | -2.38 (-2.63 to -2.14) | 56,856 |
+| leader, tolerance 2 bp | 49,299 | 10 | -2.41 (-2.67 to -2.15) | 57,040 |
 
 Moving the cap from 100 to 300 or 1,000 dollars changes how much the robot holds when a stretch ends, which is marked at the last mid price, so those rows partly measure the drift of a held position and are not new tests. The row without the order limit shows what the limit does to the plain maker. The brain's gates were all left switched off after its own tests (see `docs/brain-results.md`), so `brain` is `plain` after a warm-up of 60 seconds in each stretch, and the numbers say so: its difference from `plain` is zero within noise.
 
 ## What the plain maker is
 
-The plain maker moves its quote whenever the best price moves, and it is held to Binance.US's limit of 100 new orders per 10 seconds and 200,000 per day, shared by all its pairs. Without the limit it would send 56 new orders a second on this tape, 37 per fill. With it, it sends 10 a second, 14 per fill. 91% of its fills are by a trade that printed through the order's price after the best price had moved away, inside the 100 ms the cancel takes to arrive. Those are quotes the robot was slow to move, and where the order sat in the queue matters little for them. A fill here is one matched trade message, so one order can fill in several pieces. So the result is about a robot that follows the touch, with orders of 50 dollars, a cap of 100 dollars (two same-side fills reach it, and then everything is sold off as a taker), and a 100 ms delay. It is not a result about makers who keep still, skew their quotes or hold more. The January numbers use the lowest volume tier and no BNB discount, which is the highest fee a new account would pay: the notice lists lower fees at higher volume, which this study does not model.
+The plain maker moves its quote whenever the best price moves, and it is held to Binance.US's limit of 100 new orders per 10 seconds and 200,000 per day, shared by all its pairs. Without the limit it would send 53 new orders a second on this tape, 37 per fill. With it, it sends 10 a second, 15 per fill. 91% of its fills are by a trade that printed through the order's price after the best price had moved away, inside the 100 ms the cancel takes to arrive. Those are quotes the robot was slow to move, and where the order sat in the queue matters little for them. A fill here is one matched trade message, so one order can fill in several pieces. So the result is about a robot that follows the touch, with orders of 50 dollars, a cap of 100 dollars (two same-side fills reach it, and then everything is sold off as a taker), and a 100 ms delay. It is not a result about makers who keep still, skew their quotes or hold more. The January numbers use the lowest volume tier and no BNB discount, which is the highest fee a new account would pay: the notice lists lower fees at higher volume, which this study does not model.
+
+## Who this robot is
+
+The result is about a slow, naive maker, and four facts about the tape and the robot say how slow.
+
+* The tape is late. The trade messages reach this Mac a median of 83 ms after the exchange stamped them on Binance.US (158 ms at the 95th percentile, `docs/what-the-tape-says.md`). So the robot's view of the book is that old before it decides anything, and the order delay comes on top. 91% of its fills are by a trade that printed through the order's price. The 10 ms row of the delay table is therefore not a fast maker: it still sees prices that are 83 ms old.
+* The leader cannot help by construction. On the tape the median pair is level with the leader (at most 3 ms behind at the median) and in one case in ten it is 16 to 99 ms behind. The robot needs 100 ms to cancel. A result of "no difference from plain" for `leader` says that a robot this slow cannot use a lead this short. It does not say the leader is useless.
+* The fills are in few pairs. 70% of the plain maker's fills are in BTCUSDT and BTCUSD, which are one market quoted two ways, and 79% are in the top three pairs (BTCUSDT, BTCUSD, ETHUSDT). The pooled figure is -2.44 bp; without the Bitcoin pairs it is -3.35 bp and without the Bitcoin and Ethereum pairs -4.23 bp (`docs/concentration.json`). "All pairs together" mostly means Bitcoin, and the other pairs did worse, not better.
+* A fill is a piece of a trade. The 49,362 fills are 28,554 bursts (fills of one pair and side less than a millisecond apart), and the average fill is 15.0 dollars on an order of 50. The account's order limit lets the robot send 19% of the new orders it would like to (9.9 a second against 53.3), so each pair is quoted part of the time, and which pair gets the orders depends on which of them asks first.
+
+The stablecoin pairs (USDCUSD, USDCUSDT, USDTUSD) are the one class that stays free under the January fees. On this tape they had 168 fills and 6,086 dollars traded, and made -1.43 bp (-0.870 dollars) with the 2 bp taker fee of today. With no fee on selling off, which is the January schedule for them, the same fills come to -0.84 bp (-0.513 dollars; added back from the unwind volume, so approximate). That is too few fills to say anything, and far too small a part of the pooled number to show in it.
+
+The January fee table in this document is the lowest volume tier. The Binance.US notice has lower rates at higher volume in a chart that was not transcribed here, so no sensitivity to those tiers was run. A real account trading what this robot trades would not stay at the lowest tier, so the January numbers are a ceiling on the fees and not a likely figure.
 
 ## How sure, and how much data
 
-Every interval above uses 109 stretches, 18.2 hours in all, from one holiday. The study will use days, and its rule asks for at least 10 of them before it says anything but "can't tell". The plain maker's result per stretch ran from -10.2 to -1.1 bp, and 0 of 109 stretches were above zero. This tape cannot say how the result moves from one day to the next, so it cannot say how long the study needs. If the edge wanders from one day to the next by 1 bp, a run of 19 days would show an edge of 1.05 bp or more as a clear yes 80% of the time, and 5 days would need 2.05 bp (`docs/power.json`). The wander itself is not known.
+Every interval above uses 123 stretches, 20.5 hours in all, from one holiday. The study will use days, and its rule asks for at least 10 of them before it says anything but "can't tell". The plain maker's result per stretch ran from -10.2 to -1.1 bp, and 0 of 123 stretches were above zero. This tape cannot say how the result moves from one day to the next, so it cannot say how long the study needs. If the edge wanders from one day to the next by 1 bp, a run of 19 days would show an edge of 1.05 bp or more as a clear yes 80% of the time, and 5 days would need 2.05 bp (`docs/power.json`). The wander itself is not known.
 
 Pairs differ most in how often they fill at all: the 10 busiest pairs hold 97% of the fills.
 
@@ -261,7 +274,7 @@ With a 100 ms delay the engine's markouts are 0.16 bp below the arithmetic, whic
 
 ### Twenty fills followed through the raw tape
 
-`scripts/audit_fills.py` draws 20 maker fills at random (seed 20261225) from the headline configuration over the whole tape. For each it reads the raw lines of the pair and checks, without engine code, that there was a trade of the right side, at or through the order's price, big enough, at the fill's receive time; that the order's price was the best price on its side in the minute before; and that the mid the raw book shows 0.1, 1 and 5 seconds later gives the markout the engine reports (to within 0.5 bp). 20 of 20 passed. In 20 of the 20 the trade printed at a different price from the order's, always on the order's side of it: a price that ran through the quote. The median age of the last book message at a fill was 0 ms and the oldest was 78 ms.
+`scripts/audit_fills.py` draws 20 maker fills at random (seed 20261225) from the headline configuration over the whole tape. For each it reads the raw lines of the pair and checks, without engine code, that there was a trade of the right side, at or through the order's price, big enough, at the fill's receive time; that the order's price was the best price on its side in the minute before; and that the mid the raw book shows 0.1, 1 and 5 seconds later gives the markout the engine reports (to within 0.5 bp). 20 of 20 passed. In 20 of the 20 the trade printed at a different price from the order's, always on the order's side of it: a price that ran through the quote. The median age of the last book message at a fill was 0 ms and the oldest was 116 ms.
 
 | pair | time (UTC) | the fill | the trade on the tape | price last best | last book message | markout at 1 s: engine / mine, bp | all checks |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -271,7 +284,6 @@ With a 100 ms delay the engine's markouts are 0.16 bp below the arithmetic, whic
 | BTCUSDT | 12:30:47 | buy 0.00037 at 50384.5 | 0.00037 at 50384.2 | 4 ms before | 0 ms | -1.36 / -1.36 | yes |
 | BTCUSDT | 14:28:13 | sell 0.00037 at 49650.6 | 0.00037 at 49650.7 | 0 ms before | 0 ms | -0.43 / -0.43 | yes |
 | BTCUSDT | 14:30:56 | sell 4e-05 at 49650.7 | 4e-05 at 49651.7 | 0 ms before | 0 ms | -2.15 / -2.14 | yes |
-| ETHUSDT | 14:53:30 | buy 0.0012 at 1580.04 | 0.0012 at 1579.95 | 0 ms before | 0 ms | -0.03 / -0.03 | yes |
 | BTCUSD | 15:58:00 | sell 4e-05 at 49362.2 | 4e-05 at 49363.4 | 200 ms before | 0 ms | -2.86 / -2.86 | yes |
 | BTCUSD | 16:19:31 | buy 0.00038 at 49460.4 | 0.00038 at 49460.2 | 0 ms before | 0 ms | -1.86 / -1.86 | yes |
 | BTCUSDT | 16:16:32 | buy 0.00037 at 49466.7 | 0.00037 at 49466.7 | 0 ms before | 0 ms | -1.90 / -1.90 | yes |
@@ -285,30 +297,35 @@ With a 100 ms delay the engine's markouts are 0.16 bp below the arithmetic, whic
 | XRPUSD | 01:59:28 | sell 12.8 at 0.8171 | 12.8 at 0.8172 | 5 ms before | 0 ms | -3.67 / -3.67 | yes |
 | BTCUSD | 03:05:31 | sell 0.00038 at 49564.7 | 0.00038 at 49565.2 | 51 ms before | 0 ms | -1.21 / -1.21 | yes |
 | ETHUSD | 03:13:23 | buy 0.0067 at 1568.98 | 0.0067 at 1568.92 | 7 ms before | 7 ms | -2.26 / -2.26 | yes |
+| BTCUSD | 06:33:16 | buy 0.00038 at 48948.3 | 0.00038 at 48948.3 | 116 ms before | 116 ms | -0.90 / -0.90 | yes |
 
 ### Other places a flattering mistake could hide
 
 * A price from the future: the markout at each horizon is taken from the book as it stood at that moment, before the event that pushed the clock past it. The 20 fills above recompute it from the raw tape and agree.
 * A mid that moves with the robot's own fill: in `engine/src/engine.rs` a pair's book is changed in three places, when a depth frame arrives, when a bookTicker arrives and when the feed drops. A fill changes the position and the cash and nothing else, so there is no path from a fill to the mid.
 * Missing unwinding costs: unwinds are taker orders at the far side of the visible book, level by level, with the taker fee, and positions left at the end of a stretch are valued the same way (`closing_value`), not at the mid. The table of where the loss comes from shows the share sold off and the fees.
-* Stale books: the first version of the engine pulled a pair's quotes when no depth frame of that pair had come for two seconds. Binance sends a depth frame only when the book changes, so on the raw tape the depth feed of a pair was silent for more than two seconds for 20% of the time for the median pair and 76% for the quietest (1090 minutes of tape, `scripts/feed_gaps.py`). On the first 17 stretches that rule marked 14.9% of pair time as stale and took quiet pairs out of the market for that long. The study's own rule drops a session with more than 10% of pair time lost, so it would have dropped most sessions. The engine now counts a pair as stale only after a dropped connection (until its next depth frame) or while no Binance.US message of any pair has come for two seconds. Over all 109 stretches 0.25% of pair time is stale. On the first 17 stretches the plain maker had 18,984 fills and -2.443 bp before the change (`docs/before-stale-fix.json`) and has 7,486 fills and -2.394 bp after it, so the headline number hardly moved. The drop in fills is not the stale rule: the account's order limit, added after that file was made, throttles the robot now. What the stale rule would have changed is which sessions the study keeps.
+* Stale books: the first version of the engine pulled a pair's quotes when no depth frame of that pair had come for two seconds. Binance sends a depth frame only when the book changes, so on the raw tape the depth feed of a pair was silent for more than two seconds for 21% of the time for the median pair and 77% for the quietest (1230 minutes of tape, `scripts/feed_gaps.py`). On the first 17 stretches that rule marked 14.9% of pair time as stale and took quiet pairs out of the market for that long. The study's own rule drops a session with more than 10% of pair time lost, so it would have dropped most sessions. The engine now counts a pair as stale only after a dropped connection (until its next depth frame) or while no Binance.US message of any pair has come for two seconds. Over all 123 stretches 0.27% of pair time is stale. On the first 17 stretches the plain maker had 18,984 fills and -2.443 bp before the change (`docs/before-stale-fix.json`) and has 7,486 fills and -2.394 bp after it, so the headline number hardly moved. The drop in fills is not the stale rule: the account's order limit, added after that file was made, throttles the robot now. What the stale rule would have changed is which sessions the study keeps.
 * Fills that could not happen: a fill needs a recorded trade at or through the price, after the order went live and, under the strict rule, after the queue ahead was used up. The engine's tests break each of those rules once and fail.
 
 What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it, and the sign of the result is the same under both. Cancels ahead of an order cannot be seen on the tape, so the strict rule lets the size ahead fall only through trades at the price, and cuts it to what the book shows whenever the book shows less. A book that flickers to a smaller size pulls an order forward for good, so on a thin pair strict can give more fills than a rule that looks at trades only.
 
 ## What this says, and what it does not
 
-On this tape a small passive maker on Binance.US lost money under every strategy, queue rule and delay in the grid, a little with free making and a lot under January's fees. The leader changed the result by -0.06 (-0.19 to +0.08) bp per dollar traded against `plain`, the brain was the plain maker, and the volatility rule and the random control are in the comparison table. None of this is a result about the days the study will measure: it is one holiday, the intervals are too narrow, and I chose the controls' settings from the same tape for their share of time.
+On this tape a small passive maker on Binance.US lost money under every strategy, queue rule and delay in the grid, a little with free making and a lot under January's fees. The leader changed the result by -0.05 (-0.17 to +0.08) bp per dollar traded against `plain`, the brain was the plain maker, and the volatility rule and the random control are in the comparison table. None of this is a result about the days the study will measure: it is one holiday, the intervals are too narrow, and I chose the controls' settings from the same tape for their share of time.
 
 ## Commands
 
-    uv run python scripts/explore.py calibrate --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 109
-    uv run python scripts/explore.py run --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 109 --part 0/4 --out part0.json   (and 1/4, 2/4, 3/4)
+    uv run python scripts/explore.py calibrate --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 123
+    uv run python scripts/explore.py run --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 123 --part 0/4 --out part0.json   (and 1/4, 2/4, 3/4)
     uv run python scripts/explore.py merge part0.json part1.json part2.json part3.json
-    uv run python scripts/explore.py sensitivity --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 109
+    uv run python scripts/explore.py sensitivity --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 123
     uv run python scripts/explore.py delay --us 'tape/binance_us/20261225/1[2-4]-*.gz' --com 'tape/binance_com/20261225/1[2-4]-*.gz'
     uv run python scripts/theory_check.py
     uv run python scripts/audit_fills.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz'
-    uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes 1090
+    uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes 1230
     uv run python scripts/power.py
+    uv run python scripts/concentration.py
+    uv run python scripts/tape_notes.py FOLDER_WITH_THREE_HOURS_OF_TAPE   (writes docs/what-the-tape-says.md and docs/tape-notes.json)
+    uv run python scripts/coverage_wander.py
+    uv run python scripts/make_site_record.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks 123
     uv run python scripts/render_exploratory.py

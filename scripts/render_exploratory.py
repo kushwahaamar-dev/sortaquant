@@ -910,18 +910,27 @@ def who_section(grid: JsonDict) -> str:
     traded = sum(c["maker"]["notional"] for c in chunks)
     stable = {symbol for symbol, _, fee_class in instrument_list() if fee_class == "stablecoin"}
     keys = grid["pair_keys"]
-    net = n = notional = 0.0
+    net = n = notional = sold = 0.0
     for chunk in grid["pairs"][name]:
         for symbol, row in chunk.items():
             if symbol in stable:
                 net += row[keys.index("net")]
                 n += row[keys.index("maker_n")]
                 notional += row[keys.index("maker_notional")]
+                sold += row[keys.index("unwind_notional")]
+    # Until 15 January a taker pays 2 bp on every pair, stablecoins included. From then on they pay nothing.
+    net_january = net + 2e-4 * sold
+    sens = load("exploratory-sensitivity.json")
+    seconds = len(chunks) * grid["chunk_us"] / 1e6
+    sent = sum(c["orders"] for c in chunks) / seconds
+    wanted = sum(c["orders"] for c in sens["chunks"]["plain-no-order-limit"]) / seconds
     stable_text = (
         f"The stablecoin pairs ({', '.join(sorted(stable))}) are the one class that stays free under the January "
         f"fees. On this tape they had {int(n):,} fills and {notional:,.0f} dollars traded, and made "
-        f"{1e4 * net / notional:+.2f} bp ({net:+.3f} dollars). They are too small a part of the pooled number to "
-        "show in it."
+        f"{1e4 * net / notional:+.2f} bp ({net:+.3f} dollars) with the 2 bp taker fee of today. With no fee on "
+        f"selling off, which is the January schedule for them, the same fills come to {1e4 * net_january / notional:+.2f} bp "
+        f"({net_january:+.3f} dollars; added back from the unwind volume, so approximate). That is too few fills to say anything, and "
+        "far too small a part of the pooled number to show in it."
         if notional
         else "The stablecoin pairs had no fills."
     )
@@ -932,7 +941,7 @@ The result is about a slow, naive maker, and four facts about the tape and the r
 * The tape is late. The trade messages reach this Mac a median of {notes["delay_median_ms_us"]:.0f} ms after the exchange stamped them on Binance.US ({notes["delay_p95_ms_us"]:.0f} ms at the 95th percentile, `docs/what-the-tape-says.md`). So the robot's view of the book is that old before it decides anything, and the order delay comes on top. {100 * through / fills:.0f}% of its fills are by a trade that printed through the order's price. The 10 ms row of the delay table is therefore not a fast maker: it still sees prices that are {notes["delay_median_ms_us"]:.0f} ms old.
 * The leader cannot help by construction. On the tape the median pair is level with the leader (at most {notes["follow_median_ms_max"]:.0f} ms behind at the median) and in one case in ten it is {notes["follow_p90_ms_min"]:.0f} to {notes["follow_p90_ms_max"]:.0f} ms behind. The robot needs 100 ms to cancel. A result of "no difference from plain" for `leader` says that a robot this slow cannot use a lead this short. It does not say the leader is useless.
 * The fills are in few pairs. {100 * conc["btc_fill_share"]:.0f}% of the plain maker's fills are in BTCUSDT and BTCUSD, which are one market quoted two ways, and {100 * conc["top3_fill_share"]:.0f}% are in the top three pairs ({", ".join(conc["top3"])}). The pooled figure is {conc["pooled_bp"]:+.2f} bp; without the Bitcoin pairs it is {conc["pooled_without_btc_bp"]:+.2f} bp and without the Bitcoin and Ethereum pairs {conc["pooled_without_btc_eth_bp"]:+.2f} bp (`docs/concentration.json`). "All pairs together" mostly means Bitcoin, and the other pairs did worse, not better.
-* A fill is a piece of a trade. The {fills:,} fills are {site["all"]["bursts"]:,} bursts (fills of one pair and side less than a millisecond apart), and the average fill is {traded / fills:.1f} dollars on an order of 50. The robot also sends only a fraction of the new orders it would like to, because of the account's limit, so each pair is quoted part of the time, and which pair gets the orders depends on which of them asks first.
+* A fill is a piece of a trade. The {fills:,} fills are {site["all"]["bursts"]:,} bursts (fills of one pair and side less than a millisecond apart), and the average fill is {traded / fills:.1f} dollars on an order of 50. The account's order limit lets the robot send {100 * sent / wanted:.0f}% of the new orders it would like to ({sent:.1f} a second against {wanted:.1f}), so each pair is quoted part of the time, and which pair gets the orders depends on which of them asks first.
 
 {stable_text}
 

@@ -4,7 +4,7 @@ Produced by `python3 scripts/tape_notes.py`. Exploratory: nothing here is a resu
 
 ## The tape
 
-Tape from 2026-12-25 10:22 to 2026-12-25 12:15 UTC, 113 minutes, 1,689,233 Binance.US lines and 4,095,858 Binance.com lines in 6 files. Times are when this Mac received each message.
+Tape from 2026-12-26 00:00 to 2026-12-26 02:59 UTC, 180 minutes, 1,816,605 Binance.US lines and 3,708,368 Binance.com lines in 6 files. Times are when this Mac received each message.
 
 ## How late messages arrive
 
@@ -12,10 +12,10 @@ Receive time minus the exchange's own trade time, in milliseconds. This mixes th
 
 | venue | trades | 5 % | median | 95 % |
 | --- | --- | --- | --- | --- |
-| Binance.US | 43,117 | 78 | 86 | 280 |
-| Binance.com | 420,715 | 79 | 90 | 410 |
+| Binance.US | 40,846 | 78 | 83 | 158 |
+| Binance.com | 317,190 | 79 | 85 | 164 |
 
-The two venues reach this Mac about 4 ms apart at the median, so a machine near the exchange would measure about the same lead as this one, shifted by the difference in its own two delays. What this tape cannot show is how far the exchange's own publishing differs between the venues.
+The two venues reach this Mac about 2 ms apart at the median, so a machine near the exchange would measure about the same lead as this one, shifted by the difference in its own two delays. What this tape cannot show is how far the exchange's own publishing differs between the venues.
 
 ## How far ahead the leader runs
 
@@ -23,29 +23,29 @@ Correlation between the leader's mid-price return over 10 ms and the pair's retu
 
 | pair | peak lag | correlation at peak | share of correlation at lags after the leader |
 | --- | --- | --- | --- |
-| btcusdt | 0 ms | 0.33 | 0.67 |
-| btcusd | 0 ms | 0.35 | 0.65 |
-| ethusdt | 0 ms | 0.35 | 0.72 |
-| ethusd | 0 ms | 0.31 | 0.74 |
-| solusd | 0 ms | 0.24 | 0.81 |
-| xrpusd | 0 ms | 0.30 | 0.81 |
-| adausd | 0 ms | 0.12 | 0.84 |
+| btcusdt | 0 ms | 0.34 | 0.66 |
+| btcusd | 0 ms | 0.37 | 0.65 |
+| ethusdt | 0 ms | 0.33 | 0.71 |
+| ethusd | 0 ms | 0.32 | 0.70 |
+| solusd | 0 ms | 0.32 | 0.82 |
+| xrpusd | 0 ms | 0.27 | 0.83 |
+| adausd | 0 ms | 0.13 | 0.92 |
 
-The peak lag is 0 to 0 ms, so at this resolution the leader and the pair move together. 65% to 84% of the correlation sits at lags after the leader, which is the part a robot can use.
+The peak lag is 0 to 0 ms, so at this resolution the leader and the pair move together. 65% to 92% of the correlation sits at lags after the leader, which is the part a robot can use.
 
 Event study. An event is a move of the leader's mid by at least the stated size within 100 ms (at most one per second). The delay runs from the end of that move until the pair's mid has covered half of it, in milliseconds; negative means the pair got there first.
 
 | pair | leader move | events | followed within 2 s | 25 % | median | 75 % | 90 % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| btcusdt | 1 bp | 960 | 0.96 | -13 | 0 | 5 | 80 |
-| btcusd | 1 bp | 960 | 0.96 | -14 | -0 | 4 | 47 |
-| ethusdt | 2 bp | 247 | 1.00 | -10 | -1 | 2 | 24 |
-| ethusd | 2 bp | 247 | 0.98 | -5 | 0 | 6 | 39 |
-| solusd | 3 bp | 93 | 0.91 | -1 | 1 | 9 | 41 |
+| btcusdt | 1 bp | 824 | 0.98 | -18 | -2 | 3 | 47 |
+| btcusd | 1 bp | 824 | 0.99 | -18 | -1 | 3 | 16 |
+| ethusdt | 2 bp | 158 | 0.99 | -15 | -1 | 4 | 20 |
+| ethusd | 2 bp | 158 | 0.99 | -10 | 0 | 6 | 29 |
+| solusd | 3 bp | 104 | 0.97 | 0 | 3 | 16 | 99 |
 
-The median pair is level with the leader. In one case in ten it is 24 to 80 ms behind, and that is the window in which the leader's price is news.
+The median pair is level with the leader. In one case in ten it is 16 to 99 ms behind, and that is the window in which the leader's price is news.
 
-Same check on the exchange's own clock, using trade prices of BTCUSDT on both venues (so receive delays drop out): peak at 0 ms, correlation 0.23, 14,125 Binance.US trades against 417,467 on Binance.com.
+Same check on the exchange's own clock, using trade prices of BTCUSDT on both venues (so receive delays drop out): peak at 0 ms, correlation 0.21, 12,330 Binance.US trades against 311,878 on Binance.com.
 
 ## What the leader says about the next move
 
@@ -53,31 +53,31 @@ How much the leader's price says about where the pair goes next. The gap is the 
 
 | pair | gap sd (bp) | slope 100 ms | R2 100 ms | slope 1 s | R2 1 s |
 | --- | --- | --- | --- | --- | --- |
-| btcusdt | 0.40 | 0.09 | 0.020 | 0.19 | 0.006 |
-| btcusd | 0.39 | 0.09 | 0.017 | 0.18 | 0.006 |
-| ethusdt | 0.40 | 0.15 | 0.031 | 0.33 | 0.011 |
-| ethusd | 0.50 | 0.10 | 0.027 | 0.30 | 0.016 |
-| solusd | 0.67 | 0.05 | 0.013 | 0.18 | 0.014 |
-| xrpusd | 0.64 | 0.04 | 0.009 | 0.09 | 0.003 |
-| adausd | 1.76 | 0.03 | 0.009 | 0.03 | 0.002 |
+| btcusdt | 0.20 | 0.23 | 0.046 | 0.35 | 0.008 |
+| btcusd | 0.20 | 0.24 | 0.046 | 0.37 | 0.008 |
+| ethusdt | 0.27 | 0.18 | 0.045 | 0.30 | 0.009 |
+| ethusd | 0.37 | 0.09 | 0.024 | 0.20 | 0.008 |
+| solusd | 0.64 | 0.04 | 0.011 | 0.14 | 0.010 |
+| xrpusd | 0.58 | 0.04 | 0.012 | 0.09 | 0.005 |
+| adausd | 1.48 | 0.05 | 0.020 | 0.05 | 0.005 |
 
 ## The gap between Binance.US and Binance.com
 
-The pair's mid over the leader's mid (Binance.com always quotes in USDT), sampled every second, in basis points. USDTUSD on Binance.US had a median mid of 0.9996, which is -3.55 bp from one dollar; that is the size of the dollar-pair gap to expect.
+The pair's mid over the leader's mid (Binance.com always quotes in USDT), sampled every second, in basis points. USDTUSD on Binance.US had a median mid of 0.9994, which is -6.35 bp from one dollar; that is the size of the dollar-pair gap to expect.
 
 | pair | median gap (bp) | sd (bp) | range of 10-minute medians (bp) |
 | --- | --- | --- | --- |
-| btcusdt | -0.00 | 0.41 | -0.04 to 0.00 |
-| btcusd | -3.65 | 0.48 | -4.18 to -3.43 |
-| btcusdc | -3.81 | 0.75 | -4.08 to -3.49 |
-| ethusdt | 0.06 | 0.44 | -0.06 to 0.19 |
-| ethusd | -3.64 | 0.56 | -4.19 to -3.43 |
-| solusdt | 0.00 | 0.66 | 0.00 to 0.00 |
-| solusd | -4.01 | 0.72 | -4.02 to -3.21 |
-| xrpusdt | 0.00 | 0.63 | 0.00 to 0.60 |
-| xrpusd | -3.61 | 0.75 | -4.21 to -3.01 |
-| adausdt | -0.38 | 1.61 | -1.50 to 0.00 |
-| adausd | -4.11 | 1.97 | -5.25 to -1.88 |
+| btcusdt | 0.03 | 0.23 | 0.02 to 0.07 |
+| btcusd | -6.35 | 0.41 | -6.77 to -5.84 |
+| btcusdc | -6.36 | 0.77 | -6.88 to -5.80 |
+| ethusdt | 0.16 | 0.31 | -0.09 to 0.31 |
+| ethusd | -6.08 | 0.54 | -6.56 to -5.33 |
+| solusdt | 0.00 | 0.69 | 0.00 to 0.00 |
+| solusd | -6.52 | 0.71 | -6.59 to -5.71 |
+| xrpusdt | 0.00 | 0.56 | 0.00 to 0.61 |
+| xrpusd | -6.11 | 0.71 | -6.71 to -5.50 |
+| adausdt | -0.38 | 1.44 | -1.53 to 0.77 |
+| adausd | -6.52 | 1.95 | -8.41 to -4.61 |
 
 ## What happens after a trade
 
@@ -85,10 +85,10 @@ Average move of the pair's mid in the trade's direction (up after a buyer-initia
 
 | trade size (USD) | trades | at the trade | +100 ms | +1 s | +5 s | +30 s |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 to 10 | 7,262 | 0.41 | 0.95 | 1.49 | 1.66 | 1.77 |
-| 10 to 100 | 24,927 | 0.45 | 1.15 | 1.73 | 1.78 | 1.65 |
-| 100 to 1000 | 1,840 | 0.49 | 1.46 | 2.00 | 2.33 | 1.71 |
-| over 1000 | 703 | 0.22 | 1.28 | 2.14 | 2.21 | 2.48 |
+| 0 to 10 | 7,169 | 0.33 | 0.94 | 1.15 | 0.98 | 1.05 |
+| 10 to 100 | 20,642 | 0.39 | 1.25 | 1.68 | 1.74 | 1.86 |
+| 100 to 1000 | 2,185 | 0.32 | 1.30 | 1.72 | 2.05 | 1.86 |
+| over 1000 | 803 | 0.30 | 1.55 | 1.99 | 2.35 | 2.60 |
 
 ## Spread and depth through the hours
 
@@ -96,8 +96,10 @@ Median spread (basis points) and median size resting in the best five levels on 
 
 | half hour from (UTC) | btcusdt: spread bp / depth k$ | ethusdt: spread bp / depth k$ | solusd: spread bp / depth k$ | adausd: spread bp / depth k$ |
 | --- | --- | --- | --- | --- |
-| 12-25 10:22 | 0.10 / 6.6 | 0.86 / 7.8 | 1.61 / 24.6 | 4.49 / 6.4 |
-| 12-25 10:52 | 0.10 / 8.3 | 0.75 / 8.6 | 1.61 / 29.0 | 4.53 / 6.8 |
-| 12-25 11:22 | 0.10 / 4.6 | 0.68 / 6.3 | 1.61 / 27.5 | 4.52 / 7.2 |
-| 12-25 11:52 | 0.10 / 4.0 | 0.68 / 6.6 | 1.60 / 25.2 | 3.77 / 6.4 |
+| 12-26 00:00 | 0.10 / 3.7 | 0.63 / 6.6 | 1.64 / 28.6 | 6.13 / 8.4 |
+| 12-26 00:30 | 0.10 / 5.8 | 0.69 / 8.6 | 1.63 / 31.7 | 6.11 / 8.0 |
+| 12-26 01:00 | 0.10 / 5.6 | 0.69 / 9.5 | 1.63 / 30.3 | 5.38 / 8.2 |
+| 12-26 01:30 | 0.09 / 4.2 | 0.63 / 8.7 | 1.63 / 31.3 | 6.11 / 8.8 |
+| 12-26 02:00 | 0.08 / 4.1 | 0.69 / 8.4 | 1.63 / 28.0 | 5.37 / 9.2 |
+| 12-26 02:30 | 0.13 / 7.1 | 0.76 / 8.6 | 1.65 / 26.8 | 6.14 / 9.0 |
 

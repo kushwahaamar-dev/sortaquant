@@ -218,42 +218,6 @@
    "passed": true
   },
   {
-   "pair": "ETHUSDT",
-   "t_us": 1798210410361232,
-   "side": "buy",
-   "price": 1580.04,
-   "qty": 0.0012,
-   "trade": {
-    "id": 21417676,
-    "price": 1579.95,
-    "qty": 0.0012
-   },
-   "best_price_just_before": 1579.77,
-   "last_time_best_ms_before": 0.045,
-   "markouts": [
-    {
-     "mine_bp": -0.12657907394737988,
-     "engine_bp": -0.1266
-    },
-    {
-     "mine_bp": -0.03164476848756449,
-     "engine_bp": -0.0316
-    },
-    {
-     "mine_bp": 0.15822384243494436,
-     "engine_bp": 0.1582
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.018,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
    "pair": "BTCUSD",
    "t_us": 1798214280438346,
    "side": "sell",
@@ -717,6 +681,42 @@
     "trade_big_enough": true,
     "price_was_best_recently": true,
     "book_age_ms": 7.085,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSD",
+   "t_us": 1798266796286324,
+   "side": "buy",
+   "price": 48948.31,
+   "qty": 0.00038,
+   "trade": {
+    "id": 93507088,
+    "price": 48948.28,
+    "qty": 0.00038
+   },
+   "best_price_just_before": 48948.31,
+   "last_time_best_ms_before": 115.742,
+   "markouts": [
+    {
+     "mine_bp": -0.8968644678436126,
+     "engine_bp": -0.8969
+    },
+    {
+     "mine_bp": -0.8968644678436126,
+     "engine_bp": -0.8969
+    },
+    {
+     "mine_bp": -1.0255716693787382,
+     "engine_bp": -1.0256
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 115.742,
     "markouts_agree": true
    },
    "passed": true

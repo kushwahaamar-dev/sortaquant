@@ -655,6 +655,90 @@
    "traded_quote": 7671.5444897,
    "maker_fills": 512,
    "start_us": 1798258949735370
+  },
+  {
+   "net_quote": -1.1329144962000002,
+   "traded_quote": 5087.163584499999,
+   "maker_fills": 342,
+   "start_us": 1798259549735370
+  },
+  {
+   "net_quote": -1.3609624762600003,
+   "traded_quote": 5817.034088400001,
+   "maker_fills": 429,
+   "start_us": 1798260149735370
+  },
+  {
+   "net_quote": -2.0111669680799995,
+   "traded_quote": 7821.176021000003,
+   "maker_fills": 556,
+   "start_us": 1798260749735370
+  },
+  {
+   "net_quote": -1.81053686898,
+   "traded_quote": 7511.368075899998,
+   "maker_fills": 505,
+   "start_us": 1798261349735370
+  },
+  {
+   "net_quote": -0.92430811444,
+   "traded_quote": 4978.7181071,
+   "maker_fills": 334,
+   "start_us": 1798261949735370
+  },
+  {
+   "net_quote": -1.4299953592799999,
+   "traded_quote": 4903.967528200001,
+   "maker_fills": 321,
+   "start_us": 1798262549735370
+  },
+  {
+   "net_quote": -0.8689698282200001,
+   "traded_quote": 4249.524750100001,
+   "maker_fills": 287,
+   "start_us": 1798263149735370
+  },
+  {
+   "net_quote": -0.7376513661200002,
+   "traded_quote": 4240.766437200001,
+   "maker_fills": 332,
+   "start_us": 1798263749735370
+  },
+  {
+   "net_quote": -0.9592856463799999,
+   "traded_quote": 4934.207131100001,
+   "maker_fills": 385,
+   "start_us": 1798264349735370
+  },
+  {
+   "net_quote": -0.36164683362,
+   "traded_quote": 3382.630314199999,
+   "maker_fills": 264,
+   "start_us": 1798264949735370
+  },
+  {
+   "net_quote": -0.8914221711,
+   "traded_quote": 4611.1388516,
+   "maker_fills": 333,
+   "start_us": 1798265549735370
+  },
+  {
+   "net_quote": -0.6768021594800001,
+   "traded_quote": 3209.3474015,
+   "maker_fills": 243,
+   "start_us": 1798266149735370
+  },
+  {
+   "net_quote": -0.37279742103999997,
+   "traded_quote": 2019.5341053999996,
+   "maker_fills": 155,
+   "start_us": 1798266749735370
+  },
+  {
+   "net_quote": -0.6206609953800001,
+   "traded_quote": 2399.8857172000007,
+   "maker_fills": 158,
+   "start_us": 1798267349735370
   }
  ]
 }

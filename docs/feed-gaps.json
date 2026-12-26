@@ -1,150 +1,150 @@
 {
- "minutes": 1090,
+ "minutes": 1230,
  "from_minute": 0,
  "pairs": {
   "ADAUSD": {
-   "frames": 206308,
-   "quiet_share": 0.03594996559633028
+   "frames": 226488,
+   "quiet_share": 0.03949839204607046
   },
   "ADAUSDT": {
-   "frames": 93823,
-   "quiet_share": 0.24110198483180428
+   "frames": 103589,
+   "quiet_share": 0.24589456493224932
   },
   "ALGOUSDT": {
-   "frames": 34742,
-   "quiet_share": 0.6003852029357798
+   "frames": 39998,
+   "quiet_share": 0.5947266159620597
   },
   "AVAXUSD": {
-   "frames": 74162,
-   "quiet_share": 0.3698682852599388
+   "frames": 81923,
+   "quiet_share": 0.37378832360433606
   },
   "AVAXUSDT": {
-   "frames": 66049,
-   "quiet_share": 0.3762382882415902
+   "frames": 73877,
+   "quiet_share": 0.37801211551490516
   },
   "BNBUSD": {
-   "frames": 114477,
-   "quiet_share": 0.20017138625382264
+   "frames": 123227,
+   "quiet_share": 0.21334632757452573
   },
   "BNBUSDT": {
-   "frames": 147952,
-   "quiet_share": 0.08345592802752294
+   "frames": 160319,
+   "quiet_share": 0.08936169104336043
   },
   "BTCUSD": {
-   "frames": 360307,
-   "quiet_share": 5.5240825688073394e-05
+   "frames": 391136,
+   "quiet_share": 8.636044715447155e-05
   },
   "BTCUSDC": {
-   "frames": 106678,
-   "quiet_share": 0.22777200525993885
+   "frames": 114438,
+   "quiet_share": 0.24607122575880758
   },
   "BTCUSDT": {
-   "frames": 435324,
-   "quiet_share": 5.95977370030581e-05
+   "frames": 468845,
+   "quiet_share": 0.00012207375338753389
   },
   "DASHUSDT": {
-   "frames": 103441,
-   "quiet_share": 0.17233695204892965
+   "frames": 113360,
+   "quiet_share": 0.17723322512195122
   },
   "DOGEUSD": {
-   "frames": 182822,
-   "quiet_share": 0.06562125125382264
+   "frames": 198856,
+   "quiet_share": 0.07177309386178862
   },
   "DOGEUSDT": {
-   "frames": 203850,
-   "quiet_share": 0.03488245258409786
+   "frames": 223227,
+   "quiet_share": 0.03733652657181572
   },
   "ETHUSD": {
-   "frames": 377423,
-   "quiet_share": 0.001125195244648318
+   "frames": 415545,
+   "quiet_share": 0.0011541001490514905
   },
   "ETHUSDT": {
-   "frames": 339794,
-   "quiet_share": 0.005048288685015291
+   "frames": 372548,
+   "quiet_share": 0.004974715623306233
   },
   "HBARUSD": {
-   "frames": 85136,
-   "quiet_share": 0.28971554360856266
+   "frames": 93646,
+   "quiet_share": 0.29908421699186993
   },
   "HBARUSDT": {
-   "frames": 82012,
-   "quiet_share": 0.2675693282415902
+   "frames": 91582,
+   "quiet_share": 0.2683478269376694
   },
   "HYPEUSD": {
-   "frames": 143535,
-   "quiet_share": 0.1130251503058104
+   "frames": 155727,
+   "quiet_share": 0.12090043238482384
   },
   "LINKUSD": {
-   "frames": 98570,
-   "quiet_share": 0.29790262506116205
+   "frames": 106776,
+   "quiet_share": 0.3076413306368564
   },
   "LINKUSDT": {
-   "frames": 64593,
-   "quiet_share": 0.37600771747706424
+   "frames": 71060,
+   "quiet_share": 0.3802911080216802
   },
   "LTCUSDT": {
-   "frames": 84861,
-   "quiet_share": 0.23764761321100916
+   "frames": 92026,
+   "quiet_share": 0.25153856807588076
   },
   "PUMPUSDT": {
-   "frames": 60218,
-   "quiet_share": 0.40719033741590216
+   "frames": 66803,
+   "quiet_share": 0.410827852100271
   },
   "SOLUSD": {
-   "frames": 235781,
-   "quiet_share": 0.05808367796636086
+   "frames": 259790,
+   "quiet_share": 0.060809550474254744
   },
   "SOLUSDT": {
-   "frames": 250363,
-   "quiet_share": 0.024227306085626912
+   "frames": 276060,
+   "quiet_share": 0.02493240078590786
   },
   "SUIUSD": {
-   "frames": 101916,
-   "quiet_share": 0.2458265498470948
+   "frames": 110238,
+   "quiet_share": 0.2589141851084011
   },
   "SUIUSDT": {
-   "frames": 91941,
-   "quiet_share": 0.23165413235474006
+   "frames": 100772,
+   "quiet_share": 0.23987400158536584
   },
   "USDCUSD": {
-   "frames": 16941,
-   "quiet_share": 0.6204209661009175
+   "frames": 18516,
+   "quiet_share": 0.629780403794038
   },
   "USDCUSDT": {
-   "frames": 10372,
-   "quiet_share": 0.7564556772018348
+   "frames": 10978,
+   "quiet_share": 0.7706143083604337
   },
   "USDTUSD": {
-   "frames": 71718,
-   "quiet_share": 0.12184920506116208
+   "frames": 78834,
+   "quiet_share": 0.12587542425474255
   },
   "VETUSDT": {
-   "frames": 114650,
-   "quiet_share": 0.16470140827217125
+   "frames": 129539,
+   "quiet_share": 0.18032884001355012
   },
   "XLMUSD": {
-   "frames": 75155,
-   "quiet_share": 0.3075914264525994
+   "frames": 82942,
+   "quiet_share": 0.3115334726829268
   },
   "XLMUSDT": {
-   "frames": 55455,
-   "quiet_share": 0.37218665051987765
+   "frames": 61803,
+   "quiet_share": 0.373328167696477
   },
   "XRPUSD": {
-   "frames": 210281,
-   "quiet_share": 0.057820215840978594
+   "frames": 228108,
+   "quiet_share": 0.06522664307588076
   },
   "XRPUSDT": {
-   "frames": 222656,
-   "quiet_share": 0.02463644509174312
+   "frames": 243658,
+   "quiet_share": 0.027343142601626017
   },
   "ZECUSD": {
-   "frames": 202999,
-   "quiet_share": 0.05297321122324159
+   "frames": 217830,
+   "quiet_share": 0.06200094551490515
   },
   "ZECUSDT": {
-   "frames": 320702,
-   "quiet_share": 0.01954093100917431
+   "frames": 349928,
+   "quiet_share": 0.02003002036585366
   }
  }
 }
