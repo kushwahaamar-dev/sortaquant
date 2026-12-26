@@ -76,8 +76,9 @@ struct Pair {
     maker_ppm: i64,
     taker_ppm: i64,
     slots: [Slot; 2],
+    /// True while the Binance.US feed is alive and this pair has a book from a depth frame.
     fresh: bool,
-    last_depth: Option<Ts>,
+    has_depth: bool,
     unwind_due: Option<Ts>,
     last_trade_id: Option<u64>,
     holes: u64,
@@ -140,6 +141,8 @@ pub struct Engine {
     fill_leader_mid: Vec<Option<f64>>,
     minutes: Vec<MinuteRow>,
     feed: [FeedAcc; 2],
+    /// The last Binance.US message before the event being handled.
+    us_before: Option<Ts>,
     bad_lines: u64,
     start: Option<Ts>,
     now: Ts,
@@ -197,7 +200,7 @@ impl Engine {
                 taker_ppm,
                 slots: [Slot::default(), Slot::default()],
                 fresh: false,
-                last_depth: None,
+                has_depth: false,
                 unwind_due: None,
                 last_trade_id: None,
                 holes: 0,
@@ -218,6 +221,7 @@ impl Engine {
             fill_leader_mid: Vec::new(),
             minutes: Vec::new(),
             feed: [FeedAcc::default(), FeedAcc::default()],
+            us_before: None,
             bad_lines: 0,
             start: None,
             now: 0,
@@ -250,6 +254,7 @@ impl Engine {
 
     pub fn on_event(&mut self, event: Event) {
         let ts = event.ts().max(self.now);
+        self.us_before = self.feed[0].last;
         if self.start.is_none() {
             self.start = Some(ts);
             for pair in self.pairs.iter_mut().flatten() {
@@ -275,8 +280,7 @@ impl Engine {
             Event::Depth { pair, bids, asks, .. } => {
                 self.with_pair(pair, ts, |p, _| {
                     p.book.apply_depth(ts, bids, asks);
-                    p.fresh = true;
-                    p.last_depth = Some(ts);
+                    p.has_depth = true;
                     p.observe_book(ts);
                 });
                 self.decide(pair);
@@ -351,9 +355,12 @@ impl Engine {
             leader_mid: &mut self.fill_leader_mid,
             minutes: &mut self.minutes,
             config: &self.config,
+            us_before: self.us_before,
+            us_last: self.feed[0].last,
         };
         pair.advance(ts, &mut ledger);
         act(pair, &mut ledger);
+        pair.revive(ts, &ledger);
     }
 
     fn decide(&mut self, index: usize) {
@@ -373,6 +380,8 @@ impl Engine {
                     leader_mid: &mut self.fill_leader_mid,
                     minutes: &mut self.minutes,
                     config: &self.config,
+                    us_before: self.us_before,
+                    us_last: self.feed[0].last,
                 };
                 pair.emit_minute(&mut ledger);
             }
@@ -444,6 +453,10 @@ struct Ledger<'a> {
     leader_mid: &'a mut Vec<Option<f64>>,
     minutes: &'a mut Vec<MinuteRow>,
     config: &'a Config,
+    /// When the last Binance.US message of any pair came before the event being handled.
+    us_before: Option<Ts>,
+    /// When the last Binance.US message of any pair came, this event included.
+    us_last: Option<Ts>,
 }
 
 impl Pair {
@@ -493,15 +506,25 @@ impl Pair {
     /// every order is treated as gone from the moment it was noticed and the book is forgotten.
     fn lose_feed(&mut self) {
         self.fresh = false;
-        self.last_depth = None;
+        self.has_depth = false;
         self.slots = [Slot::default(), Slot::default()];
         self.unwind_due = None;
         self.book.forget();
     }
 
+    /// A pair is quoted only while the Binance.US feed as a whole is alive. Pairs that are quiet send nothing for
+    /// seconds at a time, so silence on one pair says nothing; silence on all of them does. A pair comes back
+    /// once it has a depth frame again and the feed has spoken within the stale limit.
+    fn revive(&mut self, ts: Ts, ledger: &Ledger) {
+        let alive = ledger.us_last.is_some_and(|last| ts - last <= ledger.config.stale_after_us);
+        if !self.fresh && self.has_depth && alive && self.book.mid().is_some() {
+            self.fresh = true;
+        }
+    }
+
     /// Applies what the exchange did on its own between the last call and `ts`, in time order.
     fn advance(&mut self, ts: Ts, ledger: &mut Ledger) {
-        while let Some((due_at, due)) = self.next_due(ts, ledger.config.stale_after_us) {
+        while let Some((due_at, due)) = self.next_due(ts, ledger.config.stale_after_us, ledger.us_before) {
             self.roll_to(due_at, ledger);
             match due {
                 Due::Cancel(side) => self.slots[slot_index(side)].cur = None,
@@ -521,7 +544,7 @@ impl Pair {
         self.roll_to(ts, ledger);
     }
 
-    fn next_due(&self, limit: Ts, stale_after: Ts) -> Option<(Ts, Due)> {
+    fn next_due(&self, limit: Ts, stale_after: Ts, us_before: Option<Ts>) -> Option<(Ts, Due)> {
         let mut best: Option<(Ts, Due)> = None;
         let mut offer = |at: Ts, due: Due| {
             if at <= limit && best.is_none_or(|b| (at, due) < b) {
@@ -543,7 +566,7 @@ impl Pair {
         if let Some(at) = self.pending.iter().map(|p| p.due).min() {
             offer(at, Due::Markout);
         }
-        if let (true, Some(last)) = (self.fresh, self.last_depth) {
+        if let (true, Some(last)) = (self.fresh, us_before) {
             offer(last + stale_after + 1, Due::Stale);
         }
         best

@@ -1,4 +1,4 @@
 $ sortaquant replay --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --code-hash HASH --out replay.json
 wrote replay.json
-36 pairs over 0.5 minutes: 22 maker fills, 0 unwind fills
-net -0.08 in quote money after fees and unwinding, -2.78 basis points of 306 traded
+36 pairs over 0.5 minutes: 16 maker fills, 0 unwind fills
+net -0.06 in quote money after fees and unwinding, -2.61 basis points of 242 traded

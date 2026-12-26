@@ -172,11 +172,25 @@ fn a_lost_feed_cancels_everything_and_skips_the_window() {
 }
 
 #[test]
-fn a_stale_book_pulls_the_orders() {
-    // No depth frame for more than two seconds counts as a lost feed. The last frame was at 10 ms, so the feed is
-    // stale from 2010 ms and the orders are gone from 2110 ms. A trade at 2100 ms still fills; one at 2200 ms does not.
+fn a_silent_feed_pulls_the_orders() {
+    // No Binance.US message at all for more than two seconds counts as a lost feed. The last frame was at 10 ms, so
+    // the feed is stale from 2010 ms and the orders are gone from 2110 ms. A trade at 2100 ms is the first sign of
+    // life and still fills the order that was being cancelled. One at 2300 ms finds the new order not yet live.
     for rule in RULES {
-        expect(rule, vec![trade(2100, 1, "99.99", "0.1", true), trade(2200, 2, "99.99", "5", true)], &[("100", "0.1")]);
+        expect(rule, vec![trade(2100, 1, "99.99", "0.1", true)], &[("100", "0.1")]);
+        expect(rule, vec![trade(2300, 1, "99.99", "5", true)], &[]);
+    }
+}
+
+#[test]
+fn a_quiet_pair_keeps_its_quotes_while_the_rest_of_the_feed_talks() {
+    // BTCUSD sends nothing after 10 ms, but another pair keeps the feed alive. The quotes stay, and a trade at
+    // 3000 ms fills the order.
+    let chatter: Vec<String> = (1..=7).map(|n| bbo(n * 500, "ethusd", "10.00", "10.01")).collect();
+    for rule in RULES {
+        let mut extra = chatter.clone();
+        extra.push(trade(3000, 1, "99.99", "5", true));
+        expect(rule, extra, &[("100", "0.5")]);
     }
 }
 

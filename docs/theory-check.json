@@ -1,0 +1,1229 @@
+{
+ "minutes": 120,
+ "cases": [
+  {
+   "label": "no information, no delay, touch rule",
+   "push_ticks": 0,
+   "rule": "touch",
+   "latency_us": 0,
+   "runs": [
+    {
+     "maker_fills": 19724,
+     "unwind_fills": 6892,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 19723,
+       "measured_bp": 1.6690877706231304,
+       "predicted_bp": 1.6668478646575746,
+       "difference_bp": 0.0022399059655557304,
+       "standard_error_bp": 0.0032804854880200554
+      },
+      {
+       "horizon": "1 s",
+       "fills": 19719,
+       "measured_bp": 1.664218155078858,
+       "predicted_bp": 1.6668462878458616,
+       "difference_bp": -0.00262813276700363,
+       "standard_error_bp": 0.010307709269578193
+      },
+      {
+       "horizon": "5 s",
+       "fills": 19708,
+       "measured_bp": 1.6531318703064746,
+       "predicted_bp": 1.6668419340819782,
+       "difference_bp": -0.013710063775503722,
+       "standard_error_bp": 0.022402176694363757
+      },
+      {
+       "horizon": "30 s",
+       "fills": 19654,
+       "measured_bp": 1.6788827261626134,
+       "predicted_bp": 1.6668251713219617,
+       "difference_bp": 0.012057554840651508,
+       "standard_error_bp": 0.05418431827009372
+      },
+      {
+       "horizon": "5 min",
+       "fills": 18967,
+       "measured_bp": 1.8716188379817578,
+       "predicted_bp": 1.66659111036714,
+       "difference_bp": 0.20502772761461788,
+       "standard_error_bp": 0.15748939307349608
+      }
+     ],
+     "measured_net_at_mid": 20.406670241572442,
+     "spread_capture_less_fees": 20.676028023971966,
+     "inventory_result": -0.26935778240000235
+    },
+    {
+     "maker_fills": 19582,
+     "unwind_fills": 6996,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 19582,
+       "measured_bp": 1.6672075834950466,
+       "predicted_bp": 1.661859993512978,
+       "difference_bp": 0.005347589982068505,
+       "standard_error_bp": 0.0032846706134790856
+      },
+      {
+       "horizon": "1 s",
+       "fills": 19580,
+       "measured_bp": 1.6557884167517876,
+       "predicted_bp": 1.6618609652863918,
+       "difference_bp": -0.006072548534604307,
+       "standard_error_bp": 0.01053944820825717
+      },
+      {
+       "horizon": "5 s",
+       "fills": 19565,
+       "measured_bp": 1.663316764630718,
+       "predicted_bp": 1.6618686295670329,
+       "difference_bp": 0.0014481350636851907,
+       "standard_error_bp": 0.023163067954336043
+      },
+      {
+       "horizon": "30 s",
+       "fills": 19492,
+       "measured_bp": 1.6245434998973938,
+       "predicted_bp": 1.6619064478025918,
+       "difference_bp": -0.03736294790519797,
+       "standard_error_bp": 0.057047393313268906
+      },
+      {
+       "horizon": "5 min",
+       "fills": 18751,
+       "measured_bp": 1.7238753453149167,
+       "predicted_bp": 1.6622328646441442,
+       "difference_bp": 0.0616424806707723,
+       "standard_error_bp": 0.14136841227431088
+      }
+     ],
+     "measured_net_at_mid": 17.634937248024123,
+     "spread_capture_less_fees": 17.32209200032443,
+     "inventory_result": 0.31284524769999394
+    },
+    {
+     "maker_fills": 19521,
+     "unwind_fills": 7099,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 19521,
+       "measured_bp": 1.6747059935454125,
+       "predicted_bp": 1.678671952868536,
+       "difference_bp": -0.003965959323123346,
+       "standard_error_bp": 0.003315300989694555
+      },
+      {
+       "horizon": "1 s",
+       "fills": 19520,
+       "measured_bp": 1.6803977100409835,
+       "predicted_bp": 1.678671705443811,
+       "difference_bp": 0.0017260045971726865,
+       "standard_error_bp": 0.010440237694716113
+      },
+      {
+       "horizon": "5 s",
+       "fills": 19506,
+       "measured_bp": 1.6653072541782015,
+       "predicted_bp": 1.6786683041708128,
+       "difference_bp": -0.013361049992611224,
+       "standard_error_bp": 0.02322997215470555
+      },
+      {
+       "horizon": "30 s",
+       "fills": 19426,
+       "measured_bp": 1.6957492896118602,
+       "predicted_bp": 1.678648435303338,
+       "difference_bp": 0.017100854308522543,
+       "standard_error_bp": 0.05609963052182354
+      },
+      {
+       "horizon": "5 min",
+       "fills": 18681,
+       "measured_bp": 1.6645548150527274,
+       "predicted_bp": 1.6784822080342399,
+       "difference_bp": -0.013927392981512602,
+       "standard_error_bp": 0.19824794520447966
+      }
+     ],
+     "measured_net_at_mid": 16.164213517954842,
+     "spread_capture_less_fees": 16.492593178254808,
+     "inventory_result": -0.3283796602999996
+    },
+    {
+     "maker_fills": 19144,
+     "unwind_fills": 6673,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 19144,
+       "measured_bp": 1.6602917937735062,
+       "predicted_bp": 1.6641555893815103,
+       "difference_bp": -0.0038637956080042695,
+       "standard_error_bp": 0.0032931775743690727
+      },
+      {
+       "horizon": "1 s",
+       "fills": 19143,
+       "measured_bp": 1.6687621898344043,
+       "predicted_bp": 1.6641556681042897,
+       "difference_bp": 0.004606521730114651,
+       "standard_error_bp": 0.010478723479968819
+      },
+      {
+       "horizon": "5 s",
+       "fills": 19126,
+       "measured_bp": 1.6917665376973754,
+       "predicted_bp": 1.6641568775119266,
+       "difference_bp": 0.027609660185448633,
+       "standard_error_bp": 0.023450702796394243
+      },
+      {
+       "horizon": "30 s",
+       "fills": 19073,
+       "measured_bp": 1.5919882818644158,
+       "predicted_bp": 1.6641634801438412,
+       "difference_bp": -0.07217519827942549,
+       "standard_error_bp": 0.05882425867874076
+      },
+      {
+       "horizon": "5 min",
+       "fills": 18332,
+       "measured_bp": 1.519004238490072,
+       "predicted_bp": 1.6641974676704812,
+       "difference_bp": -0.14519322918040908,
+       "standard_error_bp": 0.1983209118372061
+      }
+     ],
+     "measured_net_at_mid": 19.77793567347768,
+     "spread_capture_less_fees": 20.10603211727758,
+     "inventory_result": -0.32809644379999897
+    }
+   ]
+  },
+  {
+   "label": "no information, no delay, strict rule",
+   "push_ticks": 0,
+   "rule": "strict",
+   "latency_us": 0,
+   "runs": [
+    {
+     "maker_fills": 15248,
+     "unwind_fills": 2992,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15248,
+       "measured_bp": 1.6695683892969568,
+       "predicted_bp": 1.6669434151353602,
+       "difference_bp": 0.0026249741615968487,
+       "standard_error_bp": 0.003740917410088892
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15245,
+       "measured_bp": 1.6646366415218106,
+       "predicted_bp": 1.6669418950663226,
+       "difference_bp": -0.0023052535445122414,
+       "standard_error_bp": 0.011683267464613175
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15237,
+       "measured_bp": 1.6388838485266128,
+       "predicted_bp": 1.6669378815668254,
+       "difference_bp": -0.028054033040212582,
+       "standard_error_bp": 0.025453478703657925
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15203,
+       "measured_bp": 1.6200201078734462,
+       "predicted_bp": 1.666924844256924,
+       "difference_bp": -0.04690473638347806,
+       "standard_error_bp": 0.06181318707813111
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14621,
+       "measured_bp": 1.852049004856029,
+       "predicted_bp": 1.6666711011964732,
+       "difference_bp": 0.1853779036595557,
+       "standard_error_bp": 0.17898527045443036
+      }
+     ],
+     "measured_net_at_mid": 41.37707567357338,
+     "spread_capture_less_fees": 41.49899681177292,
+     "inventory_result": -0.12192113819999924
+    },
+    {
+     "maker_fills": 15223,
+     "unwind_fills": 3027,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15223,
+       "measured_bp": 1.6682930959731985,
+       "predicted_bp": 1.6618996883819306,
+       "difference_bp": 0.006393407591267961,
+       "standard_error_bp": 0.003734466715642813
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15222,
+       "measured_bp": 1.6560234988831952,
+       "predicted_bp": 1.6619003159838612,
+       "difference_bp": -0.0058768171006659264,
+       "standard_error_bp": 0.012020137901197929
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15213,
+       "measured_bp": 1.6807833431933217,
+       "predicted_bp": 1.6619062013263397,
+       "difference_bp": 0.018877141866981587,
+       "standard_error_bp": 0.02639783439574349
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15161,
+       "measured_bp": 1.6651231778906403,
+       "predicted_bp": 1.6619407812597657,
+       "difference_bp": 0.003182396630874737,
+       "standard_error_bp": 0.06470892012143972
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14591,
+       "measured_bp": 1.683005743266397,
+       "predicted_bp": 1.6622673177946785,
+       "difference_bp": 0.020738425471718704,
+       "standard_error_bp": 0.16024266681215546
+      }
+     ],
+     "measured_net_at_mid": 41.28198509736524,
+     "spread_capture_less_fees": 40.69116460216548,
+     "inventory_result": 0.5908204952000025
+    },
+    {
+     "maker_fills": 15139,
+     "unwind_fills": 3093,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15139,
+       "measured_bp": 1.6731456238853293,
+       "predicted_bp": 1.6786920712588385,
+       "difference_bp": -0.005546447373509213,
+       "standard_error_bp": 0.0037713372622299917
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15138,
+       "measured_bp": 1.6775214427269123,
+       "predicted_bp": 1.6786917535410262,
+       "difference_bp": -0.0011703108141137735,
+       "standard_error_bp": 0.011905841455771895
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15126,
+       "measured_bp": 1.6588821367182334,
+       "predicted_bp": 1.678688021913207,
+       "difference_bp": -0.019805885194973553,
+       "standard_error_bp": 0.02638508314019122
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15067,
+       "measured_bp": 1.6169403597265546,
+       "predicted_bp": 1.6786692752861867,
+       "difference_bp": -0.06172891555963178,
+       "standard_error_bp": 0.06413411408561981
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14491,
+       "measured_bp": 1.5755554620109031,
+       "predicted_bp": 1.6785072104522414,
+       "difference_bp": -0.10295174844133818,
+       "standard_error_bp": 0.2264896060949113
+      }
+     ],
+     "measured_net_at_mid": 39.777144026067035,
+     "spread_capture_less_fees": 40.129244746067,
+     "inventory_result": -0.3521007199999989
+    },
+    {
+     "maker_fills": 15076,
+     "unwind_fills": 2907,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15076,
+       "measured_bp": 1.6607737994162908,
+       "predicted_bp": 1.6641895211083424,
+       "difference_bp": -0.0034157216920516083,
+       "standard_error_bp": 0.0036966356214984666
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15075,
+       "measured_bp": 1.6737856384742953,
+       "predicted_bp": 1.6641896233253832,
+       "difference_bp": 0.009596015148912005,
+       "standard_error_bp": 0.011723524401784823
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15062,
+       "measured_bp": 1.6815628734563803,
+       "predicted_bp": 1.664190879916261,
+       "difference_bp": 0.01737199354011925,
+       "standard_error_bp": 0.02619806089507107
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15020,
+       "measured_bp": 1.5616814447403462,
+       "predicted_bp": 1.6641977764683813,
+       "difference_bp": -0.10251633172803505,
+       "standard_error_bp": 0.06579444037645774
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14434,
+       "measured_bp": 1.4303120202300126,
+       "predicted_bp": 1.664233591235391,
+       "difference_bp": -0.23392157100537866,
+       "standard_error_bp": 0.22303466288636067
+      }
+     ],
+     "measured_net_at_mid": 42.05756528940644,
+     "spread_capture_less_fees": 41.5899936113062,
+     "inventory_result": 0.46757167810000055
+    }
+   ]
+  },
+  {
+   "label": "a trade moves the mid one tick, no delay, strict rule",
+   "push_ticks": 1,
+   "rule": "strict",
+   "latency_us": 0,
+   "runs": [
+    {
+     "maker_fills": 14463,
+     "unwind_fills": 3028,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14462,
+       "measured_bp": 0.8411532084082423,
+       "predicted_bp": 0.843581058221532,
+       "difference_bp": -0.002427849813289666,
+       "standard_error_bp": 0.005471656942618918
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14461,
+       "measured_bp": 0.8671597469054699,
+       "predicted_bp": 0.8435813118975667,
+       "difference_bp": 0.023578435007903284,
+       "standard_error_bp": 0.01711004699020514
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14457,
+       "measured_bp": 0.8507686518641489,
+       "predicted_bp": 0.8435822732545905,
+       "difference_bp": 0.007186378609558439,
+       "standard_error_bp": 0.03868427658344642
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14411,
+       "measured_bp": 0.8717036985635972,
+       "predicted_bp": 0.8435956532340739,
+       "difference_bp": 0.028108045329523386,
+       "standard_error_bp": 0.09082944853604437
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13896,
+       "measured_bp": 0.7862797495682211,
+       "predicted_bp": 0.8437397466760839,
+       "difference_bp": -0.05745999710786286,
+       "standard_error_bp": 0.3182485337877454
+      }
+     ],
+     "measured_net_at_mid": 3.963072898129937,
+     "spread_capture_less_fees": 38.5931453947299,
+     "inventory_result": -34.63007249659974
+    },
+    {
+     "maker_fills": 14508,
+     "unwind_fills": 3151,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14507,
+       "measured_bp": 0.8254022265113393,
+       "predicted_bp": 0.8305278331038407,
+       "difference_bp": -0.005125606592501434,
+       "standard_error_bp": 0.005322461308257662
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14502,
+       "measured_bp": 0.8127446972831334,
+       "predicted_bp": 0.830530674279821,
+       "difference_bp": -0.017785976996687564,
+       "standard_error_bp": 0.01711249892816814
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14491,
+       "measured_bp": 0.7787710164929956,
+       "predicted_bp": 0.830536870163605,
+       "difference_bp": -0.05176585367060934,
+       "standard_error_bp": 0.038997700605989866
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14433,
+       "measured_bp": 0.8906152082034227,
+       "predicted_bp": 0.8305648707262667,
+       "difference_bp": 0.06005033747715593,
+       "standard_error_bp": 0.09605931342011852
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13870,
+       "measured_bp": 1.0342598774333094,
+       "predicted_bp": 0.8307590168124125,
+       "difference_bp": 0.20350086062089684,
+       "standard_error_bp": 0.2628165276851503
+      }
+     ],
+     "measured_net_at_mid": -1.1713596485622588,
+     "spread_capture_less_fees": 34.39068340263778,
+     "inventory_result": -35.562043051200206
+    },
+    {
+     "maker_fills": 14294,
+     "unwind_fills": 3102,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14294,
+       "measured_bp": 0.8354385056667133,
+       "predicted_bp": 0.8329948719777948,
+       "difference_bp": 0.0024436336889185504,
+       "standard_error_bp": 0.005423601010900698
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14291,
+       "measured_bp": 0.8162887761528235,
+       "predicted_bp": 0.8329959546402098,
+       "difference_bp": -0.016707178487386252,
+       "standard_error_bp": 0.016961586962156414
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14286,
+       "measured_bp": 0.7927839633207335,
+       "predicted_bp": 0.8329977440969666,
+       "difference_bp": -0.040213780776233055,
+       "standard_error_bp": 0.038377795485771304
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14225,
+       "measured_bp": 0.6830811247803164,
+       "predicted_bp": 0.8330167011792406,
+       "difference_bp": -0.14993557639892433,
+       "standard_error_bp": 0.09324601338801354
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13703,
+       "measured_bp": 0.8984228782018536,
+       "predicted_bp": 0.8330613967857813,
+       "difference_bp": 0.06536148141607229,
+       "standard_error_bp": 0.2936316329561576
+      }
+     ],
+     "measured_net_at_mid": 0.8218659834098787,
+     "spread_capture_less_fees": 35.717644176609994,
+     "inventory_result": -34.89577819320027
+    },
+    {
+     "maker_fills": 14210,
+     "unwind_fills": 2885,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14210,
+       "measured_bp": 0.8281408374384236,
+       "predicted_bp": 0.8330918785369382,
+       "difference_bp": -0.004951041098514528,
+       "standard_error_bp": 0.005413277662974927
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14206,
+       "measured_bp": 0.8277686118541461,
+       "predicted_bp": 0.8330958272808691,
+       "difference_bp": -0.005327215426722977,
+       "standard_error_bp": 0.016966533505552307
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14200,
+       "measured_bp": 0.8035991408450704,
+       "predicted_bp": 0.8331017829127546,
+       "difference_bp": -0.029502642067684128,
+       "standard_error_bp": 0.03828203580816498
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14151,
+       "measured_bp": 0.8492412974348102,
+       "predicted_bp": 0.8331522675424166,
+       "difference_bp": 0.01608902989239372,
+       "standard_error_bp": 0.09485724730180856
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13623,
+       "measured_bp": 0.9318474711884314,
+       "predicted_bp": 0.8337098267753623,
+       "difference_bp": 0.0981376444130691,
+       "standard_error_bp": 0.35191357671956935
+      }
+     ],
+     "measured_net_at_mid": 1.8345056715485626,
+     "spread_capture_less_fees": 37.50066440434846,
+     "inventory_result": -35.66615873279963
+    }
+   ]
+  },
+  {
+   "label": "a trade moves the mid three ticks, no delay, strict rule",
+   "push_ticks": 3,
+   "rule": "strict",
+   "latency_us": 0,
+   "runs": [
+    {
+     "maker_fills": 14496,
+     "unwind_fills": 3052,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14495,
+       "measured_bp": -0.8454452224905139,
+       "predicted_bp": -0.8529221924746646,
+       "difference_bp": 0.007476969984150592,
+       "standard_error_bp": 0.012383593395230236
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14494,
+       "measured_bp": -0.8063290878984408,
+       "predicted_bp": -0.8529222906915042,
+       "difference_bp": 0.04659320279306338,
+       "standard_error_bp": 0.03839229387257275
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14490,
+       "measured_bp": -0.8544319254658386,
+       "predicted_bp": -0.8529225084230049,
+       "difference_bp": -0.0015094170428336942,
+       "standard_error_bp": 0.08663677219730925
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14444,
+       "measured_bp": -0.7465431944059817,
+       "predicted_bp": -0.8529285588182088,
+       "difference_bp": 0.10638536441222711,
+       "standard_error_bp": 0.21307019135563665
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13934,
+       "measured_bp": -0.6508805726998708,
+       "predicted_bp": -0.8529713856007664,
+       "difference_bp": 0.20209081290089534,
+       "standard_error_bp": 0.6806936698668744
+      }
+     ],
+     "measured_net_at_mid": -66.09403690774403,
+     "spread_capture_less_fees": 39.12632757125554,
+     "inventory_result": -105.22036447899971
+    },
+    {
+     "maker_fills": 14548,
+     "unwind_fills": 3245,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14547,
+       "measured_bp": -0.8270508833436447,
+       "predicted_bp": -0.8168458111892921,
+       "difference_bp": -0.01020507215435266,
+       "standard_error_bp": 0.01164303513388304
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14542,
+       "measured_bp": -0.8188079562646128,
+       "predicted_bp": -0.8168518319762006,
+       "difference_bp": -0.0019561242884122516,
+       "standard_error_bp": 0.037411803394435686
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14531,
+       "measured_bp": -0.9340326061523638,
+       "predicted_bp": -0.8168650025409201,
+       "difference_bp": -0.1171676036114438,
+       "standard_error_bp": 0.08573204170041683
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14473,
+       "measured_bp": -0.7310660056657224,
+       "predicted_bp": -0.8169231195972274,
+       "difference_bp": 0.08585711393150498,
+       "standard_error_bp": 0.20535197316616552
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13901,
+       "measured_bp": -0.5181697431839436,
+       "predicted_bp": -0.8174359250142595,
+       "difference_bp": 0.29926618183031595,
+       "standard_error_bp": 0.5342123596387535
+      }
+     ],
+     "measured_net_at_mid": -71.44358484958931,
+     "spread_capture_less_fees": 31.872700256310495,
+     "inventory_result": -103.31628510589938
+    },
+    {
+     "maker_fills": 14255,
+     "unwind_fills": 3063,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14255,
+       "measured_bp": -0.8355171168011224,
+       "predicted_bp": -0.8414578484151066,
+       "difference_bp": 0.005940731613984169,
+       "standard_error_bp": 0.012246415214246558
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14252,
+       "measured_bp": -0.8963353003087287,
+       "predicted_bp": -0.8414588688441362,
+       "difference_bp": -0.05487643146459234,
+       "standard_error_bp": 0.03862573179160097
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14247,
+       "measured_bp": -0.8686437355232681,
+       "predicted_bp": -0.8414606392863586,
+       "difference_bp": -0.027183096236909426,
+       "standard_error_bp": 0.08742623745544656
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14186,
+       "measured_bp": -1.0266808825602707,
+       "predicted_bp": -0.8414787261698005,
+       "difference_bp": -0.1852021563904702,
+       "standard_error_bp": 0.2143175110846305
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13672,
+       "measured_bp": -0.677606963136337,
+       "predicted_bp": -0.8414045605729247,
+       "difference_bp": 0.1637975974365875,
+       "standard_error_bp": 0.7212608987869025
+      }
+     ],
+     "measured_net_at_mid": -67.10924255700927,
+     "spread_capture_less_fees": 36.95986144879094,
+     "inventory_result": -104.06910400580016
+    },
+    {
+     "maker_fills": 14261,
+     "unwind_fills": 2896,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 14261,
+       "measured_bp": -0.8274115840403898,
+       "predicted_bp": -0.8195328387078081,
+       "difference_bp": -0.007878745332581797,
+       "standard_error_bp": 0.011841844503924356
+      },
+      {
+       "horizon": "1 s",
+       "fills": 14257,
+       "measured_bp": -0.8443620817843867,
+       "predicted_bp": -0.8195433909593527,
+       "difference_bp": -0.02481869082503386,
+       "standard_error_bp": 0.037377144483325284
+      },
+      {
+       "horizon": "5 s",
+       "fills": 14249,
+       "measured_bp": -0.9405734437504386,
+       "predicted_bp": -0.8195646033150634,
+       "difference_bp": -0.1210088404353751,
+       "standard_error_bp": 0.0850697385198779
+      },
+      {
+       "horizon": "30 s",
+       "fills": 14201,
+       "measured_bp": -0.8951283219491585,
+       "predicted_bp": -0.8196950871496127,
+       "difference_bp": -0.07543323479954572,
+       "standard_error_bp": 0.21035510326965212
+      },
+      {
+       "horizon": "5 min",
+       "fills": 13671,
+       "measured_bp": -1.1857734254992318,
+       "predicted_bp": -0.8211502884999765,
+       "difference_bp": -0.36462313699925536,
+       "standard_error_bp": 0.7765364130943397
+      }
+     ],
+     "measured_net_at_mid": -66.86202809109456,
+     "spread_capture_less_fees": 36.2385769800056,
+     "inventory_result": -103.10060507110089
+    }
+   ]
+  },
+  {
+   "label": "no information, 100 ms delay, strict rule",
+   "push_ticks": 0,
+   "rule": "strict",
+   "latency_us": 100000,
+   "runs": [
+    {
+     "maker_fills": 12666,
+     "unwind_fills": 2451,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 12665,
+       "measured_bp": 1.5130394946703514,
+       "predicted_bp": 1.6668803110542558,
+       "difference_bp": -0.15384081638390457,
+       "standard_error_bp": 0.005040313257555223
+      },
+      {
+       "horizon": "1 s",
+       "fills": 12663,
+       "measured_bp": 1.5058310116086235,
+       "predicted_bp": 1.6668790663125,
+       "difference_bp": -0.1610480547038764,
+       "standard_error_bp": 0.013208172424271247
+      },
+      {
+       "horizon": "5 s",
+       "fills": 12654,
+       "measured_bp": 1.5005759522680577,
+       "predicted_bp": 1.6668735709274782,
+       "difference_bp": -0.16629761865942064,
+       "standard_error_bp": 0.02818808559779299
+      },
+      {
+       "horizon": "30 s",
+       "fills": 12627,
+       "measured_bp": 1.4976573136928804,
+       "predicted_bp": 1.6668608754987444,
+       "difference_bp": -0.16920356180586396,
+       "standard_error_bp": 0.06777694180373142
+      },
+      {
+       "horizon": "5 min",
+       "fills": 12162,
+       "measured_bp": 1.6407810475250781,
+       "predicted_bp": 1.6666126059544084,
+       "difference_bp": -0.025831558429330048,
+       "standard_error_bp": 0.1955297497989558
+      }
+     ],
+     "measured_net_at_mid": 28.428414268204666,
+     "spread_capture_less_fees": 28.44035561440467,
+     "inventory_result": -0.011941346200003384
+    },
+    {
+     "maker_fills": 12518,
+     "unwind_fills": 2494,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 12518,
+       "measured_bp": 1.5092250199712414,
+       "predicted_bp": 1.6619073698322733,
+       "difference_bp": -0.15268234986103194,
+       "standard_error_bp": 0.005059097409935524
+      },
+      {
+       "horizon": "1 s",
+       "fills": 12516,
+       "measured_bp": 1.4906538590604028,
+       "predicted_bp": 1.661908908548894,
+       "difference_bp": -0.17125504948849138,
+       "standard_error_bp": 0.013574691829448106
+      },
+      {
+       "horizon": "5 s",
+       "fills": 12507,
+       "measured_bp": 1.4900644918845447,
+       "predicted_bp": 1.6619161170637236,
+       "difference_bp": -0.17185162517917876,
+       "standard_error_bp": 0.029160748565652334
+      },
+      {
+       "horizon": "30 s",
+       "fills": 12465,
+       "measured_bp": 1.4747170236662654,
+       "predicted_bp": 1.6619502556008101,
+       "difference_bp": -0.1872332319345445,
+       "standard_error_bp": 0.0717912670171617
+      },
+      {
+       "horizon": "5 min",
+       "fills": 12004,
+       "measured_bp": 1.4001356547817394,
+       "predicted_bp": 1.6622684494817823,
+       "difference_bp": -0.2621327947000431,
+       "standard_error_bp": 0.17723577770079363
+      }
+     ],
+     "measured_net_at_mid": 26.49684137397618,
+     "spread_capture_less_fees": 26.447663676076456,
+     "inventory_result": 0.049177697899999824
+    },
+    {
+     "maker_fills": 12626,
+     "unwind_fills": 2531,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 12626,
+       "measured_bp": 1.5120955330270869,
+       "predicted_bp": 1.6787457759634543,
+       "difference_bp": -0.1666502429363675,
+       "standard_error_bp": 0.005013340685846222
+      },
+      {
+       "horizon": "1 s",
+       "fills": 12625,
+       "measured_bp": 1.5089729821782176,
+       "predicted_bp": 1.6787453992579071,
+       "difference_bp": -0.16977241707968904,
+       "standard_error_bp": 0.013248339151062808
+      },
+      {
+       "horizon": "5 s",
+       "fills": 12614,
+       "measured_bp": 1.499006524496591,
+       "predicted_bp": 1.6787413189092955,
+       "difference_bp": -0.17973479441270446,
+       "standard_error_bp": 0.02883434075009967
+      },
+      {
+       "horizon": "30 s",
+       "fills": 12568,
+       "measured_bp": 1.5679852084659451,
+       "predicted_bp": 1.67872417689508,
+       "difference_bp": -0.11073896842913479,
+       "standard_error_bp": 0.07015465922946161
+      },
+      {
+       "horizon": "5 min",
+       "fills": 12104,
+       "measured_bp": 1.6835712491738268,
+       "predicted_bp": 1.6785694352250475,
+       "difference_bp": 0.005001813948779103,
+       "standard_error_bp": 0.24901653342854627
+      }
+     ],
+     "measured_net_at_mid": 26.07709308331558,
+     "spread_capture_less_fees": 26.189886797415497,
+     "inventory_result": -0.1127937140999983
+    },
+    {
+     "maker_fills": 12630,
+     "unwind_fills": 2392,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 12630,
+       "measured_bp": 1.5036247980997626,
+       "predicted_bp": 1.6641641713824946,
+       "difference_bp": -0.1605393732827322,
+       "standard_error_bp": 0.004959316129880868
+      },
+      {
+       "horizon": "1 s",
+       "fills": 12629,
+       "measured_bp": 1.5182505819938237,
+       "predicted_bp": 1.6641642913897927,
+       "difference_bp": -0.14591370939596873,
+       "standard_error_bp": 0.013201320480961176
+      },
+      {
+       "horizon": "5 s",
+       "fills": 12618,
+       "measured_bp": 1.5303668647963227,
+       "predicted_bp": 1.6641655359978693,
+       "difference_bp": -0.1337986712015467,
+       "standard_error_bp": 0.028933093056500207
+      },
+      {
+       "horizon": "30 s",
+       "fills": 12583,
+       "measured_bp": 1.467216228244457,
+       "predicted_bp": 1.664172444581792,
+       "difference_bp": -0.19695621633733526,
+       "standard_error_bp": 0.07231918634976554
+      },
+      {
+       "horizon": "5 min",
+       "fills": 12101,
+       "measured_bp": 1.4988102966696968,
+       "predicted_bp": 1.6642005318199755,
+       "difference_bp": -0.1653902351502788,
+       "standard_error_bp": 0.24431655158755342
+      }
+     ],
+     "measured_net_at_mid": 29.497865982413998,
+     "spread_capture_less_fees": 29.3711278922137,
+     "inventory_result": 0.12673809020000093
+    }
+   ]
+  },
+  {
+   "label": "no information, no delay, strict rule, January fees",
+   "push_ticks": 0,
+   "rule": "strict",
+   "latency_us": 0,
+   "runs": [
+    {
+     "maker_fills": 15248,
+     "unwind_fills": 2992,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15248,
+       "measured_bp": 1.6695683892969568,
+       "predicted_bp": 1.6669434151353602,
+       "difference_bp": 0.0026249741615968487,
+       "standard_error_bp": 0.003740917410088892
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15245,
+       "measured_bp": 1.6646366415218106,
+       "predicted_bp": 1.6669418950663226,
+       "difference_bp": -0.0023052535445122414,
+       "standard_error_bp": 0.011683267464613175
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15237,
+       "measured_bp": 1.6388838485266128,
+       "predicted_bp": 1.6669378815668254,
+       "difference_bp": -0.028054033040212582,
+       "standard_error_bp": 0.025453478703657925
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15203,
+       "measured_bp": 1.6200201078734462,
+       "predicted_bp": 1.666924844256924,
+       "difference_bp": -0.04690473638347806,
+       "standard_error_bp": 0.06181318707813111
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14621,
+       "measured_bp": 1.852049004856029,
+       "predicted_bp": 1.6666711011964732,
+       "difference_bp": 0.1853779036595557,
+       "standard_error_bp": 0.17898527045443036
+      }
+     ],
+     "measured_net_at_mid": -1987.350253388782,
+     "spread_capture_less_fees": -1987.2283322505823,
+     "inventory_result": -0.12192113819999924
+    },
+    {
+     "maker_fills": 15223,
+     "unwind_fills": 3027,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15223,
+       "measured_bp": 1.6682930959731985,
+       "predicted_bp": 1.6618996883819306,
+       "difference_bp": 0.006393407591267961,
+       "standard_error_bp": 0.003734466715642813
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15222,
+       "measured_bp": 1.6560234988831952,
+       "predicted_bp": 1.6619003159838612,
+       "difference_bp": -0.0058768171006659264,
+       "standard_error_bp": 0.012020137901197929
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15213,
+       "measured_bp": 1.6807833431933217,
+       "predicted_bp": 1.6619062013263397,
+       "difference_bp": 0.018877141866981587,
+       "standard_error_bp": 0.02639783439574349
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15161,
+       "measured_bp": 1.6651231778906403,
+       "predicted_bp": 1.6619407812597657,
+       "difference_bp": 0.003182396630874737,
+       "standard_error_bp": 0.06470892012143972
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14591,
+       "measured_bp": 1.683005743266397,
+       "predicted_bp": 1.6622673177946785,
+       "difference_bp": 0.020738425471718704,
+       "standard_error_bp": 0.16024266681215546
+      }
+     ],
+     "measured_net_at_mid": -1986.0702406887162,
+     "spread_capture_less_fees": -1986.661061183916,
+     "inventory_result": 0.5908204952000025
+    },
+    {
+     "maker_fills": 15139,
+     "unwind_fills": 3093,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15139,
+       "measured_bp": 1.6731456238853293,
+       "predicted_bp": 1.6786920712588385,
+       "difference_bp": -0.005546447373509213,
+       "standard_error_bp": 0.0037713372622299917
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15138,
+       "measured_bp": 1.6775214427269123,
+       "predicted_bp": 1.6786917535410262,
+       "difference_bp": -0.0011703108141137735,
+       "standard_error_bp": 0.011905841455771895
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15126,
+       "measured_bp": 1.6588821367182334,
+       "predicted_bp": 1.678688021913207,
+       "difference_bp": -0.019805885194973553,
+       "standard_error_bp": 0.02638508314019122
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15067,
+       "measured_bp": 1.6169403597265546,
+       "predicted_bp": 1.6786692752861867,
+       "difference_bp": -0.06172891555963178,
+       "standard_error_bp": 0.06413411408561981
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14491,
+       "measured_bp": 1.5755554620109031,
+       "predicted_bp": 1.6785072104522414,
+       "difference_bp": -0.10295174844133818,
+       "standard_error_bp": 0.2264896060949113
+      }
+     ],
+     "measured_net_at_mid": -1988.8488358357954,
+     "spread_capture_less_fees": -1988.4967351157954,
+     "inventory_result": -0.3521007199999989
+    },
+    {
+     "maker_fills": 15076,
+     "unwind_fills": 2907,
+     "markouts": [
+      {
+       "horizon": "100 ms",
+       "fills": 15076,
+       "measured_bp": 1.6607737994162908,
+       "predicted_bp": 1.6641895211083424,
+       "difference_bp": -0.0034157216920516083,
+       "standard_error_bp": 0.0036966356214984666
+      },
+      {
+       "horizon": "1 s",
+       "fills": 15075,
+       "measured_bp": 1.6737856384742953,
+       "predicted_bp": 1.6641896233253832,
+       "difference_bp": 0.009596015148912005,
+       "standard_error_bp": 0.011723524401784823
+      },
+      {
+       "horizon": "5 s",
+       "fills": 15062,
+       "measured_bp": 1.6815628734563803,
+       "predicted_bp": 1.664190879916261,
+       "difference_bp": 0.01737199354011925,
+       "standard_error_bp": 0.02619806089507107
+      },
+      {
+       "horizon": "30 s",
+       "fills": 15020,
+       "measured_bp": 1.5616814447403462,
+       "predicted_bp": 1.6641977764683813,
+       "difference_bp": -0.10251633172803505,
+       "standard_error_bp": 0.06579444037645774
+      },
+      {
+       "horizon": "5 min",
+       "fills": 14434,
+       "measured_bp": 1.4303120202300126,
+       "predicted_bp": 1.664233591235391,
+       "difference_bp": -0.23392157100537866,
+       "standard_error_bp": 0.22303466288636067
+      }
+     ],
+     "measured_net_at_mid": -1946.088953030313,
+     "spread_capture_less_fees": -1946.5565247084132,
+     "inventory_result": 0.46757167810000055
+    }
+   ]
+  }
+ ]
+}

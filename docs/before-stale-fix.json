@@ -1,0 +1,727 @@
+{
+ "chunks": 17,
+ "first_us": 1798194149735370,
+ "note": "Per-configuration totals of the first 17 ten-minute stretches, made by scripts/explore.py before the freshness rule was changed to the whole feed. stale_us is the stale time summed over pair-minutes.",
+ "configs": {
+  "plain-strict-0ms-free": {
+   "maker_fills": 8520,
+   "maker_notional": 151127.5187897,
+   "net": -23.60833490302,
+   "bp": -1.5621466621093638,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-strict-0ms-jan": {
+   "maker_fills": 8520,
+   "maker_notional": 151127.5187897,
+   "net": -207.93560662802,
+   "bp": -13.758950606300282,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-strict-100ms-free": {
+   "maker_fills": 18984,
+   "maker_notional": 298009.37163559993,
+   "net": -72.7977765371,
+   "bp": -2.4428015849822238,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-strict-100ms-jan": {
+   "maker_fills": 18984,
+   "maker_notional": 298009.37163559993,
+   "net": -464.05639765854,
+   "bp": -15.571872626407842,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-strict-500ms-free": {
+   "maker_fills": 14766,
+   "maker_notional": 222779.75875680003,
+   "net": -60.36296597362,
+   "bp": -2.709535476224117,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-strict-500ms-jan": {
+   "maker_fills": 14766,
+   "maker_notional": 222779.75875680003,
+   "net": -413.47127168165497,
+   "bp": -18.559642670814874,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-pro_rata-0ms-free": {
+   "maker_fills": 10022,
+   "maker_notional": 165048.72900538694,
+   "net": -26.572427406511512,
+   "bp": -1.6099746763662888,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-pro_rata-0ms-jan": {
+   "maker_fills": 10022,
+   "maker_notional": 165048.72900538694,
+   "net": -261.1784695011611,
+   "bp": -15.82432479638402,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-pro_rata-100ms-free": {
+   "maker_fills": 21222,
+   "maker_notional": 317135.485067157,
+   "net": -77.52692653282662,
+   "bp": -2.4445995539228105,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-pro_rata-100ms-jan": {
+   "maker_fills": 21222,
+   "maker_notional": 317135.485067157,
+   "net": -537.3868992065187,
+   "bp": -16.945025848896126,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-pro_rata-500ms-free": {
+   "maker_fills": 16325,
+   "maker_notional": 236388.40940248081,
+   "net": -61.004636739661656,
+   "bp": -2.580694920443144,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-pro_rata-500ms-jan": {
+   "maker_fills": 16325,
+   "maker_notional": 236388.40940248081,
+   "net": -453.9343348603707,
+   "bp": -19.202901530061517,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-touch-0ms-free": {
+   "maker_fills": 25462,
+   "maker_notional": 412485.5402675001,
+   "net": -63.79110472837999,
+   "bp": -1.5465052347534647,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-touch-0ms-jan": {
+   "maker_fills": 25462,
+   "maker_notional": 412485.5402675001,
+   "net": -774.014068877445,
+   "bp": -18.764635200921003,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-touch-100ms-free": {
+   "maker_fills": 33636,
+   "maker_notional": 464618.25089080003,
+   "net": -110.46065165764,
+   "bp": -2.3774496900596733,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-touch-100ms-jan": {
+   "maker_fills": 33636,
+   "maker_notional": 464618.25089080003,
+   "net": -974.36871028374,
+   "bp": -20.9713826009979,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-touch-500ms-free": {
+   "maker_fills": 25784,
+   "maker_notional": 348799.14918450004,
+   "net": -86.95773125806,
+   "bp": -2.4930603030818466,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "plain-touch-500ms-jan": {
+   "maker_fills": 25784,
+   "maker_notional": 348799.14918450004,
+   "net": -802.394223274735,
+   "bp": -23.004477652848355,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-strict-0ms-free": {
+   "maker_fills": 381,
+   "maker_notional": 8297.4422296,
+   "net": -3.73395733488,
+   "bp": -4.500130560185901,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-strict-0ms-jan": {
+   "maker_fills": 381,
+   "maker_notional": 8297.4422296,
+   "net": -46.65823314263,
+   "bp": -56.23206748723491,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-strict-100ms-free": {
+   "maker_fills": 1591,
+   "maker_notional": 30198.1348889,
+   "net": -16.306410773539998,
+   "bp": -5.399807250855676,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-strict-100ms-jan": {
+   "maker_fills": 1591,
+   "maker_notional": 30198.1348889,
+   "net": -167.364097041065,
+   "bp": -55.42199796669676,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-strict-500ms-free": {
+   "maker_fills": 1614,
+   "maker_notional": 27776.7275804,
+   "net": -17.53621157402,
+   "bp": -6.313274853296261,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-strict-500ms-jan": {
+   "maker_fills": 1614,
+   "maker_notional": 27776.7275804,
+   "net": -159.61067199864502,
+   "bp": -57.46201439195831,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-pro_rata-0ms-free": {
+   "maker_fills": 414,
+   "maker_notional": 8662.22930856141,
+   "net": -3.666912660235308,
+   "bp": -4.233220490493221,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-pro_rata-0ms-jan": {
+   "maker_fills": 414,
+   "maker_notional": 8662.22930856141,
+   "net": -50.42311278049898,
+   "bp": -58.21031859623336,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-pro_rata-100ms-free": {
+   "maker_fills": 1755,
+   "maker_notional": 31683.95578398602,
+   "net": -16.892986392482257,
+   "bp": -5.331716313346345,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-pro_rata-100ms-jan": {
+   "maker_fills": 1755,
+   "maker_notional": 31683.95578398602,
+   "net": -175.9180378072049,
+   "bp": -55.52275069646414,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-pro_rata-500ms-free": {
+   "maker_fills": 1803,
+   "maker_notional": 29251.130067811977,
+   "net": -18.16724781153029,
+   "bp": -6.210784940415543,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-pro_rata-500ms-jan": {
+   "maker_fills": 1803,
+   "maker_notional": 29251.130067811977,
+   "net": -170.29722927969712,
+   "bp": -58.2190256871794,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-touch-0ms-free": {
+   "maker_fills": 2322,
+   "maker_notional": 39369.008144,
+   "net": -7.259788885740001,
+   "bp": -1.8440365221256971,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-touch-0ms-jan": {
+   "maker_fills": 2322,
+   "maker_notional": 39369.008144,
+   "net": -163.08014319997,
+   "bp": -41.42348280745907,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-touch-100ms-free": {
+   "maker_fills": 4279,
+   "maker_notional": 61275.386814499994,
+   "net": -24.330681607580004,
+   "bp": -3.9707104063229637,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-touch-100ms-jan": {
+   "maker_fills": 4279,
+   "maker_notional": 61275.386814499994,
+   "net": -308.49424702728,
+   "bp": -50.345540528563255,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-touch-500ms-free": {
+   "maker_fills": 4279,
+   "maker_notional": 58329.4195277,
+   "net": -26.096065394060002,
+   "bp": -4.473911382174353,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "leader-touch-500ms-jan": {
+   "maker_fills": 4279,
+   "maker_notional": 58329.4195277,
+   "net": -289.577935991795,
+   "bp": -49.64526277417824,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-strict-0ms-free": {
+   "maker_fills": 7631,
+   "maker_notional": 135533.6438885,
+   "net": -22.13371186164,
+   "bp": -1.633078785946966,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-strict-0ms-jan": {
+   "maker_fills": 7631,
+   "maker_notional": 135533.6438885,
+   "net": -186.72004542799502,
+   "bp": -13.776656486975643,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-strict-100ms-free": {
+   "maker_fills": 17060,
+   "maker_notional": 267840.26077839994,
+   "net": -66.71928432272,
+   "bp": -2.4910102808599337,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-strict-100ms-jan": {
+   "maker_fills": 17060,
+   "maker_notional": 267840.26077839994,
+   "net": -430.31809078423,
+   "bp": -16.06622131914132,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-strict-500ms-free": {
+   "maker_fills": 13233,
+   "maker_notional": 199564.51117090002,
+   "net": -54.21432241484,
+   "bp": -2.7166314339533426,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-strict-500ms-jan": {
+   "maker_fills": 13233,
+   "maker_notional": 199564.51117090002,
+   "net": -369.40886367784,
+   "bp": -18.51074930659847,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-pro_rata-0ms-free": {
+   "maker_fills": 8961,
+   "maker_notional": 148072.70330901266,
+   "net": -24.49748294615214,
+   "bp": -1.6544226179911354,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-pro_rata-0ms-jan": {
+   "maker_fills": 8961,
+   "maker_notional": 148072.70330901266,
+   "net": -238.8779400308754,
+   "bp": -16.132476458700257,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-pro_rata-100ms-free": {
+   "maker_fills": 19010,
+   "maker_notional": 284193.666073245,
+   "net": -70.84674679948442,
+   "bp": -2.4929037926279873,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-pro_rata-100ms-jan": {
+   "maker_fills": 19010,
+   "maker_notional": 284193.666073245,
+   "net": -492.18965267868987,
+   "bp": -17.318811480894798,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-pro_rata-500ms-free": {
+   "maker_fills": 14682,
+   "maker_notional": 212433.25953476943,
+   "net": -54.965142689460855,
+   "bp": -2.58740758437897,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-pro_rata-500ms-jan": {
+   "maker_fills": 14682,
+   "maker_notional": 212433.25953476943,
+   "net": -408.8229248433789,
+   "bp": -19.24477013339175,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-touch-0ms-free": {
+   "maker_fills": 22874,
+   "maker_notional": 370317.10350720014,
+   "net": -58.34207959704,
+   "bp": -1.5754627330062179,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-touch-0ms-jan": {
+   "maker_fills": 22874,
+   "maker_notional": 370317.10350720014,
+   "net": -707.632439017335,
+   "bp": -19.108824094687712,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-touch-100ms-free": {
+   "maker_fills": 30056,
+   "maker_notional": 415712.7109781001,
+   "net": -97.56415649274001,
+   "bp": -2.346912998238337,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-touch-100ms-jan": {
+   "maker_fills": 30056,
+   "maker_notional": 415712.7109781001,
+   "net": -875.7418432112349,
+   "bp": -21.06603479000596,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-touch-500ms-free": {
+   "maker_fills": 22919,
+   "maker_notional": 310116.13566910004,
+   "net": -77.47670236626,
+   "bp": -2.4983125176346563,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "brain-touch-500ms-jan": {
+   "maker_fills": 22919,
+   "maker_notional": 310116.13566910004,
+   "net": -717.013846363895,
+   "bp": -23.120817135712112,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-strict-0ms-free": {
+   "maker_fills": 1054,
+   "maker_notional": 18187.3306486,
+   "net": -4.47964747174,
+   "bp": -2.4630593451518012,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-strict-0ms-jan": {
+   "maker_fills": 1054,
+   "maker_notional": 18187.3306486,
+   "net": -26.382839513515002,
+   "bp": -14.506163671437877,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-strict-100ms-free": {
+   "maker_fills": 2210,
+   "maker_notional": 31252.6096798,
+   "net": -10.04162415538,
+   "bp": -3.213051408590164,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-strict-100ms-jan": {
+   "maker_fills": 2210,
+   "maker_notional": 31252.6096798,
+   "net": -49.845068651545,
+   "bp": -15.949090063913019,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-strict-500ms-free": {
+   "maker_fills": 1301,
+   "maker_notional": 18229.953812800002,
+   "net": -6.88714647876,
+   "bp": -3.7779286494539828,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-strict-500ms-jan": {
+   "maker_fills": 1301,
+   "maker_notional": 18229.953812800002,
+   "net": -34.10245916927,
+   "bp": -18.706826972499105,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-pro_rata-0ms-free": {
+   "maker_fills": 1060,
+   "maker_notional": 18302.861752006025,
+   "net": -4.514622420008926,
+   "bp": -2.4666210569580005,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-pro_rata-0ms-jan": {
+   "maker_fills": 1060,
+   "maker_notional": 18302.861752006025,
+   "net": -26.5857992219798,
+   "bp": -14.525487643518892,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-pro_rata-100ms-free": {
+   "maker_fills": 2218,
+   "maker_notional": 31326.7772395809,
+   "net": -10.15043790684146,
+   "bp": -3.2401794251649156,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-pro_rata-100ms-jan": {
+   "maker_fills": 2218,
+   "maker_notional": 31326.7772395809,
+   "net": -50.06127503918585,
+   "bp": -15.980346352364073,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-pro_rata-500ms-free": {
+   "maker_fills": 1307,
+   "maker_notional": 18295.096161221365,
+   "net": -6.891537985321605,
+   "bp": -3.7668771590985357,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-pro_rata-500ms-jan": {
+   "maker_fills": 1307,
+   "maker_notional": 18295.096161221365,
+   "net": -34.43632248049351,
+   "bp": -18.8227064657279,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-touch-0ms-free": {
+   "maker_fills": 3053,
+   "maker_notional": 49270.4203206,
+   "net": -10.36414395652,
+   "bp": -2.1035225372710578,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-touch-0ms-jan": {
+   "maker_fills": 3053,
+   "maker_notional": 49270.4203206,
+   "net": -98.89498380741,
+   "bp": -20.071877439629215,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-touch-100ms-free": {
+   "maker_fills": 3779,
+   "maker_notional": 51630.7884515,
+   "net": -14.29951225098,
+   "bp": -2.7695707696605134,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-touch-100ms-jan": {
+   "maker_fills": 3779,
+   "maker_notional": 51630.7884515,
+   "net": -107.09428605422501,
+   "bp": -20.74233016116446,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-touch-500ms-free": {
+   "maker_fills": 2113,
+   "maker_notional": 29627.3242741,
+   "net": -9.3979838731,
+   "bp": -3.172066362170833,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "calm-touch-500ms-jan": {
+   "maker_fills": 2113,
+   "maker_notional": 29627.3242741,
+   "net": -67.70253011823999,
+   "bp": -22.85138188379201,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-strict-0ms-free": {
+   "maker_fills": 6081,
+   "maker_notional": 106432.68478139999,
+   "net": -17.6891970242,
+   "bp": -1.6620079687486502,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-strict-0ms-jan": {
+   "maker_fills": 6081,
+   "maker_notional": 106432.68478139999,
+   "net": -151.64625772423,
+   "bp": -14.248090991568358,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-strict-100ms-free": {
+   "maker_fills": 13644,
+   "maker_notional": 211563.83431680003,
+   "net": -52.66736233254,
+   "bp": -2.4894312632694495,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-strict-100ms-jan": {
+   "maker_fills": 13644,
+   "maker_notional": 211563.83431680003,
+   "net": -341.29555289738,
+   "bp": -16.132036649814026,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-strict-500ms-free": {
+   "maker_fills": 10906,
+   "maker_notional": 162996.99846450004,
+   "net": -41.35111244926,
+   "bp": -2.5369247801373516,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-strict-500ms-jan": {
+   "maker_fills": 10906,
+   "maker_notional": 162996.99846450004,
+   "net": -301.21760402830995,
+   "bp": -18.47994790492499,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-pro_rata-0ms-free": {
+   "maker_fills": 7121,
+   "maker_notional": 116154.53843421566,
+   "net": -20.266974992198463,
+   "bp": -1.7448285073834373,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-pro_rata-0ms-jan": {
+   "maker_fills": 7121,
+   "maker_notional": 116154.53843421566,
+   "net": -187.6816881634038,
+   "bp": -16.157929831531952,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-pro_rata-100ms-free": {
+   "maker_fills": 15209,
+   "maker_notional": 224945.29938458806,
+   "net": -56.38932462490902,
+   "bp": -2.506801643740971,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-pro_rata-100ms-jan": {
+   "maker_fills": 15209,
+   "maker_notional": 224945.29938458806,
+   "net": -390.39785503941954,
+   "bp": -17.355235077482458,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-pro_rata-500ms-free": {
+   "maker_fills": 12032,
+   "maker_notional": 172720.10050959265,
+   "net": -44.02744312161714,
+   "bp": -2.5490630790347364,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-pro_rata-500ms-jan": {
+   "maker_fills": 12032,
+   "maker_notional": 172720.10050959265,
+   "net": -338.1613707328813,
+   "bp": -19.5785765371356,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-touch-0ms-free": {
+   "maker_fills": 18578,
+   "maker_notional": 299856.57128120004,
+   "net": -47.32724730284,
+   "bp": -1.5783295026893829,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-touch-0ms-jan": {
+   "maker_fills": 18578,
+   "maker_notional": 299856.57128120004,
+   "net": -588.27017269361,
+   "bp": -19.618385222645028,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-touch-100ms-free": {
+   "maker_fills": 24372,
+   "maker_notional": 334548.8297373,
+   "net": -80.44503596512,
+   "bp": -2.4045827937371174,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-touch-100ms-jan": {
+   "maker_fills": 24372,
+   "maker_notional": 334548.8297373,
+   "net": -731.460022090065,
+   "bp": -21.864073554357798,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-touch-500ms-free": {
+   "maker_fills": 18862,
+   "maker_notional": 253406.97912260002,
+   "net": -63.99715059298,
+   "bp": -2.52546914116433,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  },
+  "coin-touch-500ms-jan": {
+   "maker_fills": 18862,
+   "maker_notional": 253406.97912260002,
+   "net": -603.9494948484149,
+   "bp": -23.833183164076157,
+   "stale_us": 60008174248,
+   "pair_minutes": 6732.0
+  }
+ }
+}
