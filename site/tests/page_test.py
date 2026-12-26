@@ -248,9 +248,12 @@ def record_strip(browser: Browser) -> None:
     page.route(re.compile(r"wss?://.*"), lambda r: r.abort())
     page.clock.set_fixed_time("2026-12-28T00:00:00Z")
     page.goto(BASE + "?example=1")
-    page.wait_for_function("document.querySelectorAll('#strip .slot[data-index]').length > 0", timeout=20000)
-    check("strip: one mark for each of the 80 sessions", page.locator("#strip .slot[data-index]").count() == 80)
-    page.wait_for_function("/sessions on/.test(document.querySelector('#record-status').textContent)", timeout=20000)
+    marks = "document.querySelectorAll('#strip .slot[data-index]').length > 0"
+    page.wait_for_function(marks, timeout=20000)
+    drawn = page.locator("#strip .slot[data-index]").count()
+    check("strip: one mark for each of the 80 sessions", drawn == 80, str(drawn))
+    status = "/sessions on/.test(document.querySelector('#record-status').textContent)"
+    page.wait_for_function(status, timeout=20000)
     check(
         "strip: marks up to the last recorded session are in, later ones not yet",
         page.locator("#strip .slot.in").count() == 5 and page.locator("#strip .slot.ahead").count() > 60,
@@ -323,7 +326,8 @@ def old_browser(browser: Browser) -> None:
         "document.querySelector('#status').textContent.includes('computed example')", timeout=15000
     )
     check("no WebAssembly: says what is missing", "cannot run WebAssembly" in page.inner_text("#status"))
-    check("no WebAssembly: options explain themselves", "need WebAssembly" in page.inner_text("#strategy-note"))
+    note = page.inner_text("#strategy-note")
+    check("no WebAssembly: options explain themselves", "need WebAssembly" in note)
     shot(page, "t-old-browser.png")
     ctx.close()
 
