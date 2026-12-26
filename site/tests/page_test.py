@@ -1,4 +1,4 @@
-"""Browser checks of the page. Run with a Python that has Playwright and scipy:
+"""Browser checks of the page. Run with a Python that has Playwright:
 
     python3 site/tests/page_test.py STUB_DIR [SHOTS_DIR]
 
@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import Browser, BrowserContext, Page, Route, sync_playwright
-from scipy import stats
 
 SITE = Path(__file__).resolve().parent.parent
 STUB = Path(sys.argv[1])
@@ -70,63 +69,26 @@ def minus(v: float, digits: int = 1) -> str:
     return ("" if zero else "\u2212" if v < 0 else "+") + text
 
 
-def interval_text(xs: list[float], looks: int, digits: int = 1) -> str:
-    n = len(xs)
-    mean = sum(xs) / n
-    if n < 2:
-        return f"{minus(mean, digits)}no interval yet"
-    sd = (sum((x - mean) ** 2 for x in xs) / (n - 1)) ** 0.5
-    half = stats.t.ppf(1 - 0.05 / (2 * looks), n - 1) * sd / n**0.5
-    return f"{minus(mean, digits)}{minus(mean - half, digits)} to {minus(mean + half, digits)}"
-
-
 def expected_table() -> dict[str, dict[str, str]]:
-    """Recomputes the table from the stub files with no code from the page."""
-    index = json.loads((STUB / "index.json").read_text())
-    sessions = [json.loads((STUB / e["path"]).read_text()) for e in index["sessions"]]
-    day = lambda s: time.strftime("%Y-%m-%d", time.gmtime(s["start_us"] / 1e6))  # noqa: E731
-    days = sorted({day(s) for s in sessions})
-    symbols = sorted({p["symbol"] for s in sessions for p in s["pairs"]})
-    per_pair: dict[str, dict[str, Any]] = {}
-    for sym in symbols:
-        nets, mo1s, fills = [], [], 0
-        for d in days:
-            todays = [s for s in sessions if day(s) == d and any(p["symbol"] == sym for p in s["pairs"])]
-            if not todays:
-                continue
-            nets.append(
-                sum(float(p["net_quote"]) for s in todays for p in s["pairs"] if p["symbol"] == sym) * 100
-            )
-            marks = [
-                f["markout_own_bp"][1]
-                for s in todays
-                for f in s["fills"]
-                if f["pair"] == sym and f["kind"] == "maker" and f["markout_own_bp"][1] is not None
-            ]
-            if marks:
-                mo1s.append(sum(marks) / len(marks))
-            fills += sum(p["maker_fills"] for s in todays for p in s["pairs"] if p["symbol"] == sym)
-        per_pair[sym] = {"nets": nets, "mo1": mo1s, "fills": fills, "days": len(nets)}
-    looks = sum(1 for v in per_pair.values() if v["days"] >= 2) or 1
+    """What the table should say, from record.json, which is what the study's own code wrote."""
+    record = json.loads((STUB / "record.json").read_text())
+
+    def net(row: dict[str, Any]) -> str:
+        e = row.get("estimate")
+        if not e:
+            return f"filled on {row['active_units']} days only"
+        return f"{minus(e['bp'], 2)} bp{minus(e['lo'], 2)} to {minus(e['hi'], 2)}"
+
+    calls = {"yes": "Yes", "no": "No", "cant_tell": "Can\u2019t tell", "too thin": "Too few days to test"}
     out: dict[str, dict[str, str]] = {}
-    for sym, v in per_pair.items():
-        out[sym] = {
-            "fills": f"{v['fills']:,}",
-            "days": str(v["days"]),
-            "mo1": interval_text(v["mo1"], looks) if v["mo1"] else "\u2013",
-            "net": interval_text(v["nets"], looks),
+    for p in record["pairs"]:
+        out[p["symbol"]] = {
+            "fills": f"{p['fills']:,}{p['bursts']:,} bursts",
+            "net": net(p),
+            "call": calls[p["result"]],
         }
-    totals = [
-        sum(
-            sum(float(p["net_quote"]) for s in sessions if day(s) == d for p in s["pairs"]) * 100 for _ in [0]
-        )
-        for d in days
-    ]
-    out["ALL"] = {
-        "fills": f"{sum(v['fills'] for v in per_pair.values()):,}",
-        "days": str(len(days)),
-        "net": interval_text(totals, 1),
-    }
+    a = record["all"]
+    out["ALL"] = {"fills": f"{a['fills']:,}{a['bursts']:,} bursts", "net": net(a), "call": calls[a["result"]]}
     return out
 
 
@@ -151,6 +113,8 @@ def numbers_match(browser: Browser) -> None:
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     page = ctx.new_page()
     stub_routes(page, "ok")
+    requested: list[str] = []
+    page.on("request", lambda r: requested.append(r.url) if r.url.startswith(RESULTS) else None)
     page.route(re.compile(r"wss?://.*"), lambda r: r.abort())
     page.goto(BASE + "?example=1")
     page.wait_for_function(
@@ -159,6 +123,11 @@ def numbers_match(browser: Browser) -> None:
     want = expected_table()
     status = page.inner_text("#record-status")
     check("record status counts sessions and days", status.startswith("4 sessions on 3 days"), status)
+    check(
+        "the page reads two small files, not one per session",
+        sorted(u.removeprefix(RESULTS) for u in requested) == ["record.json", "summary.json"],
+        str(requested),
+    )
     bad = []
     for sym, fields in want.items():
         row = page.locator("tr.all" if sym == "ALL" else f'tr[data-pair="{sym}"]')
@@ -169,15 +138,14 @@ def numbers_match(browser: Browser) -> None:
             got = norm(row.locator(f'[data-field="{field}"]').inner_text())
             if got != norm(text):
                 bad.append(f"{sym}.{field}: page {got!r} vs file {norm(text)!r}")
-    # Three days is fewer than the eight a pair needs to be tested, so the page must say so instead of
-    # printing an interval for it.
-    thin = [m for m in bad if ".net: page 'toothintotest" in m]
-    bad = [m for m in bad if m not in thin]
-    check("table numbers equal the result files", not bad and len(want) == 4, "; ".join(bad))
+    check("table numbers equal record.json", not bad and len(want) == 4, "; ".join(bad))
+    summary = json.loads((STUB / "summary.json").read_text())
     check(
-        "pairs filled on fewer days than the rule needs are marked too thin", len(thin) == 3, "; ".join(thin)
+        "the study's own verdict sentence is shown, not one the page made up",
+        summary["verdict_text"] in page.inner_text("#verdict").replace("\n", " "),
+        page.inner_text("#verdict"),
     )
-    check("header says per day for real results", page.text_content("#result-head") == "Result per day")
+    check("the page says the verdict is interim", "No verdict yet" in page.inner_text("#verdict"))
     shot(page, "t-record.png", full_page=True)
     ctx.close()
 
@@ -199,7 +167,8 @@ def missing_and_down(browser: Browser) -> None:
             and "exploratory record" in page.inner_text("#record-status"),
         )
         check(
-            f"results {mode}: no per-day claim", page.text_content("#result-head") == "Result per 10 minutes"
+            f"results {mode}: the table is in stretches, not days",
+            page.locator("#record-caption").inner_text().startswith("Exploratory"),
         )
         if mode == "missing":
             page.evaluate("document.querySelector('details.data').open = true")

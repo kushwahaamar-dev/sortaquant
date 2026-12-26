@@ -84,8 +84,8 @@ struct Pair {
     unwind_due: Option<Ts>,
     last_trade_id: Option<u64>,
     holes: u64,
-    /// The last mid this pair had, kept through a lost feed so an open position can still be valued.
-    last_mid: Option<Fx>,
+    /// The best bid and ask of the last book that had both, kept for valuing a position after a lost feed.
+    last_touch: Option<(Fx, Fx)>,
     pending: Vec<Pending>,
     last_adv: Ts,
     minute: MinuteAcc,
@@ -252,7 +252,7 @@ impl Engine {
                 unwind_due: None,
                 last_trade_id: None,
                 holes: 0,
-                last_mid: None,
+                last_touch: None,
                 pending: Vec::new(),
                 last_adv: 0,
                 minute: MinuteAcc::default(),
@@ -530,7 +530,8 @@ impl Pair {
     /// have been behind the order. Pro rata assumes a drop that no trade explains left from everywhere in the
     /// queue alike, so the part ahead shrinks in the same proportion.
     fn observe_book(&mut self, ts: Ts) {
-        self.last_mid = self.book.mid().or(self.last_mid);
+        self.last_touch =
+            self.book.best(Side::Buy).zip(self.book.best(Side::Sell)).map(|(b, a)| (b.px, a.px)).or(self.last_touch);
         for side in SIDES {
             let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { continue };
             let Some(visible) = self.book.qty_at(side, order.px) else { continue };
@@ -885,9 +886,11 @@ impl Pair {
         let (hit_side, sign) = if self.position > Fx::ZERO { (Side::Buy, 1) } else { (Side::Sell, -1) };
         let levels: Vec<Level> = self.book.levels(hit_side);
         if levels.is_empty() {
-            // The book was forgotten after a lost feed: value the position at the last mid that was seen.
-            let notional = self.last_mid.map_or(0, |mid| self.position.abs().times(mid));
-            return i128::from(sign) * (notional - fee_of(notional, self.taker_ppm));
+            // The book was forgotten after a lost feed: value the position at the far side of the last book
+            // that was seen, as a taker order would have got it.
+            let far = self.last_touch.map(|(bid, ask)| if sign > 0 { bid } else { ask });
+            let notional = far.map_or(0, |px| self.position.abs().times(px));
+            return i128::from(sign) * notional - fee_of(notional, self.taker_ppm);
         }
         let mut left = self.position.abs();
         let mut notional = 0i128;

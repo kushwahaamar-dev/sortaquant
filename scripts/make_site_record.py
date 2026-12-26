@@ -1,5 +1,6 @@
 """Writes the exploratory record the page shows until the study has results: the headline configuration
-on each 10-minute stretch of the recorded tape, as results only (per-pair totals and a sample of the fills).
+on each 10-minute stretch of the recorded tape, in the shape of `record.json` (sortaquant.pagerecord): per-pair
+totals and intervals computed from every fill, and a sample of the fills for the fan.
 
 The stretches are the same ones scripts/explore.py uses. Raw market data is not in the file.
 
@@ -9,37 +10,15 @@ The stretches are the same ones scripts/explore.py uses. Raw market data is not 
 
 import argparse
 import json
-import random
 from pathlib import Path
 from typing import Any
 
 from explore import CHUNK_US, STUDY_LATENCY_US, config_name, expand, grid, merged_lines
-from sortaquant import Fleet
+from sortaquant import Fleet, pagerecord
 from sortaquant.live import tape_lines
 
 JsonDict = dict[str, Any]
 
-FILLS_PER_PAIR = 120
-SAMPLE_SEED = 20261225
-
-
-def stretch(session: JsonDict, rng: random.Random, share: dict[str, float]) -> JsonDict:
-    """One session reduced to what the page reads: pair totals, some maker fills, feed health."""
-    kept = [f for f in session["fills"] if f["kind"] == "maker" and rng.random() < share.get(f["pair"], 1.0)]
-    for f in kept:
-        f["markout_own_bp"] = [None if m is None else round(m, 2) for m in f["markout_own_bp"]]
-        f["markout_leader_bp"] = [None if m is None else round(m, 2) for m in f["markout_leader_bp"]]
-    pairs = [
-        {key: p[key] for key in ("symbol", "maker_fills", "unwind_fills", "net_quote", "trade_id_holes")}
-        for p in session["pairs"]
-    ]
-    return {
-        "start_us": session["start_us"],
-        "end_us": session["end_us"],
-        "pairs": pairs,
-        "fills": kept,
-        "feed": [{"gaps": f["gaps"], "longest_silence_us": f["longest_silence_us"]} for f in session["feed"]],
-    }
 
 
 def main() -> None:
@@ -67,20 +46,13 @@ def main() -> None:
         fleet.feed_line(venue, line)
     if fleet is not None and current == args.chunks - 1:
         sessions.append(json.loads(fleet.finish()[0]))
-    totals: dict[str, int] = {}
-    for session in sessions:
-        for p in session["pairs"]:
-            totals[p["symbol"]] = totals.get(p["symbol"], 0) + p["maker_fills"]
-    share = {s: min(1.0, FILLS_PER_PAIR / n) for s, n in totals.items() if n}
-    rng = random.Random(SAMPLE_SEED)
-    record = {
-        "kind": "exploratory",
-        "config": json.loads(config),
-        "sample": f"About {FILLS_PER_PAIR} maker fills per pair, drawn at random, are kept for the fan.",
-        "stretches": [stretch(s, rng, share) for s in sessions],
-    }
+    views = [
+        {key: session[key] for key in ("start_us", "end_us", "pairs", "fills", "feed")} for session in sessions
+    ]
+    record = pagerecord.from_stretches(views)
+    record["config"] = json.loads(config)
     args.out.write_text(json.dumps(record, separators=(",", ":")) + "\n")
-    print(f"{len(sessions)} stretches, {sum(len(s['fills']) for s in record['stretches'])} fills kept")
+    print(f"{len(sessions)} stretches, {sum(len(rows) for rows in record['fills'].values())} fills kept")
 
 
 if __name__ == "__main__":
