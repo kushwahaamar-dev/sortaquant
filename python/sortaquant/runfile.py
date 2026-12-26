@@ -27,8 +27,8 @@ def run_name(config: JsonDict) -> str:
     return f"{config['strategy']}-{config['queue_rule']}-{FEES[config['fees']]}"
 
 
-CALM_MAX_RANGE_BP = 10.0
-COIN_SHARE = 0.9
+CALM_MAX_RANGE_BP = 5.0
+COIN_SHARE = 0.91
 """Chosen so calm and coin quote as often as brain does on the recorded tape (docs/calm-calibration.json)."""
 
 
