@@ -39,7 +39,8 @@ def refresh(root: Path, code_hash: str | None = None) -> JsonDict:
     (root / "index.json").write_text(json.dumps(index, indent=1) + "\n")
     summary = summarize(runs, code_hash)
     (root / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    (root / "SUMMARY.md").write_text("```\n" + render(summary) + "\n```\n")
+    interim = not (root / "FINAL.md").exists()
+    (root / "SUMMARY.md").write_text("```\n" + render(summary, interim) + "\n```\n")
     return summary
 
 
@@ -50,4 +51,5 @@ def write_final(root: Path, code_hash: str | None = None) -> bool:
         return False
     summary = refresh(root, code_hash)
     target.write_text(summary["verdict_text"] + "\n\n```\n" + render(summary) + "\n```\n")
+    refresh(root, code_hash)
     return True

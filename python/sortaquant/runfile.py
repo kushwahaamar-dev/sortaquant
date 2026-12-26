@@ -61,7 +61,7 @@ def split_buildable(configs: dict[str, str]) -> tuple[dict[str, str], dict[str, 
 
 
 def _sums() -> JsonDict:
-    return {"n": 0, "notional": 0.0, "own_sum": [0.0] * HORIZONS, "own_n": [0] * HORIZONS,
+    return {"n": 0, "through": 0, "notional": 0.0, "own_sum": [0.0] * HORIZONS, "own_n": [0] * HORIZONS,
             "leader_sum": [0.0] * HORIZONS, "leader_n": [0] * HORIZONS}  # fmt: skip
 
 
@@ -71,6 +71,7 @@ def summarize(session: JsonDict) -> JsonDict:
     for row in session["fills"]:
         entry = pairs.setdefault(row["pair"], {"maker": _sums(), "unwind": _sums()})[row["kind"]]
         entry["n"] += 1
+        entry["through"] += int(row["through"])
         entry["notional"] += float(row["price"]) * float(row["qty"])
         for key, markouts in (("own", row["markout_own_bp"]), ("leader", row["markout_leader_bp"])):
             for h, value in enumerate(markouts):
@@ -81,10 +82,13 @@ def summarize(session: JsonDict) -> JsonDict:
     for minute in session["minutes"]:
         entry = quoting.setdefault(
             minute["pair"],
-            {"minutes": 0, "bid_quote_us": 0, "ask_quote_us": 0, "stale_us": 0, "orders_sent": 0},
+            {
+                "minutes": 0, "bid_quote_us": 0, "ask_quote_us": 0, "stale_us": 0, "orders_sent": 0,
+                "orders_refused": 0,
+            },
         )
         entry["minutes"] += 1
-        for key in ("bid_quote_us", "ask_quote_us", "stale_us", "orders_sent"):
+        for key in ("bid_quote_us", "ask_quote_us", "stale_us", "orders_sent", "orders_refused"):
             entry[key] += minute[key]
     return {"fills": pairs, "quoting": quoting}
 

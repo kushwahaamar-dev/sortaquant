@@ -16,6 +16,9 @@ def make_run(
     identical: bool = True,
     stale_share: float = 0.0,
     code_hash: str = "tag",
+    maker_fills: int = 5,
+    bad_lines: int = 0,
+    unreadable_frames: int = 0,
 ) -> JsonDict:
     end_us = start_us + minutes * MINUTE_US
     runs = []
@@ -26,7 +29,7 @@ def make_run(
                 "config": {},
                 "config_hash": "c" * 64,
                 "pairs": [
-                    {"symbol": s, "maker_fills": 5, "net_quote": str(net[s]), "trade_id_holes": 0}
+                    {"symbol": s, "maker_fills": maker_fills, "net_quote": str(net[s]), "trade_id_holes": 0}
                     for s in net
                 ],
                 "summary": {
@@ -48,10 +51,11 @@ def make_run(
         "end_us": end_us,
         "markout_horizons_us": [100_000, 1_000_000, 5_000_000, 30_000_000, 300_000_000],
         "feed": [],
-        "bad_lines": 0,
+        "bad_lines": bad_lines,
         "check": {
             "configs": len(names),
-            "frames": {"us": 1, "com": 1},
+            "frames": {"us": 1000, "com": 1000},
+            "unreadable_frames": unreadable_frames,
             "identical": identical,
             "differs": [],
         },

@@ -82,12 +82,14 @@ def test_dropped_sessions_are_counted_by_reason_and_never_replaced() -> None:
             rule.FEE_CHANGE_US + 3_600_000_000, {"BTCUSD": 1.0}, {"BTCUSD": 1.0}
         ),
         "no headline run": day_run(5, 1.0, names=("plain-strict-jan",)),
+        "frames unreadable": day_run(6, 1.0, unreadable_frames=40),
+        "no fills": day_run(7, 1.0, maker_fills=0),
     }
     for reason, run in cases.items():
         assert why_dropped(run, "tag") == reason
     assert why_dropped(good, "tag") is None
     summary = summarize([good, *cases.values()], "tag")
-    assert summary["sessions"] == 7 and summary["sessions_counted"] == 1
+    assert summary["sessions"] == 9 and summary["sessions_counted"] == 1
     assert summary["sessions_dropped"] == dict.fromkeys(cases, 1)
 
 
@@ -154,3 +156,90 @@ def test_the_final_verdict_is_written_once(tmp_path: Path) -> None:
 def test_verdict_wording_has_a_sentence_for_each_outcome() -> None:
     assert set(rule.WORDING) == {"yes", "no", "cant_tell"}
     assert verdict_text(None, Days([])).startswith("Can't tell.")
+
+
+def test_a_changed_message_format_that_makes_most_frames_unreadable_drops_the_session() -> None:
+    assert why_dropped(day_run(0, 1.0, bad_lines=5000), "tag") == "frames unreadable"
+    assert why_dropped(day_run(0, 1.0, bad_lines=10, unreadable_frames=5), "tag") is None
+
+
+def _pair_runs(days: int, thin_days: int) -> list[dict]:  # type: ignore[type-arg]
+    """BTCUSD trades every day; THIN trades on the first `thin_days` days only, always at a profit."""
+    runs = []
+    for d in range(days):
+        traded = {"BTCUSD": 1000.0, "THIN": 1000.0 if d < thin_days else 0.0}
+        net = {"BTCUSD": -0.2 + 0.1 * (d % 3), "THIN": 0.6 if d < thin_days else 0.0}
+        runs.append(make_run(START_US + d * DAY_US, net, traded))
+    return runs
+
+
+def test_a_pair_that_traded_on_one_day_is_too_thin_to_test_and_never_a_yes() -> None:
+    table = {r["pair"]: r for r in summarize(_pair_runs(15, thin_days=1))["pairs"]}
+    assert table["THIN"]["result"] == "too thin" and table["THIN"]["active_days"] == 1
+    assert "estimate" not in table["THIN"]
+    assert table["BTCUSD"]["result"] != "yes"
+
+
+def test_a_pair_with_enough_active_days_is_tested_like_any_other() -> None:
+    table = {r["pair"]: r for r in summarize(_pair_runs(15, thin_days=rule.MIN_PAIR_DAYS))["pairs"]}
+    assert "estimate" in table["THIN"]
+
+
+def test_thin_pairs_do_not_enter_the_correction() -> None:
+    few = {r["pair"]: r for r in summarize(_pair_runs(15, thin_days=1))["pairs"]}
+    more = {r["pair"]: r for r in summarize(_pair_runs(15, thin_days=12))["pairs"]}
+    assert few["BTCUSD"]["family_interval"]["hi"] < more["BTCUSD"]["family_interval"]["hi"]
+
+
+def test_an_interval_with_no_width_is_never_a_yes_or_a_no() -> None:
+    runs = [make_run(START_US + d * DAY_US, {"BTCUSD": 1.0}, {"BTCUSD": 1000.0}) for d in range(15)]
+    summary = summarize(runs)
+    assert summary["pooled"]["se"] == 0
+    assert summary["verdict"] == "cant_tell"
+    assert summary["pairs"][0]["result"] == "cant_tell"
+
+
+def _january_runs(strict_bp: float, touch_bp: float) -> list[dict]:  # type: ignore[type-arg]
+    names = ("plain-strict-free", "plain-strict-jan", "plain-touch-jan")
+    rng = np.random.default_rng(5)
+    runs = []
+    for d in range(15):
+        run = make_run(START_US + d * DAY_US, {"BTCUSD": 0.0}, {"BTCUSD": 10_000.0}, names)
+        for entry in run["runs"]:
+            bp = {"plain-strict-jan": strict_bp, "plain-touch-jan": touch_bp}.get(entry["name"], 0.0)
+            entry["pairs"][0]["net_quote"] = str((bp + 0.3 * rng.standard_normal()) / 1e4 * 10_000)
+        runs.append(run)
+    return runs
+
+
+def test_a_january_loss_that_vanishes_under_the_touch_rule_is_not_a_no() -> None:
+    assert summarize(_january_runs(-3.0, -3.0))["january_verdict"] == "no"
+    assert summarize(_january_runs(-3.0, 0.0))["january_verdict"] == "cant_tell"
+
+
+def test_the_four_comparisons_are_corrected_for_looking_at_four() -> None:
+    names = ("plain-strict-free", "leader-strict-free", "brain-strict-free", "calm-strict-free", "coin-strict-free")
+    rng = np.random.default_rng(3)
+    runs = []
+    for d in range(15):
+        run = make_run(START_US + d * DAY_US, {"BTCUSD": 0.0}, {"BTCUSD": 10_000.0}, names)
+        for entry in run["runs"]:
+            entry["pairs"][0]["net_quote"] = str(0.3 * rng.standard_normal())
+        runs.append(run)
+        # Brain really is 3 bp better than every other configuration.
+        run["runs"][2]["pairs"][0]["net_quote"] = str(3.0 + 0.3 * rng.standard_normal())
+    results = {(c["a"], c["b"]): c["result"] for c in summarize(runs)["comparisons"]}
+    assert results[("brain-strict-free", "plain-strict-free")] == "a better"
+    assert results[("leader-strict-free", "plain-strict-free")] == "not distinguishable"
+
+
+def test_the_summary_file_says_interim_until_the_final_verdict_is_written(tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    source = tmp_path / "run.json"
+    source.write_text(json.dumps(day_run(0, 1.0)))
+    add_run(root, source)
+    refresh(root)
+    assert "Interim, not the verdict" in (root / "SUMMARY.md").read_text()
+    write_final(root)
+    assert "Interim" not in (root / "SUMMARY.md").read_text()
+    assert "Interim" not in (root / "FINAL.md").read_text()

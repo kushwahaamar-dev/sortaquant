@@ -10,6 +10,7 @@ SESSION_HOURS_UTC = (3, 9, 15, 21)
 HEADLINE = "plain-strict-free"
 GENEROUS = "plain-touch-free"
 JANUARY = "plain-strict-jan"
+JANUARY_GENEROUS = "plain-touch-jan"
 LEVEL = 0.95
 METHOD = "t_allow"
 """Student's t on days, from the ratio's per-day pulls, widened for day-to-day dependence. See
@@ -18,12 +19,16 @@ ALPHA = 0.05
 """Family error rate for the pair-by-pair table, held with Holm's procedure over the pairs that traded."""
 MIN_DAYS = 10
 """Fewer days than this and the answer is "can't tell" whatever the interval says."""
+MIN_PAIR_DAYS = 8
+"""A pair is tested only if its maker orders were filled on at least this many days. Fewer, and it is
+reported as too thin to test and left out of the correction for looking at many pairs."""
 
 MIN_SESSION_US = 45 * 60 * 1_000_000
 MAX_STALE_SHARE = 0.10
-"""A session counts only if it lasted at least 45 minutes, the live replay matched, and the depth feed was
-lost for at most
-this share of pair-time."""
+MAX_UNREADABLE_SHARE = 0.01
+"""A session counts only if it lasted at least 45 minutes, the live replay matched, the depth feed was lost for
+at most MAX_STALE_SHARE of pair-time, at most MAX_UNREADABLE_SHARE of the frames could not be read, and the plain
+maker was filled at least once."""
 
 COMPARISONS = (
     ("leader-strict-free", "plain-strict-free"),

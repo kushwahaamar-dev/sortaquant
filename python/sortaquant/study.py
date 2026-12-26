@@ -49,6 +49,12 @@ def why_dropped(run: JsonDict, code_hash: str | None = None) -> str | None:
     stale = sum(q["stale_us"] for q in quoting.values())
     if stale > rule.MAX_STALE_SHARE * len(quoting) * (run["end_us"] - run["start_us"]):
         return "feed lost too long"
+    frames = sum(run["check"]["frames"].values())
+    unreadable = run["bad_lines"] + run["check"].get("unreadable_frames", 0)
+    if frames and unreadable > rule.MAX_UNREADABLE_SHARE * frames:
+        return "frames unreadable"
+    if sum(pair["maker_fills"] for pair in headline["pairs"]) == 0:
+        return "no fills"
     return None
 
 
@@ -119,12 +125,11 @@ def classify(estimate: Estimate | None, days: int, generous: Estimate | None = N
     """ "yes", "no" or "cant_tell" for one interval, under the rule.
 
     A yes needs the strict queue rule's interval above zero. A no needs it below zero and, when the touch
-    rule (the
-    most generous one) ran, that interval below zero too: nobody can know the queue position, so a loss that
-    disappears
-    under a generous guess is not a no.
+    rule (the most generous one) ran, that interval below zero too: nobody can know the queue position, so a
+    loss that disappears under a generous guess is not a no. An interval with no width (every day pulled the
+    same way, which happens when almost nothing traded) is never a yes or a no.
     """
-    if estimate is None or days < rule.MIN_DAYS:
+    if estimate is None or days < rule.MIN_DAYS or estimate.se <= 0:
         return "cant_tell"
     if estimate.lo > 0:
         return "yes"
@@ -148,15 +153,18 @@ def days_needed(estimate: Estimate) -> int | None:
 
 def pair_table(days: Days, name: str) -> list[JsonDict]:
     """Every pair that traded, with its interval at the family level and whether it clears zero after Holm's
-    correction."""
+    correction. A pair filled on fewer than MIN_PAIR_DAYS days is listed as too thin to test and is not part of
+    the family."""
     rows: list[JsonDict] = []
     tested: list[tuple[str, Estimate]] = []
     for symbol in days.pairs(name):
         series = days.series(name, symbol)
         if series is None or len(days.days) < 2 or series[1].sum() <= 0:
             rows.append({"pair": symbol, "result": "no fills"})
-            continue
-        tested.append((symbol, ratio_estimate(*series, level=rule.LEVEL, method=rule.METHOD)))
+        elif int((series[1] > 0).sum()) < rule.MIN_PAIR_DAYS:
+            rows.append({"pair": symbol, "result": "too thin", "active_days": int((series[1] > 0).sum())})
+        else:
+            tested.append((symbol, ratio_estimate(*series, level=rule.LEVEL, method=rule.METHOD)))
     family = len(tested)
     for symbol, est in tested:
         wide = ratio_estimate(*days.series(name, symbol), level=1 - rule.ALPHA / family, method=rule.METHOD)  # type: ignore[misc]
@@ -166,21 +174,24 @@ def pair_table(days: Days, name: str) -> list[JsonDict]:
         )
     rejected = holm([r["p_two_sided"] for r in rows if "estimate" in r], rule.ALPHA)
     it = iter(rejected)
+    enough_days = len(days.days) >= rule.MIN_DAYS
     for row in rows:
         if "estimate" in row:
             ok = next(it)
-            low_after = row["family_interval"]["hi"] < 0 and len(days.days) >= rule.MIN_DAYS
+            real = enough_days and row["estimate"]["se"] > 0
             row["result"] = (
                 "yes"
-                if ok and row["estimate"]["bp"] > 0 and len(days.days) >= rule.MIN_DAYS
+                if ok and row["estimate"]["bp"] > 0 and real
                 else "no"
-                if low_after
+                if row["family_interval"]["hi"] < 0 and real
                 else "cant_tell"
             )
-    return sorted(rows, key=lambda r: (r["result"] == "no fills", r["pair"]))
+    return sorted(rows, key=lambda r: (r["result"] in ("no fills", "too thin"), r["pair"]))
 
 
 def comparisons(days: Days) -> list[JsonDict]:
+    """How much better each of the four contenders did, with Holm's correction over the ones that ran. The
+    interval printed is the plain 95% one; "better" and "worse" need the corrected test as well."""
     out: list[JsonDict] = []
     for a, b in rule.COMPARISONS:
         sa, sb = days.series(a), days.series(b)
@@ -188,15 +199,13 @@ def comparisons(days: Days) -> list[JsonDict]:
             out.append({"a": a, "b": b, "result": "not run"})
             continue
         est = paired_estimate(*sa, *sb, level=rule.LEVEL, method=rule.METHOD)
-        better = "a better" if est.lo > 0 else "a worse" if est.hi < 0 else "not distinguishable"
-        out.append(
-            {
-                "a": a,
-                "b": b,
-                "estimate": _round(est),
-                "result": better if len(days.days) >= rule.MIN_DAYS else "not distinguishable",
-            }
-        )
+        out.append({"a": a, "b": b, "estimate": _round(est), "p_two_sided": 2 * min(est.p_above_zero, 1 - est.p_above_zero)})
+    ran = [row for row in out if "estimate" in row]
+    rejected = holm([row["p_two_sided"] for row in ran], rule.ALPHA)
+    for row, ok in zip(ran, rejected, strict=True):
+        bp = row["estimate"]["bp"]
+        enough = len(days.days) >= rule.MIN_DAYS and row["estimate"]["se"] > 0
+        row["result"] = ("a better" if bp > 0 else "a worse") if ok and enough else "not distinguishable"
     return out
 
 
@@ -246,6 +255,7 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
     head = pooled(days, rule.HEADLINE)
     generous = pooled(days, rule.GENEROUS)
     jan = pooled(days, rule.JANUARY)
+    jan_generous = pooled(days, rule.JANUARY_GENEROUS)
     n = len(days.days)
     dropped: dict[str, int] = defaultdict(int)
     for _, reason in days.dropped:
@@ -264,7 +274,7 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
         "generous": _round(generous) if generous else None,
         "days_needed": days_needed(head) if head else None,
         "january": _round(jan) if jan else None,
-        "january_verdict": classify(jan, n),
+        "january_verdict": classify(jan, n, jan_generous),
         "january_pairs": pair_table(days, rule.JANUARY) if n >= 2 else [],
         "pairs": pair_table(days, rule.HEADLINE) if n >= 2 else [],
         "comparisons": comparisons(days) if n >= 2 else [],
@@ -275,9 +285,10 @@ def _interval(row: JsonDict) -> str:
     return f"{row['bp']:+7.2f}  [{row['lo']:+.2f}, {row['hi']:+.2f}]"
 
 
-def render(summary: JsonDict) -> str:
-    """The summary as plain text for a terminal or a job log."""
-    lines = [
+def render(summary: JsonDict, interim: bool = False) -> str:
+    """The summary as plain text for a terminal or a job log. `interim` says in front that this is not the
+    verdict."""
+    lines = (["Interim, not the verdict. The verdict is written once, when the study window has closed.", ""] if interim else []) + [
         f"sessions counted {summary['sessions_counted']} of {summary['sessions']}"
         + (f", dropped: {summary['sessions_dropped']}" if summary["sessions_dropped"] else ""),
         f"days {summary['days']}"
