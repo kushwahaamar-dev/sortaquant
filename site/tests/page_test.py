@@ -178,7 +178,7 @@ def first_screen(browser: Browser) -> None:
 
 
 def missing_and_down(browser: Browser) -> None:
-    for mode, words in [("missing", "has not recorded anything yet"), ("down", "could not be reached")]:
+    for mode, words in [("missing", "first session is not in yet"), ("down", "could not be reached")]:
         ctx = browser.new_context(viewport={"width": 1280, "height": 900})
         page = ctx.new_page()
         stub_routes(page, mode)
