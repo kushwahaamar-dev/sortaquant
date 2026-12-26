@@ -50,6 +50,10 @@ export function interval(m, digits, unit) {
 export const dateText = (us) =>
   new Date(us / 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+/** What one row of the record's table counts: days in the study, ten-minute stretches in the exploratory record. */
+export const resultName = (record) => (record.kind === 'results' ? 'Result per day' : 'Result per 10 minutes');
+export const unitName = (record) => (record.kind === 'results' ? 'Days' : 'Stretches');
+
 /** The rows of the table of pairs: every pair of the record, busiest first, with the totals row on top. */
 export function recordRows(record, labels) {
   const rows = [];
@@ -58,8 +62,8 @@ export function recordRows(record, labels) {
     <td class="num" data-label="Fills" data-field="fills">${plain(all.fills, 0)}</td>
     <td class="num" data-label="Typical time between fills">\u2013</td>
     <td class="num" data-label="Price 1 s after a fill">\u2013</td>
-    ${interval(all.netCentsPerDay, 1, '\u00A2').replace('<td class="num">', '<td class="num" data-label="Result per day" data-field="net">')}
-    <td class="num" data-label="Days" data-field="days">${record.days.length}</td></tr>`);
+    ${interval(all.netCentsPerDay, 1, '\u00A2').replace('<td class="num">', '<td class="num" data-label="${resultName(record)}" data-field="net">')}
+    <td class="num" data-label="${unitName(record)}" data-field="days">${record.days.length}</td></tr>`);
   const symbols = [...record.symbols].sort((a, b) => record.perPair[b].fills - record.perPair[a].fills);
   for (const sym of symbols) {
     const p = record.perPair[sym];
@@ -67,8 +71,8 @@ export function recordRows(record, labels) {
       <td class="num" data-label="Fills" data-field="fills">${plain(p.fills, 0)}</td>
       <td class="num" data-label="Typical time between fills" data-field="wait">${seconds(p.medianWaitS)}</td>
       ${interval(p.mo1bp, 1, 'bp').replace('<td class="num">', '<td class="num" data-label="Price 1 s after a fill" data-field="mo1">')}
-      ${interval(p.netCentsPerDay, 1, '\u00A2').replace('<td class="num">', '<td class="num" data-label="Result per day" data-field="net">')}
-      <td class="num" data-label="Days" data-field="days">${p.days}</td></tr>`);
+      ${interval(p.netCentsPerDay, 1, '\u00A2').replace('<td class="num">', '<td class="num" data-label="${resultName(record)}" data-field="net">')}
+      <td class="num" data-label="${unitName(record)}" data-field="days">${p.days}</td></tr>`);
   }
   return rows.join('\n');
 }

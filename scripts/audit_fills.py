@@ -9,7 +9,8 @@ it and asks:
   * How old was the last book message when the fill happened?
   * Does the mid the raw book shows 0.1, 1 and 5 seconds later give the markout the engine reports?
 
-    uv run python scripts/audit_fills.py --us F... --com F... --grid docs/exploratory-grid.json --count 20 --out docs/fill-audit.json
+    uv run python scripts/audit_fills.py --us F... --com F... --grid docs/exploratory-grid.json --count 20
+    --out docs/fill-audit.json
 """
 
 import argparse
@@ -20,10 +21,9 @@ import random
 from pathlib import Path
 from typing import Any
 
+from explore import CHUNK_US, STUDY_LATENCY_US, config_name, grid, merged_lines
 from sortaquant import Fleet
 from sortaquant.live import tape_lines
-
-from explore import CHUNK_US, STUDY_LATENCY_US, config_name, grid, merged_lines
 
 JsonDict = dict[str, Any]
 
@@ -118,7 +118,9 @@ def examine(fill: JsonDict, raw: JsonDict) -> JsonDict:
         theirs = fill["markout_own_bp"][h]
         markouts.append({"mine_bp": mine, "engine_bp": theirs})
     ok_markouts = all(
-        m["mine_bp"] is None or m["engine_bp"] is None or abs(m["mine_bp"] - m["engine_bp"]) <= MARKOUT_TOLERANCE_BP
+        m["mine_bp"] is None
+        or m["engine_bp"] is None
+        or abs(m["mine_bp"] - m["engine_bp"]) <= MARKOUT_TOLERANCE_BP
         for m in markouts
     )
     best_now = None if last is None else (last[1] if side == "buy" else last[2])

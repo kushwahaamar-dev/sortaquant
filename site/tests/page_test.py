@@ -187,10 +187,11 @@ def missing_and_down(browser: Browser) -> None:
             timeout=15000,
         )
         check(
-            f"results {mode}: says so and labels the example",
-            "not part of the study" in page.inner_text("#record-status"),
+            f"results {mode}: says so and labels the exploratory record",
+            "not part of the study" in page.inner_text("#record-status")
+            and "exploratory record" in page.inner_text("#record-status"),
         )
-        check(f"results {mode}: no per-day claim", page.text_content("#result-head") == "Result in the run")
+        check(f"results {mode}: no per-day claim", page.text_content("#result-head") == "Result per 10 minutes")
         if mode == "missing":
             shot(page, "t-results-missing.png", full_page=True)
         ctx.close()

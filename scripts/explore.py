@@ -1,8 +1,11 @@
-"""Runs every strategy, queue rule, delay and fee table over the recorded tape, one 10-minute session at a time.
+"""Runs every strategy, queue rule, delay and fee table over the recorded tape, one 10-minute session
+at a time.
 
-Only totals are written, never market data. The tape is development data: everything this makes is exploratory.
+Only totals are written, never market data. The tape is development data, so everything this makes
+is exploratory.
 
     uv run python scripts/explore.py run   --us F... --com F... --chunks 17 --part 0/4 --out part0.json
+    uv run python scripts/explore.py run   --extra ... --out extra.json
     uv run python scripts/explore.py merge part0.json part1.json ... --out docs/exploratory-grid.json
 """
 
@@ -51,11 +54,32 @@ def grid() -> dict[str, JsonDict]:
     return configs
 
 
+STALE_AFTER_S = (10, 60)
+
+
+def stale_variants() -> dict[str, JsonDict]:
+    """The plain maker, with the depth feed allowed to be silent longer before quotes are pulled."""
+    configs: dict[str, JsonDict] = {}
+    for rule_name in ("strict", "touch"):
+        for seconds in STALE_AFTER_S:
+            base = grid()[config_name("plain", rule_name, STUDY_LATENCY_US, "making_is_free")]
+            name = f"plain-{rule_name}-100ms-free-stale{seconds}s"
+            configs[name] = {**base, "stale_after_us": seconds * 1_000_000}
+    return configs
+
+
 def zero() -> JsonDict:
     return {
         "net": 0.0,
         "fees": 0.0,
-        "maker": {"n": 0, "notional": 0.0, "own_sum": [0.0] * 5, "own_n": [0] * 5, "leader_sum": [0.0] * 5, "leader_n": [0] * 5},
+        "maker": {
+            "n": 0,
+            "notional": 0.0,
+            "own_sum": [0.0] * 5,
+            "own_n": [0] * 5,
+            "leader_sum": [0.0] * 5,
+            "leader_n": [0] * 5,
+        },
         "unwind": {"n": 0, "notional": 0.0},
         "quoting_us": 0,
         "stale_us": 0,
@@ -119,12 +143,16 @@ def expand(patterns: list[str]) -> list[str]:
 
 def run(args: argparse.Namespace) -> None:
     us, com = expand(args.us), expand(args.com)
+    configs = grid() | stale_variants()
     names = list(grid())
     index, parts = (int(x) for x in args.part.split("/"))
-    mine = names[index::parts]
-    configs = grid()
+    mine = list(stale_variants()) if args.extra else names[index::parts]
     first = next(tape_lines(us))[0]
-    detailed = {n for n in mine if configs[n]["latency_us"] == STUDY_LATENCY_US and n.endswith("-free") and "strict" in n}
+    detailed = {
+        n
+        for n in mine
+        if configs[n]["latency_us"] == STUDY_LATENCY_US and n.endswith("-free") and "strict" in n
+    }
     results: dict[str, list[JsonDict]] = {name: [] for name in mine}
     pair_rows: dict[str, list[dict[str, list[float]]]] = {name: [] for name in detailed}
     chunk_messages: list[int] = []
@@ -184,7 +212,7 @@ def merge(args: argparse.Namespace) -> None:
     for part in parts:
         for key in ("configs", "chunks", "pairs"):
             merged[key].update(part[key])
-    order = list(grid())
+    order = list(grid() | stale_variants())
     for key in ("configs", "chunks"):
         merged[key] = {n: merged[key][n] for n in order}
     args.out.write_text(json.dumps(merged, separators=(",", ":")) + "\n")
@@ -214,6 +242,7 @@ def main() -> None:
     p.add_argument("--com", nargs="+", required=True)
     p.add_argument("--chunks", type=int, required=True)
     p.add_argument("--part", default="0/1")
+    p.add_argument("--extra", action="store_true", help="run only the stale-limit variants")
     p.add_argument("--out", type=Path, required=True)
     p.set_defaults(func=run)
     m = sub.add_parser("merge")

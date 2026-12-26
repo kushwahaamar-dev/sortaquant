@@ -1,0 +1,548 @@
+"""Writes docs/EXPLORATORY.md and its two charts from the files the exploratory commands leave in docs/.
+
+    uv run python scripts/render_exploratory.py          write
+    uv run python scripts/render_exploratory.py --check  fail if the document is out of date (a test does this)
+
+Inputs: exploratory-grid.json (scripts/explore.py), theory-check.json (scripts/theory_check.py),
+fill-audit.json (scripts/audit_fills.py), feed-gaps.json (scripts/feed_gaps.py). Every number in the
+document is computed here from those files.
+"""
+
+import argparse
+import datetime
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from sortaquant import rule
+from sortaquant.stats import Estimate, holm, paired_estimate, ratio_estimate, t_quantile
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+JsonDict = dict[str, Any]
+
+STRATEGIES = ("plain", "leader", "brain", "calm", "coin")
+RULES = ("strict", "pro_rata", "touch")
+DELAYS_MS = (0, 100, 500)
+HORIZONS = ("0.1 s", "1 s", "5 s", "30 s", "5 min")
+BLUE, ORANGE, GREY = "#257de0", "#f47230", "#8a8f9a"
+
+
+def load(name: str) -> JsonDict:
+    result: JsonDict = json.loads((DOCS / name).read_text())
+    return result
+
+
+def name_of(strategy: str, rule_name: str, delay_ms: int, fees: str) -> str:
+    return f"{strategy}-{rule_name}-{delay_ms}ms-{fees}"
+
+
+def stamp(us: int) -> str:
+    return datetime.datetime.fromtimestamp(us / 1e6, datetime.UTC).strftime("%H:%M")
+
+
+def series(grid: JsonDict, name: str, field: str) -> np.ndarray:
+    chunks = grid["chunks"][name]
+    if field == "net":
+        return np.array([c["net"] for c in chunks])
+    if field == "traded":
+        return np.array([c["maker"]["notional"] for c in chunks])
+    raise KeyError(field)
+
+
+def estimate(grid: JsonDict, name: str) -> Estimate:
+    return ratio_estimate(series(grid, name, "net"), series(grid, name, "traded"), method=rule.METHOD)
+
+
+def bp_cell(e: Estimate) -> str:
+    return f"{e.bp:+.2f} ({e.lo:+.2f} to {e.hi:+.2f})"
+
+
+def table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    return "\n".join(lines + ["| " + " | ".join(row) + " |" for row in rows])
+
+
+def fills_of(grid: JsonDict, name: str) -> int:
+    return sum(c["maker"]["n"] for c in grid["chunks"][name])
+
+
+def configuration_table(grid: JsonDict) -> str:
+    rows = []
+    for strategy in STRATEGIES:
+        for rule_name in RULES:
+            free = name_of(strategy, rule_name, 100, "free")
+            jan = name_of(strategy, rule_name, 100, "jan")
+            rows.append(
+                [
+                    f"{strategy}, {rule_name.replace('_', ' ')}",
+                    f"{fills_of(grid, free):,}",
+                    bp_cell(estimate(grid, free)),
+                    bp_cell(estimate(grid, jan)),
+                ]
+            )
+    return table(["strategy, queue rule", "fills", "free making", "January fees"], rows)
+
+
+def delay_table(grid: JsonDict) -> str:
+    rows = []
+    for strategy in STRATEGIES:
+        row = [strategy]
+        for delay in DELAYS_MS:
+            name = name_of(strategy, "strict", delay, "free")
+            row.append(f"{bp_cell(estimate(grid, name))}, {fills_of(grid, name):,} fills")
+        rows.append(row)
+    return table(["strategy"] + [f"{d} ms" for d in DELAYS_MS], rows)
+
+
+def overview(grid: JsonDict) -> JsonDict:
+    every = {name: estimate(grid, name) for name in grid["chunks"]}
+    best = max(every, key=lambda n: every[n].bp)
+    return {
+        "count": len(every),
+        "positive": sum(e.bp > 0 for e in every.values()),
+        "above_zero": sum(e.lo > 0 for e in every.values()),
+        "below_zero": sum(e.hi < 0 for e in every.values()),
+        "best": best,
+        "best_estimate": every[best],
+    }
+
+
+def markout_table(grid: JsonDict) -> str:
+    header = ["after the fill"]
+    columns = []
+    for rule_name in RULES:
+        name = name_of("plain", rule_name, 100, "free")
+        header.append(f"plain, {rule_name.replace('_', ' ')}")
+        chunks = grid["chunks"][name]
+        cells = []
+        for h in range(5):
+            sums = np.array([c["maker"]["own_sum"][h] for c in chunks])
+            counts = np.array([c["maker"]["own_n"][h] for c in chunks])
+            cells.append(float(sums.sum() / counts.sum()))
+        columns.append(cells)
+    rows = [[HORIZONS[h]] + [f"{col[h]:+.2f}" for col in columns] for h in range(5)]
+    return table(header, rows)
+
+
+def markout_by_chunk(grid: JsonDict, name: str, h: int) -> tuple[float, float, float]:
+    chunks = grid["chunks"][name]
+    sums = np.array([c["maker"]["own_sum"][h] for c in chunks])
+    counts = np.array([c["maker"]["own_n"][h] for c in chunks])
+    means = sums[counts > 0] / counts[counts > 0]
+    half = t_quantile(0.975, len(means) - 1) * float(means.std(ddof=1)) / math.sqrt(len(means))
+    return float(sums.sum() / counts.sum()), float(means.mean()) - half, float(means.mean()) + half
+
+
+def where_it_goes(grid: JsonDict) -> str:
+    rows = []
+    for strategy in ("plain",):
+        for fees, label in (("free", "free making"), ("jan", "January fees")):
+            chunks = grid["chunks"][name_of(strategy, "strict", 100, fees)]
+            maker = sum(c["maker"]["notional"] for c in chunks)
+            unwind = sum(c["unwind"]["notional"] for c in chunks)
+            paid = sum(c["fees"] for c in chunks)
+            net = sum(c["net"] for c in chunks)
+            held = sum(c["end_inventory_quote"] for c in chunks)
+            rows.append(
+                [
+                    label,
+                    f"{maker:,.0f}",
+                    f"{unwind:,.0f} ({100 * unwind / maker:.1f}%)",
+                    f"{paid:,.2f}",
+                    f"{net:+,.2f}",
+                    f"{held:,.0f}",
+                ]
+            )
+    return table(
+        ["plain, strict, 100 ms", "paper dollars traded as maker", "sold off as taker", "fees paid", "net", "still held at the end of the stretches"],
+        rows,
+    )
+
+
+def pair_table(grid: JsonDict) -> tuple[str, JsonDict]:
+    name = name_of("plain", "strict", 100, "free")
+    rows_by_chunk = grid["pairs"][name]
+    keys = grid["pair_keys"]
+    index = {k: i for i, k in enumerate(keys)}
+    symbols = sorted({s for chunk in rows_by_chunk for s in chunk})
+    results = []
+    for symbol in symbols:
+        net = np.array([chunk.get(symbol, [0.0] * len(keys))[index["net"]] for chunk in rows_by_chunk])
+        traded = np.array([chunk.get(symbol, [0.0] * len(keys))[index["maker_notional"]] for chunk in rows_by_chunk])
+        fills = int(sum(chunk.get(symbol, [0] * len(keys))[index["maker_n"]] for chunk in rows_by_chunk))
+        stretches = int((traded > 0).sum())
+        e = ratio_estimate(net, traded, method=rule.METHOD) if traded.sum() > 0 and len(net) > 1 else None
+        results.append({"symbol": symbol, "fills": fills, "traded": float(traded.sum()), "stretches": stretches, "estimate": e})
+    traded_pairs = [r for r in results if r["estimate"] is not None and r["stretches"] >= 2]
+    p_two = [2 * min(r["estimate"].p_above_zero, 1 - r["estimate"].p_above_zero) for r in traded_pairs]
+    rejected = holm(p_two)
+    for r, p, rej in zip(traded_pairs, p_two, rejected, strict=True):
+        r["p"], r["holm"] = p, rej
+    traded_pairs.sort(key=lambda r: r["estimate"].bp, reverse=True)
+    quiet = [r for r in results if r not in traded_pairs]
+    body = []
+    for r in traded_pairs:
+        e = r["estimate"]
+        verdict = "above zero" if r["holm"] and e.bp > 0 else "below zero" if r["holm"] else "can't tell"
+        body.append([r["symbol"], f"{r['fills']:,}", f"{r['traded']:,.0f}", f"{r['stretches']}", bp_cell(e), verdict])
+    for r in quiet:
+        body.append([r["symbol"], f"{r['fills']:,}", f"{r['traded']:,.0f}", f"{r['stretches']}", "too few fills", "can't tell"])
+    summary = {
+        "pairs": len(results),
+        "tested": len(traded_pairs),
+        "above": sum(1 for r in traded_pairs if r["holm"] and r["estimate"].bp > 0),
+        "below": sum(1 for r in traded_pairs if r["holm"] and r["estimate"].bp < 0),
+        "positive": sum(1 for r in traded_pairs if r["estimate"].bp > 0),
+        "quiet": len(quiet),
+    }
+    return table(["pair", "fills", "paper dollars traded", "stretches with a fill", "result in bp (95% interval)", "after Holm over the pairs"], body), summary
+
+
+def comparison_table(grid: JsonDict) -> str:
+    rows = []
+    for a, b in rule.COMPARISONS:
+        names = [n.replace("-strict-free", "-strict-100ms-free") for n in (a, b)]
+        e = paired_estimate(
+            series(grid, names[0], "net"),
+            series(grid, names[0], "traded"),
+            series(grid, names[1], "net"),
+            series(grid, names[1], "traded"),
+            method=rule.METHOD,
+        )
+        rows.append([f"{a.split('-')[0]} minus {b.split('-')[0]}", bp_cell(e), "yes" if e.lo > 0 else "no" if e.hi < 0 else "can't tell"])
+    return table(["strict queue rule, 100 ms, free making", "difference in bp (95% interval)", "better by more than noise"], rows)
+
+
+def duty_table(grid: JsonDict) -> tuple[str, dict[str, float]]:
+    rows, share = [], {}
+    for strategy in STRATEGIES:
+        chunks = grid["chunks"][name_of(strategy, "strict", 100, "free")]
+        quoting = sum(c["quoting_us"] for c in chunks)
+        total = sum(c["pair_time_us"] for c in chunks)
+        stale = sum(c["stale_us"] for c in chunks)
+        share[strategy] = quoting / total
+        rows.append([strategy, f"{100 * quoting / total:.0f}%", f"{100 * stale / total:.1f}%"])
+    return table(["strategy", "share of time with a quote out (both sides counted)", "share of time the depth feed was stale"], rows), share
+
+
+def theory_tables(theory: JsonDict) -> str:
+    out = []
+    for case in theory["cases"]:
+        rows = []
+        for h in (0, 1, 2, 3):
+            fills = [r["markouts"][h] for r in case["runs"]]
+            measured = float(np.mean([f["measured_bp"] for f in fills]))
+            predicted = float(np.mean([f["predicted_bp"] for f in fills]))
+            se = float(np.sqrt(sum(f["standard_error_bp"] ** 2 for f in fills)) / len(fills))
+            rows.append([HORIZONS[h], f"{predicted:+.2f}", f"{measured:+.2f}", f"{measured - predicted:+.2f} (standard error {se:.2f})"])
+        ledger = [
+            (r["measured_net_at_mid"], r["spread_capture_less_fees"], r["inventory_result"]) for r in case["runs"]
+        ]
+        worst = max(abs(m - c - i) for m, c, i in ledger)
+        out.append(
+            f"**{case['label']}** ({len(case['runs'])} tapes of {theory['minutes']} minutes, "
+            f"{sum(r['maker_fills'] for r in case['runs']):,} maker fills)\n\n"
+            + table(["after the fill", "markout the arithmetic gives, bp", "markout the engine gives, bp", "difference"], rows)
+            + f"\n\nNet at the mid, summed over the tapes: {sum(m for m, _, _ in ledger):+,.2f}. Spread capture less fees: "
+            f"{sum(c for _, c, _ in ledger):+,.2f}. Inventory result: {sum(i for _, _, i in ledger):+,.2f}. "
+            f"The largest gap between the net and the other two added up, on any tape: {worst:.1e}."
+        )
+    return "\n\n".join(out)
+
+
+def audit_table(audit: JsonDict) -> tuple[str, JsonDict]:
+    rows = []
+    for a in audit["fills"]:
+        trade = a["trade"]
+        mo = a["markouts"][1]
+        rows.append(
+            [
+                a["pair"],
+                datetime.datetime.fromtimestamp(a["t_us"] / 1e6, datetime.UTC).strftime("%H:%M:%S"),
+                f"{a['side']} {a['qty']:g} at {a['price']:g}",
+                "none" if trade is None else f"{trade['qty']:g} at {trade['price']:g}",
+                "no" if a["last_time_best_ms_before"] is None else f"{a['last_time_best_ms_before']:,.0f} ms before",
+                "?" if a["checks"]["book_age_ms"] is None else f"{a['checks']['book_age_ms']:,.0f} ms",
+                "n/a" if mo["engine_bp"] is None else f"{mo['engine_bp']:+.2f} / {mo['mine_bp']:+.2f}",
+                "yes" if a["passed"] else "NO",
+            ]
+        )
+    summary = {
+        "count": len(audit["fills"]),
+        "passed": sum(a["passed"] for a in audit["fills"]),
+        "oldest_book_ms": max((a["checks"]["book_age_ms"] or 0) for a in audit["fills"]),
+        "median_book_ms": float(np.median([a["checks"]["book_age_ms"] or 0 for a in audit["fills"]])),
+    }
+    return (
+        table(
+            ["pair", "time (UTC)", "the fill", "the trade on the tape", "price last best", "last book message", "markout at 1 s: engine / mine, bp", "all checks"],
+            rows,
+        ),
+        summary,
+    )
+
+
+# ---------------------------------------------------------------- charts
+
+
+def svg_page(width: int, height: int, body: str, label: str) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        f'role="img" aria-label="{label}" font-family="Helvetica, Arial, sans-serif" font-size="12">\n'
+        "<style>text{fill:#1b2230}.grid{stroke:#e2dccd}.axis{stroke:#5b6474}.zero{stroke:#5b6474;stroke-dasharray:3 3}"
+        "@media (prefers-color-scheme: dark){text{fill:#ece8df}.grid{stroke:#2b3340}.axis,.zero{stroke:#a0a8b6}"
+        "svg{background:#14181f}}</style>\n"
+        f'<rect width="{width}" height="{height}" fill="none"/>\n{body}</svg>\n'
+    )
+
+
+def configuration_chart(grid: JsonDict) -> str:
+    rows = [(s, r) for s in STRATEGIES for r in RULES]
+    left, top, row_h, panel_w, gap = 130, 40, 20, 280, 40
+    height = top + row_h * len(rows) + 50
+    width = left + 2 * panel_w + gap + 20
+    body = []
+    panels = (("free", "Making is free", (-4.0, 0.5), BLUE), ("jan", "January 2027 fees", (-80.0, 0.0), ORANGE))
+    for p, (fees, title, (lo, hi), color) in enumerate(panels):
+        x0 = left + p * (panel_w + gap)
+
+        def x_of(v: float, x0: int = x0, lo: float = lo, hi: float = hi) -> float:
+            return x0 + (min(max(v, lo), hi) - lo) / (hi - lo) * panel_w
+
+        body.append(f'<text x="{x0}" y="22" font-weight="bold">{title}</text>')
+        ticks = np.linspace(lo, hi, 5)
+        for tick in ticks:
+            body.append(f'<line class="grid" x1="{x_of(tick):.1f}" x2="{x_of(tick):.1f}" y1="{top - 8}" y2="{top + row_h * len(rows)}"/>')
+            body.append(f'<text x="{x_of(tick):.1f}" y="{top + row_h * len(rows) + 16}" text-anchor="middle">{tick:g}</text>')
+        body.append(f'<line class="zero" x1="{x_of(0):.1f}" x2="{x_of(0):.1f}" y1="{top - 8}" y2="{top + row_h * len(rows)}"/>')
+        body.append(f'<text x="{x0 + panel_w / 2}" y="{top + row_h * len(rows) + 36}" text-anchor="middle">basis points of the money traded</text>')
+        for i, (strategy, rule_name) in enumerate(rows):
+            e = estimate(grid, name_of(strategy, rule_name, 100, fees))
+            y = top + i * row_h + row_h / 2
+            if p == 0:
+                body.append(f'<text x="{left - 8}" y="{y + 4}" text-anchor="end">{strategy}, {rule_name.replace("_", " ")}</text>')
+            body.append(f'<line x1="{x_of(e.lo):.1f}" x2="{x_of(e.hi):.1f}" y1="{y}" y2="{y}" stroke="{color}" stroke-width="2"/>')
+            body.append(f'<circle cx="{x_of(e.bp):.1f}" cy="{y}" r="4" fill="{color}"/>')
+    return svg_page(width, height, "\n".join(body), "Result of every strategy and queue rule, in basis points, with intervals")
+
+
+def markout_chart(grid: JsonDict) -> str:
+    width, height, left, top, w, h = 520, 330, 60, 30, 430, 230
+    xs = [0.1, 1, 5, 30, 300]
+    lx = [math.log10(x) for x in xs]
+
+    def x_of(v: float) -> float:
+        return left + (math.log10(v) - lx[0]) / (lx[-1] - lx[0]) * w
+
+    curves = {}
+    for rule_name in RULES:
+        name = name_of("plain", rule_name, 100, "free")
+        curves[rule_name] = [markout_by_chunk(grid, name, k) for k in range(5)]
+    values = [v for c in curves.values() for t in c for v in t]
+    lo, hi = math.floor(min(values + [0.0])), math.ceil(max(values + [0.0]))
+
+    def y_of(v: float) -> float:
+        return top + (hi - v) / (hi - lo) * h
+
+    body = [f'<line class="zero" x1="{left}" x2="{left + w}" y1="{y_of(0):.1f}" y2="{y_of(0):.1f}"/>']
+    for v in range(lo, hi + 1):
+        body.append(f'<line class="grid" x1="{left}" x2="{left + w}" y1="{y_of(v):.1f}" y2="{y_of(v):.1f}"/>')
+        body.append(f'<text x="{left - 8}" y="{y_of(v) + 4:.1f}" text-anchor="end">{v}</text>')
+    for x, label in zip(xs, HORIZONS, strict=True):
+        body.append(f'<text x="{x_of(x):.1f}" y="{top + h + 18}" text-anchor="middle">{label}</text>')
+    body.append(f'<text x="{left + w / 2}" y="{top + h + 40}" text-anchor="middle">time after the fill</text>')
+    body.append(f'<text x="14" y="{top + h / 2}" transform="rotate(-90 14 {top + h / 2})" text-anchor="middle">average markout, basis points</text>')
+    styles = {"strict": (BLUE, ""), "pro_rata": (ORANGE, "6 3"), "touch": (GREY, "2 3")}
+    for i, rule_name in enumerate(RULES):
+        color, dash = styles[rule_name]
+        points = [(x_of(x), y_of(c[0])) for x, c in zip(xs, curves[rule_name], strict=True)]
+        path = " ".join(f"{px:.1f},{py:.1f}" for px, py in points)
+        body.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="2" stroke-dasharray="{dash}"/>')
+        for x, (mean, low, high) in zip(xs, curves[rule_name], strict=True):
+            body.append(f'<line x1="{x_of(x) + 3 * i - 3:.1f}" x2="{x_of(x) + 3 * i - 3:.1f}" y1="{y_of(low):.1f}" y2="{y_of(high):.1f}" stroke="{color}"/>')
+            body.append(f'<circle cx="{x_of(x):.1f}" cy="{y_of(mean):.1f}" r="3" fill="{color}"/>')
+        body.append(f'<line x1="{left + 12 + 120 * i}" x2="{left + 36 + 120 * i}" y1="14" y2="14" stroke="{color}" stroke-width="2" stroke-dasharray="{dash}"/>')
+        body.append(f'<text x="{left + 42 + 120 * i}" y="18">{rule_name.replace("_", " ")}</text>')
+    return svg_page(width, height, "\n".join(body), "Average markout after a fill, by time since the fill and queue rule")
+
+
+# ---------------------------------------------------------------- the document
+
+
+def render() -> dict[str, str]:
+    grid = load("exploratory-grid.json")
+    theory = load("theory-check.json")
+    audit = load("fill-audit.json")
+    gaps = load("feed-gaps.json")
+    first = grid["first_us"]
+    chunks = len(grid["chunk_messages"])
+    last = first + chunks * grid["chunk_us"]
+    over = overview(grid)
+    pairs_md, pairs_summary = pair_table(grid)
+    duty_md, share = duty_table(grid)
+    audit_md, audit_summary = audit_table(audit)
+    headline = name_of("plain", "strict", 100, "free")
+    headline_e = estimate(grid, headline)
+    jan_e = estimate(grid, name_of("plain", "strict", 100, "jan"))
+    touch_e = estimate(grid, name_of("plain", "touch", 0, "free"))
+    messages = sum(grid["chunk_messages"])
+    best_name = over["best"]
+    e = over["best_estimate"]
+    quiet_shares = sorted(p["quiet_share"] for p in gaps["pairs"].values())
+    stretch_bp = [
+        1e4 * c["net"] / c["maker"]["notional"] for c in grid["chunks"][headline] if c["maker"]["notional"] > 0
+    ]
+    lines_per_sec = messages / (chunks * grid["chunk_us"] / 1e6)
+    text = f"""# Exploratory results
+
+Everything here is development data. The recorder has run on one machine since {datetime.datetime.fromtimestamp(first / 1e6, datetime.UTC):%H:%M} UTC on 25 December 2026, which was a public holiday in most of the world, and this document uses the part of that tape in {chunks} full stretches of 10 minutes, from {stamp(first)} to {stamp(last)} UTC: {messages:,} messages from Binance.US and Binance.com ({lines_per_sec:,.0f} per second). The code, the rule and this document were all written with these numbers in view, so none of it is a test. The confirmatory sessions are a different sample and have not started.
+
+Each stretch is replayed as its own session with the engine, from nothing in hand. A result is the paper money earned after fees, after selling off what the robot holds as a taker, and with what it still holds at the end sold into the visible book, divided by the money it traded as a maker, in basis points (one basis point is a hundredth of a percent). USD, USDT and USDC count as the same dollar. The interval is the study's own (`rule.METHOD`: Student's t with the widening for carry-over from one unit to the next), with the 10-minute stretches as the unit. That is a weaker unit than the study's days: stretches from one morning share the same market, so the intervals below are too narrow by an amount nobody can measure from this tape.
+
+Regenerate with the commands in the section at the end. Charts: [{DOCS.name}/exploratory-configurations.svg](exploratory-configurations.svg), [{DOCS.name}/exploratory-markouts.svg](exploratory-markouts.svg).
+
+## What makes money
+
+Nothing did. Of the {over['count']} configurations (5 strategies, 3 queue rules, 3 delays, 2 fee tables), {over['positive']} have a positive pooled result and {over['above_zero']} have an interval entirely above zero. {over['below_zero']} have an interval entirely below zero. The best of them is `{best_name}` at {bp_cell(e)} bp, which is a loss, and it is the best of {over['count']} looks, so it is flattered by the choosing.
+
+The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made {bp_cell(headline_e)} bp on {fills_of(grid, headline):,} fills. The same maker under the January 2027 fees made {bp_cell(jan_e)} bp. The most generous setting in the grid, with no delay at all and the touch queue rule (nothing ahead of the order), made {bp_cell(touch_e)} bp.
+
+![Result of every strategy and queue rule](exploratory-configurations.svg)
+
+The chart shows the 100 ms delay. Dots are the pooled result and the lines are 95% intervals. The two panels have different scales: the free-making losses are small beside the January ones.
+
+{configuration_table(grid)}
+
+### Delay
+
+With free making and the strict rule, by delay of the order:
+
+{delay_table(grid)}
+
+A longer delay produced more fills, not fewer, and a worse result per dollar traded at 500 ms than at 100 ms for the plain maker. An order that has been told to move stays in the book until the cancel lands, and a move of the price through it can fill it at its old price. Those are fills the robot would rather not have, and the markouts below are why.
+
+## Where the loss comes from
+
+{where_it_goes(grid)}
+
+Fills are followed by price moves against the robot. The average markout is the move of the mid after a fill, in basis points, from the fill's own price, counted in the robot's favour. Intervals are 95% over the stretches. The 5 minute column rests on fewer fills, as the last stretches have not yet run 5 minutes past them.
+
+{markout_table(grid)}
+
+![Average markout after a fill](exploratory-markouts.svg)
+
+A maker earns the half spread when filled and gives back what the price does afterwards. Here the price moves against the fill by about as much as the half spread within one second, and keeps going against it. The queue rule changes how many fills happen and, a little, how bad they are. It does not change the sign.
+
+## Pair by pair
+
+Plain, strict rule, 100 ms, free making. The unit is the stretch, so a pair needs at least two stretches with a fill to get an interval. Holm's correction is applied over the {pairs_summary['tested']} pairs that qualify, with a family error rate of 5%, in both directions.
+
+{pairs_md}
+
+{pairs_summary['positive']} of {pairs_summary['tested']} pairs have a positive point estimate. After correction, {pairs_summary['above']} are above zero and {pairs_summary['below']} are below. {pairs_summary['quiet']} pairs had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills, most intervals are too wide to say anything.
+
+## Does the leader or the brain add anything
+
+Same stretches, strict rule, 100 ms, free making. The unit is the stretch, and each line is a paired difference.
+
+{comparison_table(grid)}
+
+The share of time each strategy had a quote out, which is the share `coin` is meant to match with its `coin_share` of {rule_coin_share(grid)}:
+
+{duty_md}
+
+`leader` quotes about as often as `plain` but gets far fewer fills, because it pulls or moves its quote when the leading price on Binance.com has moved past it. Its result per dollar traded is worse, not better ({bp_cell(estimate(grid, name_of('leader', 'strict', 100, 'free')))} bp against {bp_cell(headline_e)} bp), and it trades only {fills_of(grid, name_of('leader', 'strict', 100, 'free')):,} fills, so its interval is wide. The brain's gates were all left switched off after its own tests (see `docs/brain-results.md`), so `brain` is `plain` after a warm-up of 60 seconds in each stretch, and that is what the numbers say.
+
+## How sure, and how much data
+
+Every interval above uses {chunks} stretches from one morning, {chunks * 10} minutes in all. The study will use days, and its rule asks for at least {rule.MIN_DAYS} of them before it says anything but "can't tell". The stretches differ from one another: the plain maker's result per stretch ran from {min(stretch_bp):+.1f} to {max(stretch_bp):+.1f} bp. This tape cannot say how the result moves from one day to the next, so it cannot say how long the study needs. `docs/power.json` varies that unknown instead of guessing it.
+
+Pairs differ most in how often they fill at all: the 10 busiest pairs hold {top_share(grid)}% of the fills.
+
+## Looking for mistakes that flatter the robot
+
+### A market with a known answer
+
+`scripts/theory_check.py` writes a tape in which the mid is a random walk and trades arrive at random at the best price on a random side, whatever the price does. In that market a quote at the best price earns the half spread on each fill, measured against the mid, and a trade that tells nothing about the price leaves the average markout equal to the half spread at every horizon. The arithmetic does not use the engine. The engine's own markouts, and its ledger, are then compared with it.
+
+{theory_tables(theory)}
+
+With a 100 ms delay the engine's markouts fall below the arithmetic by about 0.15 bp (the case without delay does not predict that). That is the stale quote: the old order stays live for 100 ms while its replacement is on its way. It matches what the real tape showed above and is not a flaw in the ledger.
+
+### Twenty fills followed through the raw tape
+
+`scripts/audit_fills.py` draws {audit_summary['count']} maker fills at random (seed {audit['seed']}) from the headline configuration over the whole tape, then reads the raw lines of the pair and checks, without engine code, that there was a trade of the right side, at or through the order's price, big enough, at the fill's receive time; that the order's price was the best price on its side in the minute before; and that the mid the raw book shows 0.1, 1 and 5 seconds later gives the markout the engine reports (to within 0.5 bp). {audit_summary['passed']} of {audit_summary['count']} passed. The median age of the last book message at a fill was {audit_summary['median_book_ms']:.0f} ms and the oldest was {audit_summary['oldest_book_ms']:,.0f} ms.
+
+{audit_md}
+
+### Other places a flattering mistake could hide
+
+* A price from the future: the markout at each horizon is taken from the book as it stood at that moment, before the event that pushed the clock past it. The 20 fills above recompute it from the raw tape and agree.
+* A mid that moves with the robot's own fill: the book is changed only by recorded messages. Fills change the robot's position and cash and nothing else, so there is no path from a fill to the mid. `engine/src/engine.rs` applies a book message in one place.
+* Missing unwinding costs: unwinds are taker orders at the far side of the visible book, level by level, with the taker fee, and positions left at the end of a stretch are valued the same way (`closing_value`), not at the mid. In the table of where the loss comes from, the unwound share and the fees are shown.
+* Stale books counted as quiet: the engine pulls a pair's quotes when no depth frame has come for two seconds. On the raw tape, the share of time the depth feed of a pair was silent for more than two seconds (first {gaps['minutes']} minutes of the tape) was {100 * quiet_shares[len(quiet_shares) // 2]:.2f}% for the median pair and {100 * quiet_shares[-1]:.2f}% for the most silent. Inside the engine, the share of pair time marked stale was {100 * stale_share(grid):.2f}%. A pair that is simply quiet is therefore not being taken out of the market, and no fill happens on a book more than two seconds old.
+* Fills that could not happen: a fill needs a recorded trade at or through the price, after the order went live and, under the strict rule, after the queue ahead was used up. The breaks of those rules are tested in the engine's test suite.
+
+What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it and the result does not change sign between them.
+
+## What this says, and what it does not
+
+On this tape, on this holiday morning, a small passive maker on Binance.US lost a little under making-is-free fees and a lot under January's. No strategy in the grid did better than a loss. The leader and the brain did not help the maker, and the one-line volatility rule and the random control did about as well as they did. None of this is a result about the days the study will measure.
+
+## Commands
+
+    uv run python scripts/explore.py run --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks} --part 0/4 --out part0.json   (and 1/4, 2/4, 3/4)
+    uv run python scripts/explore.py merge part0.json part1.json part2.json part3.json
+    uv run python scripts/theory_check.py
+    uv run python scripts/audit_fills.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz'
+    uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes {chunks * 10}
+    uv run python scripts/render_exploratory.py
+"""
+    return {
+        "EXPLORATORY.md": text,
+        "exploratory-configurations.svg": configuration_chart(grid),
+        "exploratory-markouts.svg": markout_chart(grid),
+    }
+
+
+def rule_coin_share(grid: JsonDict) -> str:
+    shares = {c["coin_share"] for c in grid["configs"].values() if "coin_share" in c}
+    return ", ".join(f"{s:g}" for s in sorted(shares))
+
+
+def top_share(grid: JsonDict) -> str:
+    name = name_of("plain", "strict", 100, "free")
+    totals: dict[str, int] = {}
+    for chunk in grid["pairs"][name]:
+        for symbol, row in chunk.items():
+            totals[symbol] = totals.get(symbol, 0) + int(row[grid["pair_keys"].index("maker_n")])
+    ordered = sorted(totals.values(), reverse=True)
+    return f"{100 * sum(ordered[:10]) / sum(ordered):.0f}"
+
+
+def stale_share(grid: JsonDict) -> float:
+    chunks = grid["chunks"][name_of("plain", "strict", 100, "free")]
+    return sum(c["stale_us"] for c in chunks) / sum(c["pair_time_us"] for c in chunks)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    files = render()
+    stale = [n for n, text in files.items() if not (DOCS / n).exists() or (DOCS / n).read_text() != text]
+    if args.check:
+        if stale:
+            sys.exit(f"out of date: {', '.join(stale)}: run scripts/render_exploratory.py")
+        return
+    for name, text in files.items():
+        (DOCS / name).write_text(text)
+        print(f"wrote docs/{name}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,5 @@
-// The record: session files from the `results` branch (or the bundled example), reduced to what the page shows.
+// The record: session files from the `results` branch (or the bundled exploratory record and example), reduced
+// to what the page shows.
 import { median, meanInterval } from './stats.js';
 
 export const RESULTS_BASE = 'https://raw.githubusercontent.com/kushwahaamar-dev/sortaquant/results/';
@@ -136,6 +137,15 @@ export async function loadResults({ fetchFn = fetch, base = RESULTS_BASE, onProg
     return { state: 'unreachable' };
   }
   return { state: 'ok', record: buildRecord(summaries.filter(Boolean), 'results') };
+}
+
+/** The exploratory record: the headline robot on each ten-minute stretch of the tape recorded before the study. */
+export async function loadExploratory(fetchFn = fetch, url = 'example/exploratory.json') {
+  const response = await fetchFn(url);
+  if (!response.ok) throw new Error(`exploratory: ${response.status}`);
+  const file = await response.json();
+  const summaries = file.stretches.map((s) => ({ ...summarizeSession(s), day: new Date(s.start_us / 1000).toISOString().slice(0, 16) }));
+  return buildRecord(summaries, 'exploratory');
 }
 
 export async function loadExample(fetchFn = fetch, url = 'example/session.json') {

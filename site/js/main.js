@@ -1,8 +1,8 @@
 import { Fan, HORIZON_LABELS } from './fan.js';
 import { Feed, nowUs } from './live.js';
-import { fanFill, loadExample, loadResults } from './record.js';
+import { fanFill, loadExample, loadExploratory, loadResults } from './record.js';
 import { Robot, gapLine, isBuilt, loadEngine, messageLine } from './robot.js';
-import { ago, dateText, decimalsOf, dollars, plain, price, recordRows, seconds, signed } from './ui.js';
+import { ago, dateText, decimalsOf, dollars, plain, price, recordRows, resultName, seconds, signed, unitName } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,14 +36,15 @@ const fan = new Fan($('fan'), { reducedMotion, onHover: () => readout() });
 
 async function init() {
   wireTheme();
-  const [instruments, example] = await Promise.all([
+  const [instruments, example, exploratory] = await Promise.all([
     fetch('data/instruments.json').then((r) => r.json()),
     loadExample().catch(() => null),
+    loadExploratory().catch(() => null),
   ]);
   app.instruments = instruments.instruments;
   app.bySymbol = new Map(app.instruments.map((i) => [i.symbol, i]));
   app.example = example;
-  app.record = example?.record ?? null;
+  app.record = exploratory ?? example?.record ?? null;
   renderRecordSection({ state: 'loading' });
 
   try {
@@ -285,7 +286,7 @@ function typicalWait() {
   return p?.medianWaitS ?? null;
 }
 
-const recordName = () => (app.record?.kind === 'results' ? 'record' : 'recorded example');
+const recordName = () => ({ results: 'record', exploratory: 'exploratory record' })[app.record?.kind] ?? 'recorded example';
 
 function statusText() {
   const wait = typicalWait();
@@ -464,16 +465,29 @@ function renderRecordSection(result) {
     status.textContent = `${record.sessions} sessions on ${record.days.length} ${record.days.length === 1 ? 'day' : 'days'}, from ${dateText(record.first)} to ${dateText(record.last)}. ${record.gapSessions} of them had a gap in the price feed; the longest silence was ${seconds(record.longestSilenceS)}.`;
   } else {
     const why = result.state === 'missing' ? 'The results branch does not exist yet, so the study has recorded nothing.' : 'GitHub could not be reached to read the results.';
-    status.textContent = `${why} The table below is an example only: ${record ? `${record.sessions === 1 ? 'one run' : record.sessions + ' runs'} of the robot over ten minutes of recorded prices on ${dateText(record.first)}` : 'not available either'}. It is not part of the study.`;
+    const what = !record
+      ? 'not available either'
+      : record.kind === 'exploratory'
+        ? `the exploratory record: the same robot run over ${record.sessions} stretches of ten minutes of the tape recorded on ${dateText(record.first)}, a public holiday, while the study was being built`
+        : `${record.sessions === 1 ? 'one run' : record.sessions + ' runs'} of the robot over ten minutes of recorded prices on ${dateText(record.first)}`;
+    status.textContent = `${why} The table below is ${record?.kind === 'exploratory' ? '' : 'an example only: '}${what}. It is not part of the study.`;
   }
   const real = record?.kind === 'results';
-  $('result-head').textContent = real ? 'Result per day' : 'Result in the run';
-  $('record-caption').textContent = real ? `Per pair, over the days recorded. Intervals are 95 % and widened for looking at ${record.looks} pairs at once.` : 'Example, not the study. The robot on ten minutes of recorded prices.';
+  const exploratory = record?.kind === 'exploratory';
+  $('result-head').textContent = record ? resultName(record) : 'Result per day';
+  $('unit-head').textContent = record ? unitName(record) : 'Days';
+  $('record-caption').textContent = real
+    ? `Per pair, over the days recorded. Intervals are 95 % and widened for looking at ${record.looks} pairs at once.`
+    : exploratory
+      ? `Exploratory, not the study. Per pair, over ${record.sessions} stretches of ten minutes. Intervals are 95 % and widened for looking at ${record.looks} pairs at once, but stretches from one morning share one market, so they are too narrow.`
+      : 'Example, not the study. The robot on ten minutes of recorded prices.';
   $('record-table').tBodies[0].innerHTML = record ? recordRows(record, labels) : '';
   $('verdict').innerHTML = verdictHtml(real ? record : null);
   $('record-notes').textContent = real
     ? 'Result per day is the sum over a day\u2019s sessions, in cents of paper money, after fees, with open positions counted as if sold at once into the book. Day is the unit for the interval, so a pair needs at least two days before it gets one. Stablecoin-quoted amounts are counted as dollars.'
-    : 'Result is in cents of paper money, after fees, with open positions counted as if sold at once. One run has no days to build an interval from, so the interval column stays empty.';
+    : exploratory
+      ? 'Result per 10 minutes is in cents of paper money, after fees, with open positions counted as if sold at once. Each stretch is its own session of the robot: plain, strict queue rule, free making. Fills in the fan are a random sample of about 120 per pair. Stablecoin-quoted amounts are counted as dollars.'
+      : 'Result is in cents of paper money, after fees, with open positions counted as if sold at once. One run has no days to build an interval from, so the interval column stays empty.';
 }
 
 function verdictHtml(record) {
