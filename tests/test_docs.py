@@ -33,7 +33,11 @@ def test_the_delay_the_text_quotes_is_the_one_the_tape_notes_measured() -> None:
     notes = json.loads((ROOT / "docs" / "tape-notes.json").read_text())
     quoted = 5 * round(notes["delay_median_ms_us"] / 5)
     assert f"about {quoted} milliseconds on the tape" in rule.SCOPE
-    assert f"already about {quoted} milliseconds old" in (ROOT / "site/index.html").read_text()
+    sessions = json.loads((ROOT / "docs" / "rehearsal.json").read_text())["sessions"]
+    runners = [5 * round(s["trade_delay_ms"]["median"] / 5) for s in sessions]
+    assert f"about {runners[0]} and {runners[1]} on two GitHub runners" in rule.SCOPE
+    page = (ROOT / "site/index.html").read_text()
+    assert f"already {min(runners)} to {quoted} milliseconds old" in page
 
 
 def test_the_exploratory_record_the_page_ships_has_the_shape_of_the_results_branch_record() -> None:

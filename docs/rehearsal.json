@@ -1,0 +1,39 @@
+{
+  "about": "The schedule's steps, run once on two GitHub runners before the tag, from the branch dry-run, with the results sent to a throwaway repository on the runner. Nothing from it is in the record.",
+  "run": "https://github.com/kushwahaamar-dev/sortaquant/actions/runs/51918882756",
+  "day": "2026-12-26",
+  "sessions": [
+    {
+      "minutes": 4,
+      "frames_us": 47043,
+      "frames_com": 86148,
+      "configurations_identical": 30,
+      "unreadable_frames": 0,
+      "fills": 148,
+      "run_file_bytes": 635122,
+      "trade_delay_ms": {
+        "median": 69.7,
+        "tenth": 68.5,
+        "ninetieth": 72.3,
+        "trades": 268
+      },
+      "runner_region": "centralus"
+    },
+    {
+      "minutes": 50,
+      "frames_us": 388186,
+      "frames_com": 737307,
+      "configurations_identical": 30,
+      "unreadable_frames": 0,
+      "fills": 1843,
+      "run_file_bytes": 1713635,
+      "trade_delay_ms": {
+        "median": 53.3,
+        "tenth": 52.4,
+        "ninetieth": 54.2,
+        "trades": 294
+      },
+      "runner_region": "westus"
+    }
+  ]
+}

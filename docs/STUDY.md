@@ -2,16 +2,22 @@
 
 This is the rule for the confirmatory study, written before any confirmatory data exists. The code that runs it is tagged `study-1` and the schedule runs that tag. The copy of this file in the tagged commit is the rule, and nothing in it can be changed after the tag. If something turns out to be wrong, the repository gets a new, labelled note and the old rule and result stay as they were.
 
-What keeps that true is partly outside the repository, in its settings. The schedule's own file is read from the default branch, not from the tag, and a tag or a branch can be moved by anyone who may write to it. So before the tag is made the owner has to set these, and no file in the repository can set them:
+What keeps that true is partly outside the repository, in its settings. The schedule's own file is read from the default branch, not from the tag, and a tag or a branch can be moved by anyone who may write to it. These rules were set on GitHub on 26 December 2026, before the tag, and nobody is exempt from them:
 
-- a tag rule on `study-1` that forbids moving or deleting it;
-- a rule on the branch `results` that forbids force pushes and deletion, so that its history only grows;
-- a rule on `main` that asks for a review of changes under `.github/` and `scripts/`;
-- the tag in place before the first session of 3 January 2027 at the latest (from that day 13 calendar days of sessions fit before the fees change, which leaves about 3 days of margin over the minimum of 10);
-- a rule on `results` that also forbids commits which change or delete anything under `sessions/` (a ruleset that only forbids force pushes still lets an ordinary commit edit a run file);
-- the repository setting that asks for approval before a workflow runs for any outside contributor, because `ci.yml` runs on pull requests;
-- nobody uses "Re-run" on the schedule's job in the Actions page: it would start a session nobody scheduled;
-- one dry run of the schedule's steps from a throwaway workflow on a runner, because the workflow has not run on GitHub yet and the first scheduled session is otherwise its first test. The dry run has to show a live frame count for both streams from the runner's own address: Binance.US may refuse some cloud addresses, and nothing here can check it. The Rust toolchain on the runner is whatever its image has; it is not pinned.
+- the tag `study-1` cannot be moved or deleted;
+- the branches `results` and `main` take no force pushes and cannot be deleted, so a change to a run file or to the schedule would stay visible as a commit;
+- no workflow runs for an outside contributor without approval, because `ci.yml` runs on pull requests.
+
+They do not cover everything. An ordinary commit can still edit a run file, GitHub's free plan has no rule against that, and one person owns this repository and could lift the rules. Two commands show whether any of it happened:
+
+    git log --oneline --diff-filter=DM origin/results -- sessions failures   # prints nothing if no run file or note was ever changed or removed
+    git log --oneline origin/main -- .github scripts                         # every change to the schedule and its scripts
+
+Nobody will use "Re-run" on the schedule's job in the Actions page, which would start a session nobody scheduled. No setting can forbid it, but GitHub numbers the attempts of a run and shows them.
+
+The tag has to be in place before the first session of 3 January 2027 at the latest. From that day 13 calendar days of sessions fit before the fees change, which leaves about 3 days of margin over the minimum of 10.
+
+The schedule's steps were rehearsed on two GitHub runners on 26 December, away from the record (branch `dry-run`, numbers in `docs/rehearsal.json`). Both streams answered from there, and sessions of 4 and 50 minutes replayed identically. Half of the trade messages arrived within 70 milliseconds of the exchange's time stamp on the first runner and within 53 on the second (268 and 294 trades). The two stood in different places, and GitHub picks the place, so the delay will change from session to session. The Rust toolchain on the runner is whatever its image has; it is not pinned.
 
 Numbers in this file come from files in the repository (`docs/coverage.json`, `docs/power.json`, `docs/exploratory.json`) and a test fails if they disagree.
 
@@ -19,7 +25,7 @@ Numbers in this file come from files in the repository (`docs/coverage.json`, `d
 
 A recorder has run on one machine since 10:22 UTC on 25 December 2026. Everything measured on it is exploratory, including the numbers below, and the rule was written with them in view. The confirmatory sessions are a different sample.
 
-On the 123 stretches of 10 minutes recorded so far, each replayed as its own session, the plain maker with the strict queue rule made -2.44 basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was 49,362 fills and about 742,665 dollars of paper trading. The stretches ranged from -2.00, -1.09, -2.37, -2.52, -2.39, -1.60, -3.94, -1.87, -1.60, -2.35, -1.32, -1.56, -2.63, -1.53, -2.55, -10.18, -3.58, -5.87, -1.14, -2.49, -2.38, -2.50, -1.69, -3.87, -1.63, -2.54, -2.10, -3.98, -4.18, -2.70, -2.31, -2.53, -1.15, -2.04, -2.43, -2.39, -1.65, -3.06, -1.91, -2.38, -2.76, -1.68, -2.82, -1.76, -1.39, -2.46, -1.64, -1.66, -2.19, -2.41, -2.41, -1.86, -2.07, -1.96, -1.86, -1.66, -1.68, -2.07, -2.33, -2.22, -1.36, -2.48, -2.79, -3.26, -1.67, -2.28, -1.95, -2.63, -2.38, -2.10, -1.11, -2.07, -3.27, -1.99, -3.20, -2.63, -2.49, -1.12, -2.23, -2.83, -2.64, -1.73, -3.11, -1.82, -2.16, -2.33, -1.25, -4.28, -2.42, -2.90, -1.57, -1.71, -2.58, -2.27, -2.60, -2.55, -1.76, -2.96, -3.34, -3.07, -3.74, -2.08, -1.66, -1.81, -4.59, -7.10, -3.45, -3.93, -2.07, -2.23, -2.34, -2.57, -2.41, -1.86, -2.92, -2.04, -1.74, -1.94, -1.07, -1.93, -2.11, -1.85, -2.59 bp. So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
+On the 123 stretches of 10 minutes recorded so far, each replayed as its own session, the plain maker with the strict queue rule made -2.44 basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was 49,362 fills and about 742,665 dollars of paper trading. Every stretch lost: the worst -10.18 bp, the best -1.07, the middle one -2.31 (all of them are in `docs/power.json`). So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
 
 ## The questions
 
@@ -131,7 +137,7 @@ The pooled result is mostly Bitcoin. On the exploratory tape 70% of the fills we
 
 ## How many days
 
-Sessions are scheduled at 03:07, 09:07, 15:07, 21:07 UTC, each lasting 50 minutes: about 3 hours 20 minutes of market a day. With the tag in place before the first session on 27 December, 20 calendar days and 78 sessions fit before the fee change (the last day, 15 January, has two). A session is not started if it could not end five minutes before the fees change.
+Sessions are scheduled at 03:07, 09:07, 15:07, 21:07 UTC, each lasting 50 minutes: about 3 hours 20 minutes of market a day. With the tag in place before the session at 15:07 UTC on 26 December, 21 calendar days and 80 sessions fit before the fee change (the first day and the last have two each). A session is not started if it could not end five minutes before the fees change.
 
 Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by 1.13 bp (standard deviation), which for a day of 20 such stretches would be 0.25 bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time (1000 runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
 
@@ -162,7 +168,7 @@ The words, filled in with the numbers, are exactly these, and `sortaquant study`
 
 > Can't tell. Over {days} days the plain maker made {bp:+.2f} basis points of the money it traded (95% interval {lo:+.2f} to {hi:+.2f}), and that interval {why}. {more}{scope}
 
-where the scope sentence is: This is paper money on Binance.US from {first} to {last}, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac; the runner's delay is not measured), so it says nothing about a fast maker.
+where the scope sentence is: This is paper money on Binance.US from {first} to {last}, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.
 
 For the second question, a comparison A minus B is "A better" if Holm's procedure over the four rejects it and A is ahead, "A worse" if it rejects it and A is behind, "not distinguishable" otherwise. The third question reads the interval for `plain-strict-jan` the same way, with `plain-touch-jan` as its touch check, and the pair table for it is Holm-corrected separately. The four comparisons of the second question are secondary. They are corrected for looking at four with Holm's procedure, and the interval printed beside each is the plain 95% one.
 

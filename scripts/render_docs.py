@@ -12,6 +12,7 @@ import datetime as dt
 import itertools
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 from typing import Any
@@ -127,11 +128,12 @@ def values() -> dict[str, str]:
     through = sum(c["maker"]["through"] for c in head)
     fills = sum(c["maker"]["n"] for c in head)
     config = rule.sessions_from(rule.LATEST_TAG_DAY)
-    from_27 = rule.sessions_from("2026-12-27")
+    left = rule.sessions_from("2026-12-26")[2:]  # the tag comes between the second and third session that day
     late_days = len({start // 86_400_000_000 for start in config})
     size = re.search(r"wrote \S+ \(([\d.]+) MB\)", (ROOT / "docs/examples/live.txt").read_text())
     notes = load("tape-notes.json")
     conc = load("concentration.json")
+    rehearsal = load("rehearsal.json")
     wander = load("coverage-wander.json")
     site = json.loads((ROOT / "site/example/exploratory.json").read_text())
     rule_cells = [c for c in wander["cells"] if c["method"] == "t_allow"]
@@ -169,8 +171,12 @@ def values() -> dict[str, str]:
         "orders_rate": f"{sum(c['orders'] for c in head) / seconds:.0f}",
         "orders_free_rate": f"{sum(c['orders'] for c in free) / seconds:.0f}",
         "through_share": f"{100 * through / fills:.0f}",
-        "days_from_27": str(len({start // 86_400_000_000 for start in from_27})),
-        "sessions_from_27": str(len(from_27)),
+        "days_left": str(len({start // 86_400_000_000 for start in left})),
+        "sessions_left": str(len(left)),
+        "rehearsal_minutes": " and ".join(str(s["minutes"]) for s in rehearsal["sessions"]),
+        "rehearsal_delay_first": f"{rehearsal['sessions'][0]['trade_delay_ms']['median']:.0f}",
+        "rehearsal_delay_second": f"{rehearsal['sessions'][1]['trade_delay_ms']['median']:.0f}",
+        "rehearsal_trades": " and ".join(str(s["trade_delay_ms"]["trades"]) for s in rehearsal["sessions"]),
         "run_file_size": f"A ten-minute live session wrote a run file of {size.group(1)} MB." if size else "",
         "min_days": str(rule.MIN_DAYS),
         "level": f"{100 * rule.LEVEL:.0f}",
@@ -187,7 +193,9 @@ def values() -> dict[str, str]:
         "pair_count": str(len(instrument_list())),
         "chunk_minutes": str(expl["chunk_minutes"]),
         "chunk_count": str(len(chunk_bp)),
-        "chunk_bp_list": ", ".join(f"{b:+.2f}" for b in chunk_bp),
+        "chunk_worst": f"{min(chunk_bp):+.2f}",
+        "chunk_best": f"{max(chunk_bp):+.2f}",
+        "chunk_middle": f"{statistics.median(chunk_bp):+.2f}",
         "chunk_sd": f"{power['chunk_sd_bp']:.2f}",
         "exploratory_bp": f"{pooled:+.2f}",
         "exploratory_fills": f"{sum(c['maker_fills'] for c in expl['chunks']):,}",

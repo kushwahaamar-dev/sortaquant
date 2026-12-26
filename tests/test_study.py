@@ -308,9 +308,10 @@ def test_a_tag_on_the_latest_day_still_leaves_room_for_the_minimum_of_days() -> 
     assert len({day_of_start(us) for us in rule.sessions_from("2027-01-07")}) < rule.MIN_DAYS + 3
 
 
-def test_from_the_twenty_seventh_of_december_there_are_twenty_days_and_seventy_eight_sessions() -> None:
-    starts = rule.sessions_from("2026-12-27")
-    assert len(starts) == 78 and len({day_of_start(us) for us in starts}) == 20
+def test_from_the_third_session_of_the_twenty_sixth_there_are_twenty_one_days_and_eighty_sessions() -> None:
+    starts = rule.sessions_from("2026-12-26")[2:]
+    assert dt.datetime.fromtimestamp(starts[0] / 1e6, dt.UTC).hour == 15
+    assert len(starts) == 80 and len({day_of_start(us) for us in starts}) == 21
 
 
 def day_of_start(us: int) -> str:

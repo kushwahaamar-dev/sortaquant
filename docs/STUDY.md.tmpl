@@ -2,16 +2,22 @@
 
 This is the rule for the confirmatory study, written before any confirmatory data exists. The code that runs it is tagged `{{tag}}` and the schedule runs that tag. The copy of this file in the tagged commit is the rule, and nothing in it can be changed after the tag. If something turns out to be wrong, the repository gets a new, labelled note and the old rule and result stay as they were.
 
-What keeps that true is partly outside the repository, in its settings. The schedule's own file is read from the default branch, not from the tag, and a tag or a branch can be moved by anyone who may write to it. So before the tag is made the owner has to set these, and no file in the repository can set them:
+What keeps that true is partly outside the repository, in its settings. The schedule's own file is read from the default branch, not from the tag, and a tag or a branch can be moved by anyone who may write to it. These rules were set on GitHub on 26 December 2026, before the tag, and nobody is exempt from them:
 
-- a tag rule on `{{tag}}` that forbids moving or deleting it;
-- a rule on the branch `results` that forbids force pushes and deletion, so that its history only grows;
-- a rule on `main` that asks for a review of changes under `.github/` and `scripts/`;
-- the tag in place before the first session of {{latest_tag}} at the latest (from that day {{late_days}} calendar days of sessions fit before the fees change, which leaves about {{late_margin}} days of margin over the minimum of {{min_days}});
-- a rule on `results` that also forbids commits which change or delete anything under `sessions/` (a ruleset that only forbids force pushes still lets an ordinary commit edit a run file);
-- the repository setting that asks for approval before a workflow runs for any outside contributor, because `ci.yml` runs on pull requests;
-- nobody uses "Re-run" on the schedule's job in the Actions page: it would start a session nobody scheduled;
-- one dry run of the schedule's steps from a throwaway workflow on a runner, because the workflow has not run on GitHub yet and the first scheduled session is otherwise its first test. The dry run has to show a live frame count for both streams from the runner's own address: Binance.US may refuse some cloud addresses, and nothing here can check it. The Rust toolchain on the runner is whatever its image has; it is not pinned.
+- the tag `{{tag}}` cannot be moved or deleted;
+- the branches `results` and `main` take no force pushes and cannot be deleted, so a change to a run file or to the schedule would stay visible as a commit;
+- no workflow runs for an outside contributor without approval, because `ci.yml` runs on pull requests.
+
+They do not cover everything. An ordinary commit can still edit a run file, GitHub's free plan has no rule against that, and one person owns this repository and could lift the rules. Two commands show whether any of it happened:
+
+    git log --oneline --diff-filter=DM origin/results -- sessions failures   # prints nothing if no run file or note was ever changed or removed
+    git log --oneline origin/main -- .github scripts                         # every change to the schedule and its scripts
+
+Nobody will use "Re-run" on the schedule's job in the Actions page, which would start a session nobody scheduled. No setting can forbid it, but GitHub numbers the attempts of a run and shows them.
+
+The tag has to be in place before the first session of {{latest_tag}} at the latest. From that day {{late_days}} calendar days of sessions fit before the fees change, which leaves about {{late_margin}} days of margin over the minimum of {{min_days}}.
+
+The schedule's steps were rehearsed on two GitHub runners on 26 December, away from the record (branch `dry-run`, numbers in `docs/rehearsal.json`). Both streams answered from there, and sessions of {{rehearsal_minutes}} minutes replayed identically. Half of the trade messages arrived within {{rehearsal_delay_first}} milliseconds of the exchange's time stamp on the first runner and within {{rehearsal_delay_second}} on the second ({{rehearsal_trades}} trades). The two stood in different places, and GitHub picks the place, so the delay will change from session to session. The Rust toolchain on the runner is whatever its image has; it is not pinned.
 
 Numbers in this file come from files in the repository (`docs/coverage.json`, `docs/power.json`, `docs/exploratory.json`) and a test fails if they disagree.
 
@@ -19,7 +25,7 @@ Numbers in this file come from files in the repository (`docs/coverage.json`, `d
 
 A recorder has run on one machine since 10:22 UTC on 25 December 2026. Everything measured on it is exploratory, including the numbers below, and the rule was written with them in view. The confirmatory sessions are a different sample.
 
-On the {{chunk_count}} stretches of {{chunk_minutes}} minutes recorded so far, each replayed as its own session, the plain maker with the strict queue rule made {{exploratory_bp}} basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was {{exploratory_fills}} fills and about {{exploratory_traded}} dollars of paper trading. The stretches ranged from {{chunk_bp_list}} bp. So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
+On the {{chunk_count}} stretches of {{chunk_minutes}} minutes recorded so far, each replayed as its own session, the plain maker with the strict queue rule made {{exploratory_bp}} basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was {{exploratory_fills}} fills and about {{exploratory_traded}} dollars of paper trading. Every stretch lost: the worst {{chunk_worst}} bp, the best {{chunk_best}}, the middle one {{chunk_middle}} (all of them are in `docs/power.json`). So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
 
 ## The questions
 
@@ -100,7 +106,7 @@ The pooled result is mostly Bitcoin. On the exploratory tape {{btc_share}}% of t
 
 ## How many days
 
-Sessions are scheduled at {{session_hours}} UTC, each lasting {{session_minutes}} minutes: about 3 hours 20 minutes of market a day. With the tag in place before the first session on 27 December, {{days_from_27}} calendar days and {{sessions_from_27}} sessions fit before the fee change (the last day, 15 January, has two). A session is not started if it could not end five minutes before the fees change.
+Sessions are scheduled at {{session_hours}} UTC, each lasting {{session_minutes}} minutes: about 3 hours 20 minutes of market a day. With the tag in place before the session at 15:07 UTC on 26 December, {{days_left}} calendar days and {{sessions_left}} sessions fit before the fee change (the first day and the last have two each). A session is not started if it could not end five minutes before the fees change.
 
 Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by {{chunk_sd}} bp (standard deviation), which for a day of 20 such stretches would be {{day_noise}} bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time ({{power_reps}} runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
 
