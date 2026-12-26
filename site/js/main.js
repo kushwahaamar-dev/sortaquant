@@ -456,8 +456,9 @@ function readout() {
     return `${name} ${signed(s.mean, 2)} bp (${signed(s.lo, 2)} to ${signed(s.hi, 2)}, too narrow because fills overlap${rough}), ${s.n} fills`;
   };
   const bits = [live ? phrase(sums.live[at], who) : null, record ? phrase(sums.record[at], `the sample of ${fan.record.length} recorded fills`) : null].filter(Boolean);
-  const lead = fan.hover === null ? `Average ${HORIZON_LABELS[at]} after a fill` : `Average ${HORIZON_LABELS[at]} after a fill`;
-  $('fan-readout').textContent = bits.length ? `${lead}: ${bits.join('; ')}.` : fan.live.length ? `Your session has ${fan.live.length} ${fan.live.length === 1 ? 'fill' : 'fills'}; an average is drawn from ten.` : '';
+  const lead = `Average ${HORIZON_LABELS[at]} after a fill`;
+  const waiting = fan.live.length && !live ? `Your session has ${fan.live.length} ${fan.live.length === 1 ? 'fill' : 'fills'}; its average is drawn from ten.` : '';
+  $('fan-readout').textContent = [bits.length ? `${lead}: ${bits.join('; ')}.` : '', waiting].filter(Boolean).join(' ');
 }
 
 let summarySince = -Infinity;

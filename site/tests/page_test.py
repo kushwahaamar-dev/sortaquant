@@ -178,7 +178,7 @@ def first_screen(browser: Browser) -> None:
 
 
 def missing_and_down(browser: Browser) -> None:
-    for mode, words in [("missing", "does not exist yet"), ("down", "could not be reached")]:
+    for mode, words in [("missing", "has not recorded anything yet"), ("down", "could not be reached")]:
         ctx = browser.new_context(viewport={"width": 1280, "height": 900})
         page = ctx.new_page()
         stub_routes(page, mode)
@@ -287,7 +287,7 @@ def live_states(browser: Browser) -> None:
     few = page.inner_text("#fan-readout")
     check(
         "live: no average is claimed from a handful of fills",
-        "too few" in few or "from ten" in few or "only" in few,
+        "drawn from ten" in few,
         few,
     )
     page.keyboard.press("Escape")
