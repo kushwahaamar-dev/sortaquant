@@ -76,8 +76,12 @@ def expected_table() -> dict[str, dict[str, str]]:
     def net(row: dict[str, Any]) -> str:
         e = row.get("estimate")
         if not e:
-            return f"filled on {row['active_units']} days only"
+            return "\u2013"
         return f"{minus(e['bp'], 2)} bp{minus(e['lo'], 2)} to {minus(e['hi'], 2)}"
+
+    def call(row: dict[str, Any]) -> str:
+        word = calls[row["result"]]
+        return f"{word}traded on {row['active_units']} days only" if row["result"] == "too thin" else word
 
     calls = {"yes": "Yes", "no": "No", "cant_tell": "Can\u2019t tell", "too thin": "Too few days to test"}
     out: dict[str, dict[str, str]] = {}
@@ -85,10 +89,10 @@ def expected_table() -> dict[str, dict[str, str]]:
         out[p["symbol"]] = {
             "fills": f"{p['fills']:,}{p['bursts']:,} bursts",
             "net": net(p),
-            "call": calls[p["result"]],
+            "call": call(p),
         }
     a = record["all"]
-    out["ALL"] = {"fills": f"{a['fills']:,}{a['bursts']:,} bursts", "net": net(a), "call": calls[a["result"]]}
+    out["ALL"] = {"fills": f"{a['fills']:,}{a['bursts']:,} bursts", "net": net(a), "call": call(a)}
     return out
 
 
@@ -142,10 +146,14 @@ def numbers_match(browser: Browser) -> None:
     summary = json.loads((STUB / "summary.json").read_text())
     check(
         "the study's own verdict sentence is shown, not one the page made up",
-        summary["verdict_text"] in page.inner_text("#verdict").replace("\n", " "),
-        page.inner_text("#verdict"),
+        summary["verdict_text"] in page.inner_text("#answer").replace("\n", " "),
+        page.inner_text("#answer"),
     )
-    check("the page says the verdict is interim", "No verdict yet" in page.inner_text("#verdict"))
+    check(
+        "the page says the verdict is not final",
+        "final verdict comes on 15 January 2027" in page.inner_text("#answer-sub"),
+        page.inner_text("#answer-sub"),
+    )
     shot(page, "t-record.png", full_page=True)
     ctx.close()
 
@@ -162,8 +170,8 @@ def first_screen(browser: Browser) -> None:
         check(f"{w}px: the fan starts within {limit}px of the top", top < limit, f"{top}px")
         answer = page.inner_text("#answer")
         check(
-            f"{w}px: the one-line answer is plain and says exploratory",
-            "Exploratory" in answer and "basis points of the money it traded" in answer,
+            f"{w}px: the one-line answer is plain and says cents per 100 dollars",
+            answer.startswith("So far") and "cents on every 100 dollars it traded" in answer,
             answer,
         )
         weight = page.evaluate("getComputedStyle(document.querySelector('#answer')).fontWeight")
@@ -189,27 +197,81 @@ def missing_and_down(browser: Browser) -> None:
             timeout=15000,
         )
         check(
-            f"results {mode}: says so and labels the exploratory record",
+            f"results {mode}: says so and labels the practice record",
             "not part of the study" in page.inner_text("#record-status")
-            and "exploratory record" in page.inner_text("#record-status"),
+            and "practice record" in page.inner_text("#record-status"),
         )
         check(
             f"results {mode}: the table is in stretches, not days",
-            page.locator("#record-caption").inner_text().startswith("Exploratory"),
+            page.locator("#record-caption").inner_text().startswith("Practice"),
         )
         if mode == "missing":
             page.evaluate("document.querySelector('details.data').open = true")
             page.wait_for_timeout(500)
             row = page.inner_text("#fan-table tbody tr:nth-child(2)")
-            count = re.search(r"([\d,]+) fills\s*$", row)
+            count = re.search(r"([\d,]+) trades\s*$", row)
             check(
-                "exploratory record behind the fan holds more than a handful of fills",
+                "practice record behind the chart holds more than a handful of trades",
                 bool(count) and int(count.group(1).replace(",", "")) > 100,
                 row,
             )
             check("a one-line answer is on the first screen", len(page.inner_text("#answer")) > 40)
             shot(page, "t-results-missing.png", full_page=True)
         ctx.close()
+
+
+def pale_lines(browser: Browser) -> None:
+    """A pair with no record still gets pale recorded lines and an honest label until its first trade."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    stub_routes(page, "missing")
+    page.route("**/example/exploratory.json", lambda route: route.fulfill(status=404, body="404"))
+    page.route(re.compile(r"wss?://.*"), lambda r: r.abort())
+    page.goto(BASE + "?pair=ALGOUSDT")
+    page.wait_for_function(
+        "document.querySelector('#fan-summary').textContent.includes('Pale lines')", timeout=20000
+    )
+    text = page.inner_text("#fan-summary")
+    check(
+        "no record for the pair: the pale lines are named, with the date and the busiest pair",
+        "ten minutes recorded on 25 December 2026" in text and "the busiest pair there" in text,
+        text,
+    )
+    shot(page, "t-pale.png")
+    ctx.close()
+
+
+def record_strip(browser: Browser) -> None:
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    stub_routes(page, "ok")
+    page.route(re.compile(r"wss?://.*"), lambda r: r.abort())
+    page.clock.set_fixed_time("2026-12-28T00:00:00Z")
+    page.goto(BASE + "?example=1")
+    page.wait_for_function("document.querySelectorAll('#strip .slot[data-index]').length > 0", timeout=20000)
+    check("strip: one mark for each of the 80 sessions", page.locator("#strip .slot[data-index]").count() == 80)
+    page.wait_for_function("/sessions on/.test(document.querySelector('#record-status').textContent)", timeout=20000)
+    check(
+        "strip: marks up to the last recorded session are in, later ones not yet",
+        page.locator("#strip .slot.in").count() == 5 and page.locator("#strip .slot.ahead").count() > 60,
+        str(page.locator("#strip .slot.in").count()),
+    )
+    page.locator("#strip .slot.in").first.focus()
+    readout = page.inner_text("#strip-readout")
+    check("strip: focusing a mark tells its time", "UTC: inside the record" in readout, readout)
+    check(
+        "strip: the readout links the day on GitHub",
+        (page.locator("#strip-readout a").get_attribute("href") or "").startswith(
+            "https://github.com/kushwahaamar-dev/sortaquant/tree/results/sessions/"
+        ),
+    )
+    page.keyboard.press("ArrowDown")
+    check(
+        "strip: arrow keys move between marks",
+        page.evaluate("document.activeElement.dataset.index") == "1",
+    )
+    shot(page, "t-strip.png", full_page=True)
+    ctx.close()
 
 
 def blocked_stream(browser: Browser) -> None:
@@ -231,7 +293,7 @@ def blocked_stream(browser: Browser) -> None:
     time.sleep(6)
     check(
         "blocked socket: example fills appear in the fan",
-        "fills so far" in page.inner_text("#status")
+        "trades so far" in page.inner_text("#status")
         and int(re.search(r"(\d+) of", page.inner_text("#status")).group(1)) > 0,
     )  # type: ignore[union-attr]
     shot(page, "t-blocked.png")
@@ -261,7 +323,7 @@ def old_browser(browser: Browser) -> None:
         "document.querySelector('#status').textContent.includes('computed example')", timeout=15000
     )
     check("no WebAssembly: says what is missing", "cannot run WebAssembly" in page.inner_text("#status"))
-    check("no WebAssembly: options explain themselves", "needs WebAssembly" in page.inner_text("#hint-brain"))
+    check("no WebAssembly: options explain themselves", "need WebAssembly" in page.inner_text("#strategy-note"))
     shot(page, "t-old-browser.png")
     ctx.close()
 
@@ -297,7 +359,7 @@ def live_states(browser: Browser) -> None:
     page.keyboard.press("ArrowRight")
     check(
         "keyboard: arrow keys move the fan readout",
-        "1 s after a fill" in page.inner_text("#fan-readout"),
+        "1 s after a trade" in page.inner_text("#fan-readout"),
         page.inner_text("#fan-readout"),
     )
     summary = page.text_content("#fan-summary") or ""
@@ -310,7 +372,7 @@ def live_states(browser: Browser) -> None:
     )
     check("connection lost: says so", True)
     page.wait_for_function(
-        "/Your session: \\d+ fill/.test(document.querySelector('#status').textContent)", timeout=40000
+        "/Your session: \\d+ trade/.test(document.querySelector('#status').textContent)", timeout=40000
     )
     check("connection lost: reconnects by itself", True)
     # sleeping tab
@@ -338,11 +400,11 @@ def quiet_pair(browser: Browser) -> None:
     page.route("**/example/*.json", lambda route: route.fulfill(status=404, body="404"))
     page.goto(BASE + "?pair=ALGOUSDT")
     page.wait_for_function(
-        "document.querySelector('#status').textContent.includes('Waiting for the first fill')", timeout=30000
+        "document.querySelector('#status').textContent.includes('Waiting for the first trade')", timeout=30000
     )
     text = page.inner_text("#status")
     check(
-        "quiet pair: says there is no record and fills can take minutes",
+        "quiet pair: says there is no record and trades can take minutes",
         "no record for this pair" in text and "minutes" in text,
         text,
     )
@@ -387,6 +449,8 @@ def main() -> None:
             old_browser,
             blocked_stream,
             quiet_pair,
+            pale_lines,
+            record_strip,
             live_states,
             sizes_and_themes,
         ]
