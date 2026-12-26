@@ -169,7 +169,12 @@ def numbers_match(browser: Browser) -> None:
             got = norm(row.locator(f'[data-field="{field}"]').inner_text())
             if got != norm(text):
                 bad.append(f"{sym}.{field}: page {got!r} vs file {norm(text)!r}")
+    # Three days is fewer than the eight a pair needs to be tested, so the page must say so instead of
+    # printing an interval for it.
+    thin = [m for m in bad if ".net: page 'toothintotest" in m]
+    bad = [m for m in bad if m not in thin]
     check("table numbers equal the result files", not bad and len(want) == 4, "; ".join(bad))
+    check("pairs filled on fewer days than the rule needs are marked too thin", len(thin) == 3, "; ".join(thin))
     check("header says per day for real results", page.text_content("#result-head") == "Result per day")
     shot(page, "t-record.png", full_page=True)
     ctx.close()
@@ -195,6 +200,16 @@ def missing_and_down(browser: Browser) -> None:
             f"results {mode}: no per-day claim", page.text_content("#result-head") == "Result per 10 minutes"
         )
         if mode == "missing":
+            page.evaluate("document.querySelector('details.data').open = true")
+            page.wait_for_timeout(500)
+            row = page.inner_text("#fan-table tbody tr:nth-child(2)")
+            count = re.search(r"([\d,]+) fills\s*$", row)
+            check(
+                "exploratory record behind the fan holds more than a handful of fills",
+                bool(count) and int(count.group(1).replace(",", "")) > 100,
+                row,
+            )
+            check("a one-line answer is on the first screen", len(page.inner_text("#answer")) > 40)
             shot(page, "t-results-missing.png", full_page=True)
         ctx.close()
 
@@ -338,6 +353,9 @@ def sizes_and_themes(browser: Browser) -> None:
             time.sleep(8)
             width = page.evaluate("document.documentElement.scrollWidth")
             check(f"{w}px {scheme}: no sideways scrolling", width <= w, f"scrollWidth {width}")
+            if w == 360:
+                caption = page.evaluate("document.querySelector('#record-caption').getBoundingClientRect().width")
+                check(f"{w}px {scheme}: the table caption uses the full width", caption > 0.8 * w, f"{caption}px")
             shot(page, f"t-{w}-{scheme}.png")
             ctx.close()
 

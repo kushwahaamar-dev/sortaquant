@@ -504,11 +504,12 @@ function renderRecordSection(result) {
   const answer = answerText(real || exploratory ? record : null);
   $('answer').textContent = $('record-answer').textContent = answer;
   $('verdict').innerHTML = verdictHtml(real ? record : null);
-  $('record-notes').textContent = real
+  const spreadNote = ' The price column runs from the fill price to the mid price, so it starts with the half spread already in hand. On a pair with a wide spread, such as VET/USDT, it is large and positive, and the result column, which also pays for selling off, can still be negative.';
+  $('record-notes').textContent = (real
     ? 'Result per day is the sum over a day\u2019s sessions, in cents of paper money, after fees, with open positions counted as if sold at once into the book. Day is the unit for the interval, so a pair needs at least two days before it gets one. Stablecoin-quoted amounts are counted as dollars.'
     : exploratory
       ? 'Result per 10 minutes is in cents of paper money, after fees, with open positions counted as if sold at once. Each stretch is its own session of the robot: plain, strict queue rule, free making. Fills in the fan are a random sample of about 120 per pair. Stablecoin-quoted amounts are counted as dollars.'
-      : 'Result is in cents of paper money, after fees, with open positions counted as if sold at once. One run has no days to build an interval from, so the interval column stays empty.';
+      : 'Result is in cents of paper money, after fees, with open positions counted as if sold at once. One run has no days to build an interval from, so the interval column stays empty.') + spreadNote;
 }
 
 function verdictHtml(record) {
