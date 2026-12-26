@@ -8,6 +8,8 @@ Binance.US charges makers nothing until 15 January 2027, which makes this a good
 
 On the first {{chunk_count}} stretches of {{chunk_minutes}} minutes of recorded tape (not the confirmatory data), the plain maker with the strict queue rule made {{exploratory_bp}} basis points of what it traded, on {{exploratory_fills}} fills worth about {{exploratory_traded}} dollars of paper trading. One basis point is a hundredth of a percent. That is a loss, and it is the number the study is built to confirm or overturn. It is not a result.
 
+[docs/EXPLORATORY.md](docs/EXPLORATORY.md) runs all five strategies, the three queue rules, three delays and both fee tables over the whole tape recorded so far, pair by pair as well, and then goes looking for mistakes that would flatter the robot: a market with a known answer, twenty fills followed by hand through the raw tape, and how often a pair's depth feed goes quiet. Every number in it is made by a command in that file.
+
 ## Commands
 
 Install with [uv](https://docs.astral.sh/uv/) (it builds the Rust engine; you need a Rust toolchain):
@@ -42,7 +44,7 @@ Reads both streams, runs every configuration the engine can build on paper at on
 
 ### study
 
-Reads run files from a checkout of the `results` branch and prints the answer under the rule. This run was five minutes long, so the rule drops it (a session counts only if it lasted at least 45 minutes).
+Reads run files from a checkout of the `results` branch and prints the answer under the rule. This run was ten minutes long, so the rule drops it (a session counts only if it lasted at least 45 minutes).
 
 ```
 {{example_study}}
@@ -57,8 +59,9 @@ Reads run files from a checkout of the `results` branch and prints the answer un
 | `engine/` | The Rust engine. No clock, no network, no files. |
 | `py/`, `python/sortaquant/` | Python package: replay, the live runner, statistics, the rule, the command line. |
 | `web/` | WebAssembly bindings. |
+| `site/` | The page: the engine in the visitor's browser on the live stream, and the record. See `site/README.md`. |
 | `schema/` | JSON Schema of the session file and `index.json`, generated from the Rust types. |
-| `docs/` | The study rule, and the coverage, power and exploratory numbers it quotes. |
+| `docs/` | The study rule, the coverage, power and exploratory numbers it quotes, `EXPLORATORY.md`, and the brain's trial log and results. |
 | `scripts/` | Checks, the scheduled session (`forward.sh`), publishing to `results`, and the scripts that make the numbers in `docs/`. |
 | `.github/workflows/forward.yml` | The schedule. Pinned actions, contents write permission only, no secrets, no manual trigger. |
 

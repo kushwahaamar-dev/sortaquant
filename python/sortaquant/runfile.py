@@ -27,10 +27,19 @@ def run_name(config: JsonDict) -> str:
     return f"{config['strategy']}-{config['queue_rule']}-{FEES[config['fees']]}"
 
 
+CALM_MAX_RANGE_BP = 10.0
+COIN_SHARE = 0.9
+"""Chosen so calm and coin quote as often as brain does on the recorded tape (docs/calm-calibration.json)."""
+
+
 def matrix() -> dict[str, str]:
     """Every configuration the study means to run, by name, as the JSON the engine reads."""
+    extras: dict[str, JsonDict] = {
+        "calm": {"calm_max_range_bp": CALM_MAX_RANGE_BP},
+        "coin": {"coin_share": COIN_SHARE},
+    }
     configs = [
-        {"strategy": strategy, "queue_rule": rule, "fees": fees}
+        {"strategy": strategy, "queue_rule": rule, "fees": fees, **extras.get(strategy, {})}
         for strategy in STRATEGIES
         for rule in RULES
         for fees in FEES

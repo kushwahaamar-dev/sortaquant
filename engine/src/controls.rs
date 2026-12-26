@@ -12,8 +12,10 @@ use crate::strategy::{plain, Decision, Strategy, View};
 pub struct Calm {
     window: Ts,
     max_range_bp: f64,
-    /// The mid at most once per 100 ms, oldest first.
+    /// The mid at most once per 100 ms, oldest first. The newest sample from before the window stays, because
+    /// a quiet pair's mid has not changed since it and still counts inside the window.
     samples: VecDeque<(Ts, f64)>,
+    first: Option<Ts>,
     volatile: bool,
 }
 
@@ -25,6 +27,7 @@ impl Calm {
             window: config.calm_window_us,
             max_range_bp: config.calm_max_range_bp,
             samples: VecDeque::new(),
+            first: None,
             volatile: false,
         }
     }
@@ -33,17 +36,18 @@ impl Calm {
         if self.samples.back().is_some_and(|(at, _)| now < at + SAMPLE_EVERY) {
             return;
         }
+        self.first.get_or_insert(now);
         self.samples.push_back((now, mid));
-        while self.samples.front().is_some_and(|(at, _)| *at <= now - self.window) {
+        while self.samples.get(1).is_some_and(|(at, _)| *at <= now - self.window) {
             self.samples.pop_front();
         }
         let (low, high) = self.samples.iter().fold((f64::MAX, f64::MIN), |(lo, hi), (_, m)| (lo.min(*m), hi.max(*m)));
         self.volatile = (high - low) / mid * 1e4 > self.max_range_bp;
     }
 
-    /// True once the samples reach back a whole window.
+    /// True once the pair has been watched for a whole window.
     fn warm(&self, now: Ts) -> bool {
-        self.samples.front().is_some_and(|(at, _)| *at <= now - self.window + SAMPLE_EVERY)
+        self.first.is_some_and(|at| at + self.window <= now + SAMPLE_EVERY)
     }
 }
 

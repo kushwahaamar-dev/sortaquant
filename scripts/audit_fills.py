@@ -44,26 +44,40 @@ def choose(grid_file: JsonDict, count: int, seed: int) -> list[tuple[int, str, i
     return sorted(random.Random(seed).sample(pool, count))
 
 
-def chunk_fills(us: list[str], com: list[str], first_us: int, chunk: int) -> list[JsonDict]:
+def chunk_fills(us: list[str], com: list[str], first_us: int, chunks: set[int]) -> dict[int, list[JsonDict]]:
+    """The maker fills of the headline configuration in each asked-for stretch, in one pass over the tape."""
     config = json.dumps(grid()[HEADLINE])
-    fleet = Fleet([config], "audit")
-    low = first_us + chunk * CHUNK_US
+    done: dict[int, list[JsonDict]] = {}
+    fleet: Fleet | None = None
+    current = -1
+
+    def close() -> None:
+        assert fleet is not None
+        session: JsonDict = json.loads(fleet.finish()[0])
+        done[current] = [f for f in session["fills"] if f["kind"] == "maker"]
+
     for ts, _, venue, line in merged_lines(us, com):
-        if ts < low:
-            continue
-        if ts >= low + CHUNK_US:
+        chunk = (ts - first_us) // CHUNK_US
+        if chunk > max(chunks):
             break
-        fleet.feed_line(venue, line)
-    session: JsonDict = json.loads(fleet.finish()[0])
-    return [f for f in session["fills"] if f["kind"] == "maker"]
+        if chunk != current:
+            if fleet is not None:
+                close()
+            fleet = Fleet([config], "audit") if chunk in chunks else None
+            current = chunk
+        if fleet is not None:
+            fleet.feed_line(venue, line)
+    if fleet is not None:
+        close()
+    return done
 
 
-def raw_window(us: list[str], symbols: dict[str, tuple[int, int]]) -> dict[str, JsonDict]:
-    """For each pair, its raw trades and top of book with receive times, inside the window asked for."""
-    found: dict[str, JsonDict] = {s: {"book": [], "trades": []} for s in symbols}
-    marks = {s.lower(): s for s in symbols}
-    low = min(a for a, _ in symbols.values())
-    high = max(b for _, b in symbols.values())
+def raw_window(us: list[str], windows: dict[str, list[tuple[int, int]]]) -> dict[str, JsonDict]:
+    """For each pair, its raw trades and top of book with receive times, inside the windows asked for."""
+    found: dict[str, JsonDict] = {s: {"book": [], "trades": []} for s in windows}
+    marks = {s.lower(): s for s in windows}
+    low = min(a for spans in windows.values() for a, _ in spans)
+    high = max(b for spans in windows.values() for _, b in spans)
     for ts, line in tape_lines(us):
         if ts < low:
             continue
@@ -75,7 +89,7 @@ def raw_window(us: list[str], symbols: dict[str, tuple[int, int]]) -> dict[str, 
         stream = line[start + 10 : line.index('"', start + 10)]
         name, _, kind = stream.partition("@")
         symbol = marks.get(name)
-        if symbol is None or not symbols[symbol][0] <= ts <= symbols[symbol][1]:
+        if symbol is None or not any(a <= ts <= b for a, b in windows[symbol]):
             continue
         data = json.loads(line)["m"]["data"]
         if kind == "bookTicker":
@@ -166,17 +180,14 @@ def main() -> None:
     com = sorted(p for pattern in args.com for p in glob.glob(pattern))
     grid_file = json.loads(args.grid.read_text())
     picks = choose(grid_file, args.count, args.seed)
-    by_chunk: dict[int, list[JsonDict]] = {}
-    for chunk in sorted({c for c, _, _ in picks}):
-        by_chunk[chunk] = chunk_fills(us, com, grid_file["first_us"], chunk)
+    by_chunk = chunk_fills(us, com, grid_file["first_us"], {c for c, _, _ in picks})
     chosen: list[JsonDict] = []
     for chunk, pair, k in picks:
         chosen.append([f for f in by_chunk[chunk] if f["pair"] == pair][k])
-    windows: dict[str, tuple[int, int]] = {}
+    windows: dict[str, list[tuple[int, int]]] = {}
     for f in chosen:
-        low, high = f["t_us"] - LOOK_BACK_US - 1_000_000, f["t_us"] + max(HORIZONS_US) + 1_000_000
-        old = windows.get(f["pair"], (low, high))
-        windows[f["pair"]] = (min(old[0], low), max(old[1], high))
+        span = (f["t_us"] - LOOK_BACK_US - 1_000_000, f["t_us"] + max(HORIZONS_US) + 1_000_000)
+        windows.setdefault(f["pair"], []).append(span)
     raw = raw_window(us, windows)
     audited = [examine(f, raw[f["pair"]]) for f in chosen]
     args.out.write_text(json.dumps({"seed": args.seed, "fills": audited}, indent=1) + "\n")

@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sortaquant import rule
+from sortaquant import rule, runfile
 from sortaquant.stats import Estimate, holm, paired_estimate, ratio_estimate, t_quantile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -485,11 +485,120 @@ def markout_chart(grid: JsonDict) -> str:
 # ---------------------------------------------------------------- the document
 
 
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def when(us: int) -> str:
+    return datetime.datetime.fromtimestamp(us / 1e6, datetime.UTC).strftime("%H:%M UTC on %-d %B")
+
+
+def markout_sentence(grid: JsonDict) -> str:
+    name = name_of("plain", "strict", 100, "free")
+    mean = [markout_by_chunk(grid, name, h)[0] for h in range(5)]
+    return (
+        f"After the average fill of the plain maker (strict rule, 100 ms) the mid has moved {-mean[0]:.2f} bp against it "
+        f"within 0.1 s and {-mean[1]:.2f} bp within 1 s. After that it moves little more: {-mean[2]:.2f} bp at 5 s, "
+        f"{-mean[4]:.2f} bp at 5 minutes. Touch, which assumes nothing is ahead of the order, gets more fills and "
+        f"each one is a little less bad, but the markout is negative under all three rules at every horizon."
+    )
+
+
+def delay_sentence(grid: JsonDict) -> str:
+    fills = [fills_of(grid, name_of("plain", "strict", d, "free")) for d in DELAYS_MS]
+    bps = [estimate(grid, name_of("plain", "strict", d, "free")).bp for d in DELAYS_MS]
+    return (
+        f"For the plain maker the result per dollar traded falls with each step of delay ({bps[0]:+.2f}, {bps[1]:+.2f}, "
+        f"{bps[2]:+.2f} bp), while the number of fills rises from {fills[0]:,} at no delay to {fills[1]:,} at 100 ms and "
+        f"falls to {fills[2]:,} at 500 ms. In the made-up market below, a delay only ever removes fills. "
+        "On the real tape more fills with a delay is what happens here, and I have not traced why. One guess, untested: "
+        "an order that is being moved stays live until the cancel lands, so a price that runs through it fills the old order, "
+        "and those fills are the ones the price then keeps moving away from."
+    )
+
+
+def loss_sentence(grid: JsonDict) -> str:
+    chunks = grid["chunks"][name_of("plain", "strict", 100, "free")]
+    paid = sum(c["fees"] for c in chunks)
+    net = sum(c["net"] for c in chunks)
+    return (
+        f"Of the {-net:,.2f} dollars the plain maker lost with free making, {paid:,.2f} ({100 * paid / -net:.0f}%) was the taker fee "
+        "on selling off and on closing the books. The rest is price moving against the fills and the half spread given up when selling off."
+    )
+
+
+def calibration_section(cal: JsonDict, grid: JsonDict) -> str:
+    shares = cal["share_of_time_quoting"]
+    calm = {float(k.split("-")[1]): v for k, v in shares.items() if k.startswith("calm-")}
+    target = shares["brain"]
+    best = min(calm, key=lambda bp: abs(calm[bp] - target))
+    if (
+        best != runfile.CALM_MAX_RANGE_BP
+        or abs(runfile.COIN_SHARE - round(shares["brain"] / shares["plain"], 2)) > 1e-9
+    ):
+        raise SystemExit(
+            "sortaquant.runfile does not use the calm threshold and coin share that docs/calm-calibration.json gives"
+        )
+    rows = [
+        [f"calm, range at most {bp:g} bp over 10 s", f"{100 * share:.0f}%"]
+        for bp, share in sorted(calm.items())
+    ]
+    rows += [["plain", f"{100 * shares['plain']:.0f}%"], ["brain", f"{100 * target:.0f}%"]]
+    return (
+        "The two controls are only fair if they quote about as much as the brain does. `calm` quotes only while the mid has moved "
+        "no more than a set number of basis points in the last 10 seconds, and `coin` quotes for a set share of ten-second "
+        "blocks, drawn at random from a hash. The share of time with a quote out on this tape, strict rule, 100 ms, free making "
+        "(`scripts/explore.py calibrate`, `docs/calm-calibration.json`):\n\n"
+        + table(["strategy", "share of time a side has a quote out"], rows)
+        + f"\n\nThe range threshold of {best:g} bp is the candidate closest to the brain's share, and `coin_share` is "
+        f"{runfile.COIN_SHARE:g}, the brain's share divided by the plain maker's. Both were set from this same tape, for the "
+        "share of time only and not for the result. The study matrix (`sortaquant.runfile.matrix`) uses the same two values."
+    )
+
+
+def stale_bullet(grid: JsonDict, gaps: JsonDict, before: JsonDict) -> str:
+    quiet_shares = sorted(p["quiet_share"] for p in gaps["pairs"].values())
+    old = before["configs"][name_of("plain", "strict", 100, "free")]
+    old_share = old["stale_us"] / (old["pair_minutes"] * 60e6)
+    now = stale_share(grid)
+    return (
+        "* Stale books: the first version of the engine pulled a pair's quotes when no depth frame of that pair had come for two "
+        "seconds. Binance sends a depth frame only when the book changes, so on the raw tape the depth feed of a pair was silent for "
+        f"more than two seconds for {100 * quiet_shares[len(quiet_shares) // 2]:.0f}% of the time for the median pair and "
+        f"{100 * quiet_shares[-1]:.0f}% for the quietest ({gaps['minutes']} minutes of tape, `scripts/feed_gaps.py`). "
+        f"On the first {before['chunks']} stretches that rule marked {100 * old_share:.1f}% of pair time as stale, took quiet "
+        "pairs out of the market, and would have made the study's own rule (drop a session with more than "
+        f"{100 * rule.MAX_STALE_SHARE:.0f}% of pair time lost) drop almost every session. It hurt the robot, so it flattered nothing, but it "
+        "made pair-by-pair results wrong for quiet pairs. The engine now counts a pair as stale only after a dropped connection "
+        "(until its next depth frame) or while no Binance.US message of any pair has come for two seconds. "
+        f"Over all {len(grid['chunk_messages'])} stretches {100 * now:.2f}% of pair time is stale. "
+        f"The result of the plain maker on those first {before['chunks']} stretches was {old['bp']:+.2f} bp before the change "
+        f"(`docs/before-stale-fix.json`) and is {estimate_first(grid, before['chunks']):+.2f} bp after it."
+    )
+
+
+def estimate_first(grid: JsonDict, count: int) -> float:
+    chunks = grid["chunks"][name_of("plain", "strict", 100, "free")][:count]
+    return 1e4 * sum(c["net"] for c in chunks) / sum(c["maker"]["notional"] for c in chunks)
+
+
+def power_sentence() -> str:
+    power = load("power.json")
+    at = {r["days"]: r["mde_bp"] for r in power["mde"] if r["drift_sd_bp"] == 1.0}
+    return (
+        "If the edge wanders from one day to the next by 1 bp, a run of 19 days would show an edge of "
+        f"{at[19]:.2f} bp or more as a clear yes 80% of the time, and 5 days would need {at[5]:.2f} bp (`docs/power.json`). "
+        "The wander itself is not known."
+    )
+
+
 def render() -> dict[str, str]:
     grid = load("exploratory-grid.json")
     theory = load("theory-check.json")
     audit = load("fill-audit.json")
     gaps = load("feed-gaps.json")
+    before = load("before-stale-fix.json")
+    cal = load("calm-calibration.json")
     first = grid["first_us"]
     chunks = len(grid["chunk_messages"])
     last = first + chunks * grid["chunk_us"]
@@ -501,33 +610,39 @@ def render() -> dict[str, str]:
     headline_e = estimate(grid, headline)
     jan_e = estimate(grid, name_of("plain", "strict", 100, "jan"))
     touch_e = estimate(grid, name_of("plain", "touch", 0, "free"))
+    leader_name = name_of("leader", "strict", 100, "free")
+    leader_e = estimate(grid, leader_name)
     messages = sum(grid["chunk_messages"])
-    best_name = over["best"]
-    e = over["best_estimate"]
-    quiet_shares = sorted(p["quiet_share"] for p in gaps["pairs"].values())
     stretch_bp = [
         1e4 * c["net"] / c["maker"]["notional"]
         for c in grid["chunks"][headline]
         if c["maker"]["notional"] > 0
     ]
     lines_per_sec = messages / (chunks * grid["chunk_us"] / 1e6)
+    case_delay = next(c for c in theory["cases"] if "100 ms delay" in c["label"])
+    delay_gap = float(
+        np.mean(
+            [r["markouts"][1]["measured_bp"] - r["markouts"][1]["predicted_bp"] for r in case_delay["runs"]]
+        )
+    )
+    through = sum(1 for a in audit["fills"] if a["trade"] and abs(a["trade"]["price"] - a["price"]) > 1e-12)
     text = f"""# Exploratory results
 
-Everything here is development data. The recorder has run on one machine since {datetime.datetime.fromtimestamp(first / 1e6, datetime.UTC):%H:%M} UTC on 25 December 2026, which was a public holiday in most of the world, and this document uses the part of that tape in {chunks} full stretches of 10 minutes, from {stamp(first)} to {stamp(last)} UTC: {messages:,} messages from Binance.US and Binance.com ({lines_per_sec:,.0f} per second). The code, the rule and this document were all written with these numbers in view, so none of it is a test. The confirmatory sessions are a different sample and have not started.
+Everything here is development data. The recorder has run on one machine since {when(first)}, which was Christmas Day in most of the world. This document uses the part of that tape in {chunks} full stretches of 10 minutes ({chunks / 6:.1f} hours), from {when(first)} to {when(last)}: {messages:,} messages from Binance.US and Binance.com ({lines_per_sec:,.0f} per second). The code, the rule and this document were all written with these numbers in view, so none of it is a test. The confirmatory sessions are a different sample and have not started.
 
-Each stretch is replayed as its own session with the engine, from nothing in hand. A result is the paper money earned after fees, after selling off what the robot holds as a taker, and with what it still holds at the end sold into the visible book, divided by the money it traded as a maker, in basis points (one basis point is a hundredth of a percent). USD, USDT and USDC count as the same dollar. The interval is the study's own (`rule.METHOD`: Student's t with the widening for carry-over from one unit to the next), with the 10-minute stretches as the unit. That is a weaker unit than the study's days: stretches from one morning share the same market, so the intervals below are too narrow by an amount nobody can measure from this tape.
+Each stretch is replayed as its own session with the engine, starting with nothing in hand. A result is the paper money earned after fees, after selling off what the robot holds as a taker, and with what it still holds at the end sold into the visible book, divided by the money it traded as a maker, in basis points (one basis point is a hundredth of a percent). USD, USDT and USDC count as the same dollar. The interval is the study's own (Student's t with a widening for carry-over from one unit to the next), with the 10-minute stretch as the unit. The study's unit is the day. Stretches from one day share one market, so these intervals are too narrow by an amount nobody can measure from this tape.
 
-Regenerate with the commands in the section at the end. Charts: [{DOCS.name}/exploratory-configurations.svg](exploratory-configurations.svg), [{DOCS.name}/exploratory-markouts.svg](exploratory-markouts.svg).
+Charts: [exploratory-configurations.svg](exploratory-configurations.svg), [exploratory-markouts.svg](exploratory-markouts.svg). The commands that make every number are listed at the end.
 
 ## What makes money
 
-Nothing did. Of the {over["count"]} configurations (5 strategies, 3 queue rules, 3 delays, 2 fee tables), {over["positive"]} have a positive pooled result and {over["above_zero"]} have an interval entirely above zero. {over["below_zero"]} have an interval entirely below zero. The best of them is `{best_name}` at {bp_cell(e)} bp, which is a loss, and it is the best of {over["count"]} looks, so it is flattered by the choosing.
+Nothing did. Of the {over["count"]} configurations (5 strategies, 3 queue rules, 3 delays, 2 fee tables), {over["positive"]} have a positive pooled result and {over["above_zero"]} have an interval entirely above zero. {over["below_zero"]} have an interval entirely below zero. The best of them is `{over["best"]}` at {bp_cell(over["best_estimate"])} bp, which is a loss, and it is the best of {over["count"]} looks, so the choosing flatters it.
 
-The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made {bp_cell(headline_e)} bp on {fills_of(grid, headline):,} fills. The same maker under the January 2027 fees made {bp_cell(jan_e)} bp. The most generous setting in the grid, with no delay at all and the touch queue rule (nothing ahead of the order), made {bp_cell(touch_e)} bp.
+The plain maker with the study's settings (strict queue rule, 100 ms delay, free making) made {bp_cell(headline_e)} bp on {fills_of(grid, headline):,} fills. The same maker under the January 2027 fees made {bp_cell(jan_e)} bp. The most generous setting in the grid for the plain maker, with no delay at all and the touch queue rule (nothing ahead of the order), made {bp_cell(touch_e)} bp.
 
 ![Result of every strategy and queue rule](exploratory-configurations.svg)
 
-The chart shows the 100 ms delay. Dots are the pooled result and the lines are 95% intervals. The two panels have different scales: the free-making losses are small beside the January ones.
+The chart shows the 100 ms delay. Dots are the pooled result and the lines are 95% intervals. The two panels have different scales: the free-making losses are small beside the January ones. Results in basis points of the money traded as a maker, with the 95% interval:
 
 {configuration_table(grid)}
 
@@ -537,19 +652,21 @@ With free making and the strict rule, by delay of the order:
 
 {delay_table(grid)}
 
-A longer delay produced more fills, not fewer, and a worse result per dollar traded at 500 ms than at 100 ms for the plain maker. An order that has been told to move stays in the book until the cancel lands, and a move of the price through it can fill it at its old price. Those are fills the robot would rather not have, and the markouts below are why.
+{delay_sentence(grid)}
 
 ## Where the loss comes from
 
 {where_it_goes(grid)}
 
-Fills are followed by price moves against the robot. The average markout is the move of the mid after a fill, in basis points, from the fill's own price, counted in the robot's favour. Intervals are 95% over the stretches. The 5 minute column rests on fewer fills, as the last stretches have not yet run 5 minutes past them.
+{loss_sentence(grid)}
+
+The markout of a fill is the move of the mid after it, in basis points, measured from the fill's own price and counted in the robot's favour. Averages over all fills, with 100 ms delay and free making:
 
 {markout_table(grid)}
 
 ![Average markout after a fill](exploratory-markouts.svg)
 
-A maker earns the half spread when filled and gives back what the price does afterwards. Here the price moves against the fill by about as much as the half spread within one second, and keeps going against it. The queue rule changes how many fills happen and, a little, how bad they are. It does not change the sign.
+{markout_sentence(grid)} The bars in the chart are 95% intervals over the stretches. The 5 minute column rests on fewer fills, because the last stretch has not yet run 5 minutes past its fills.
 
 ## Pair by pair
 
@@ -557,23 +674,25 @@ Plain, strict rule, 100 ms, free making. The unit is the stretch, so a pair need
 
 {pairs_md}
 
-{pairs_summary["positive"]} of {pairs_summary["tested"]} pairs have a positive point estimate. After correction, {pairs_summary["above"]} are above zero and {pairs_summary["below"]} are below. {pairs_summary["quiet"]} pairs had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills, most intervals are too wide to say anything.
+{pairs_summary["positive"]} of {pairs_summary["tested"]} pairs have a positive point estimate. After correction, {pairs_summary["above"]} are above zero and {pairs_summary["below"]} are below. {plural(pairs_summary["quiet"], "pair")} had too few fills to be tested. A pair listed as "can't tell" is not a pair that makes money: with so few fills most intervals are too wide to say anything, and the pairs with a positive estimate have between 11 and 25 fills in {chunks / 6:.1f} hours.
 
 ## Does the leader or the brain add anything
 
-Same stretches, strict rule, 100 ms, free making. The unit is the stretch, and each line is a paired difference.
+{calibration_section(cal, grid)}
+
+Same stretches, strict rule, 100 ms, free making. Each line is a paired difference over the stretches.
 
 {comparison_table(grid)}
 
-The share of time each strategy had a quote out, which is the share `coin` is meant to match with its `coin_share` of {rule_coin_share(grid)}:
+The share of time each strategy had a quote out and the share of time the feed counted as stale:
 
 {duty_md}
 
-`leader` quotes about as often as `plain` but gets far fewer fills, because it pulls or moves its quote when the leading price on Binance.com has moved past it. Its result per dollar traded is worse, not better ({bp_cell(estimate(grid, name_of("leader", "strict", 100, "free")))} bp against {bp_cell(headline_e)} bp), and it trades only {fills_of(grid, name_of("leader", "strict", 100, "free")):,} fills, so its interval is wide. The brain's gates were all left switched off after its own tests (see `docs/brain-results.md`), so `brain` is `plain` after a warm-up of 60 seconds in each stretch, and that is what the numbers say.
+`leader` quotes about as often as `plain` but gets {fills_of(grid, name_of("plain", "strict", 100, "free")) / fills_of(grid, leader_name):.0f} times fewer fills. Its result per dollar traded is worse ({bp_cell(leader_e)} bp against {bp_cell(headline_e)} bp for `plain`). The brain's gates were all left switched off after its own tests (see `docs/brain-results.md`), so `brain` is `plain` after a warm-up of 60 seconds in each stretch, and the numbers say so: its difference from `plain` is zero within noise.
 
 ## How sure, and how much data
 
-Every interval above uses {chunks} stretches from one morning, {chunks * 10} minutes in all. The study will use days, and its rule asks for at least {rule.MIN_DAYS} of them before it says anything but "can't tell". The stretches differ from one another: the plain maker's result per stretch ran from {min(stretch_bp):+.1f} to {max(stretch_bp):+.1f} bp. This tape cannot say how the result moves from one day to the next, so it cannot say how long the study needs. `docs/power.json` varies that unknown instead of guessing it.
+Every interval above uses {chunks} stretches, {chunks / 6:.1f} hours in all, from one holiday. The study will use days, and its rule asks for at least {rule.MIN_DAYS} of them before it says anything but "can't tell". The plain maker's result per stretch ran from {min(stretch_bp):+.1f} to {max(stretch_bp):+.1f} bp, and {sum(b > 0 for b in stretch_bp)} of {len(stretch_bp)} stretches were above zero. This tape cannot say how the result moves from one day to the next, so it cannot say how long the study needs. {power_sentence()}
 
 Pairs differ most in how often they fill at all: the 10 busiest pairs hold {top_share(grid)}% of the fills.
 
@@ -581,39 +700,41 @@ Pairs differ most in how often they fill at all: the 10 busiest pairs hold {top_
 
 ### A market with a known answer
 
-`scripts/theory_check.py` writes a tape in which the mid is a random walk and trades arrive at random at the best price on a random side, whatever the price does. In that market a quote at the best price earns the half spread on each fill, measured against the mid, and a trade that tells nothing about the price leaves the average markout equal to the half spread at every horizon. The arithmetic does not use the engine. The engine's own markouts, and its ledger, are then compared with it.
+`scripts/theory_check.py` writes a tape in which the mid is a random walk and trades arrive at random at the best price on a random side, whatever the price does. In that market a quote at the best price earns the half spread on each fill, measured against the mid, and a trade that tells nothing about the price leaves the average markout equal to the half spread at every horizon. The arithmetic does not use the engine. The engine's markouts and its ledger are then compared with it. The ledger check is an identity: the engine's net at the mid must equal the spread capture of each fill against the mid on the tape, less fees, plus the inventory result (position times each change of the mid). Two more tapes put information in the trades: after each trade the mid moves one tick, or three, the way the trade went.
 
 {theory_tables(theory)}
 
-With a 100 ms delay the engine's markouts fall below the arithmetic by about 0.15 bp (the case without delay does not predict that). That is the stale quote: the old order stays live for 100 ms while its replacement is on its way. It matches what the real tape showed above and is not a flaw in the ledger.
+With a 100 ms delay the engine's markouts are {abs(delay_gap):.2f} bp below the arithmetic, which assumes no delay. The strategy asks to move a quote and the old order stays live for 100 ms, so a move of the price can fill it. The ledger identity still holds with the delay.
 
 ### Twenty fills followed through the raw tape
 
-`scripts/audit_fills.py` draws {audit_summary["count"]} maker fills at random (seed {audit["seed"]}) from the headline configuration over the whole tape, then reads the raw lines of the pair and checks, without engine code, that there was a trade of the right side, at or through the order's price, big enough, at the fill's receive time; that the order's price was the best price on its side in the minute before; and that the mid the raw book shows 0.1, 1 and 5 seconds later gives the markout the engine reports (to within 0.5 bp). {audit_summary["passed"]} of {audit_summary["count"]} passed. The median age of the last book message at a fill was {audit_summary["median_book_ms"]:.0f} ms and the oldest was {audit_summary["oldest_book_ms"]:,.0f} ms.
+`scripts/audit_fills.py` draws {audit_summary["count"]} maker fills at random (seed {audit["seed"]}) from the headline configuration over the whole tape. For each it reads the raw lines of the pair and checks, without engine code, that there was a trade of the right side, at or through the order's price, big enough, at the fill's receive time; that the order's price was the best price on its side in the minute before; and that the mid the raw book shows 0.1, 1 and 5 seconds later gives the markout the engine reports (to within 0.5 bp). {audit_summary["passed"]} of {audit_summary["count"]} passed. In {through} of the {audit_summary["count"]} the trade printed at a different price from the order's, always on the order's side of it: a price that ran through the quote. The median age of the last book message at a fill was {audit_summary["median_book_ms"]:.0f} ms and the oldest was {audit_summary["oldest_book_ms"]:,.0f} ms.
 
 {audit_md}
 
 ### Other places a flattering mistake could hide
 
 * A price from the future: the markout at each horizon is taken from the book as it stood at that moment, before the event that pushed the clock past it. The 20 fills above recompute it from the raw tape and agree.
-* A mid that moves with the robot's own fill: the book is changed only by recorded messages. Fills change the robot's position and cash and nothing else, so there is no path from a fill to the mid. `engine/src/engine.rs` applies a book message in one place.
-* Missing unwinding costs: unwinds are taker orders at the far side of the visible book, level by level, with the taker fee, and positions left at the end of a stretch are valued the same way (`closing_value`), not at the mid. In the table of where the loss comes from, the unwound share and the fees are shown.
-* Stale books counted as quiet: the engine pulls a pair's quotes when no depth frame has come for two seconds. On the raw tape, the share of time the depth feed of a pair was silent for more than two seconds (first {gaps["minutes"]} minutes of the tape) was {100 * quiet_shares[len(quiet_shares) // 2]:.2f}% for the median pair and {100 * quiet_shares[-1]:.2f}% for the most silent. Inside the engine, the share of pair time marked stale was {100 * stale_share(grid):.2f}%. A pair that is simply quiet is therefore not being taken out of the market, and no fill happens on a book more than two seconds old.
-* Fills that could not happen: a fill needs a recorded trade at or through the price, after the order went live and, under the strict rule, after the queue ahead was used up. The breaks of those rules are tested in the engine's test suite.
+* A mid that moves with the robot's own fill: in `engine/src/engine.rs` a pair's book is changed in three places, when a depth frame arrives, when a bookTicker arrives and when the feed drops. A fill changes the position and the cash and nothing else, so there is no path from a fill to the mid.
+* Missing unwinding costs: unwinds are taker orders at the far side of the visible book, level by level, with the taker fee, and positions left at the end of a stretch are valued the same way (`closing_value`), not at the mid. The table of where the loss comes from shows the share sold off and the fees.
+{stale_bullet(grid, gaps, before)}
+* Fills that could not happen: a fill needs a recorded trade at or through the price, after the order went live and, under the strict rule, after the queue ahead was used up. The engine's tests break each of those rules once and fail.
 
-What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it and the result does not change sign between them.
+What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it, and the sign of the result is the same under both. A real cancel inside the 100 ms window after a book move is treated as a trade, which makes the strict rule a little pessimistic.
 
 ## What this says, and what it does not
 
-On this tape, on this holiday morning, a small passive maker on Binance.US lost a little under making-is-free fees and a lot under January's. No strategy in the grid did better than a loss. The leader and the brain did not help the maker, and the one-line volatility rule and the random control did about as well as they did. None of this is a result about the days the study will measure.
+On this tape a small passive maker on Binance.US lost money under every strategy, queue rule and delay in the grid, a little with free making and a lot under January's fees. The leader made it worse, the brain was the plain maker, and the volatility rule and the random control did about as badly. None of this is a result about the days the study will measure: it is one holiday, the intervals are too narrow, and I chose the controls' settings from the same tape for their share of time.
 
 ## Commands
 
+    uv run python scripts/explore.py calibrate --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks}
     uv run python scripts/explore.py run --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --chunks {chunks} --part 0/4 --out part0.json   (and 1/4, 2/4, 3/4)
     uv run python scripts/explore.py merge part0.json part1.json part2.json part3.json
     uv run python scripts/theory_check.py
     uv run python scripts/audit_fills.py --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz'
-    uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes {chunks * 10}
+    uv run python scripts/feed_gaps.py --us 'tape/binance_us/*/*.gz' --minutes {gaps["minutes"]}
+    uv run python scripts/power.py
     uv run python scripts/render_exploratory.py
 """
     return {
@@ -621,11 +742,6 @@ On this tape, on this holiday morning, a small passive maker on Binance.US lost 
         "exploratory-configurations.svg": configuration_chart(grid),
         "exploratory-markouts.svg": markout_chart(grid),
     }
-
-
-def rule_coin_share(grid: JsonDict) -> str:
-    shares = {c["coin_share"] for c in grid["configs"].values() if "coin_share" in c}
-    return ", ".join(f"{s:g}" for s in sorted(shares))
 
 
 def top_share(grid: JsonDict) -> str:

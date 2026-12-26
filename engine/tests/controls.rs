@@ -40,6 +40,20 @@ fn calm_says_it_is_warming_up_before_it_has_a_window() {
     assert_eq!(result.minutes[0].reason, Reason::WarmingUp);
 }
 
+#[test]
+fn calm_does_not_start_over_when_its_pair_goes_quiet() {
+    let mut config = common::config("strict");
+    config.strategy = engine::config::StrategyKind::Calm;
+    let mut lines = flat_then_jump(1_000_000, 12_000);
+    // The pair sends nothing from 12 s to 30 s while another pair keeps the feed alive, then repeats its book.
+    lines.extend((25..=60).map(|n| bbo(n * 500, "ethusd", "10.00", "10.01")));
+    lines.push(depth(30_000, r#"[["100.00","1.0"]]"#, r#"[["100.01","1.0"]]"#));
+    lines.extend((61..=70).map(|n| bbo(n * 500, "ethusd", "10.00", "10.01")));
+    let minute = &run(config, &lines).minutes[0];
+    // Orders are live from 10.01 s to the end at 35 s, less the cancel latency's worth at the very end.
+    assert!(minute.bid_quote_us >= 24_000_000, "{} us with a bid out", minute.bid_quote_us);
+}
+
 fn quoting_share(share: f64, symbols: &[&str]) -> (f64, SessionResult) {
     let tape = generate(symbols, 3000, 4);
     let config = format!(r#"{{"strategy": "coin", "coin_share": {share}, "seed": 11}}"#);
