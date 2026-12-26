@@ -21,19 +21,31 @@ jobs:
     env:
       UV_PYTHON: "3.12"
     steps:
+      # The schedule goes on firing after the window. Two days past its end is enough for the final verdict to
+      # have been written (the first run after the window writes it, and the next ones retry); after that every
+      # run stops here, before the build.
+      - name: Is the study still running
+        id: window
+        run: |
+          if [ "$(date -u +%s)" -lt $((1800014400 + 2 * 86400)) ]; then echo "active=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Check out the tag
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.window.outputs.active == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: refs/tags/study-1
           persist-credentials: false
 
       - name: Install uv
+        if: steps.window.outputs.active == 'true'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Build the engine
+        if: steps.window.outputs.active == 'true'
         run: uv sync --frozen
 
       - name: Run the session and publish its result
+        if: steps.window.outputs.active == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

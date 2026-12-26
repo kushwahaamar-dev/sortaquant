@@ -22,7 +22,7 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 status=0
-"$SORTAQUANT" live --minutes "$minutes" --code-hash "$CODE_HASH" --out "$work/run.json" || status=$?
+env -u REMOTE -u GITHUB_TOKEN "$SORTAQUANT" live --minutes "$minutes" --code-hash "$CODE_HASH" --out "$work/run.json" || status=$?
 if [ -f "$work/run.json" ]; then
   scripts/publish_result.sh add "$work/run.json"
 fi

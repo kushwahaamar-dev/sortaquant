@@ -119,6 +119,7 @@ def test_a_run_file_is_never_replaced(remote: Path, tmp_path: Path) -> None:
 STUB = """#!/bin/sh
 echo "$@" >> "$STUB_LOG"
 if [ "$1" = live ]; then
+  echo "live sees REMOTE=${REMOTE-unset} GITHUB_TOKEN=${GITHUB_TOKEN-unset}" >> "$STUB_LOG"
   while [ "$#" -gt 0 ]; do [ "$1" = --out ] && out=$2; shift; done
   cp "$STUB_RUN" "$out"
   exit "${STUB_STATUS:-0}"
@@ -143,6 +144,7 @@ def forward(
         STUB_RUN=str(run_file(tmp_path, "stub-run.json", 0)),
         STUB_STATUS=str(status),
         FORWARD_NOW=str(now),
+        GITHUB_TOKEN="secret",
     )
     done = subprocess.run([str(ROOT / "scripts/forward.sh")], env=env, capture_output=True, text=True)
     return done, log.read_text().splitlines()
@@ -153,6 +155,12 @@ def test_forward_runs_a_session_and_publishes_it(remote: Path, tmp_path: Path) -
     assert done.returncode == 0, done.stderr
     assert calls[0].startswith("live --minutes 50 --code-hash tag --out ")
     assert (results_of(remote, tmp_path) / "sessions/2027/01/01/0300.json").exists()
+
+
+def test_the_live_session_does_not_get_the_push_credentials(remote: Path, tmp_path: Path) -> None:
+    done, calls = forward(remote, tmp_path, now=1_798_800_000)
+    assert done.returncode == 0, done.stderr
+    assert calls[1] == "live sees REMOTE=unset GITHUB_TOKEN=unset"
 
 
 def test_forward_publishes_a_failed_check_and_still_fails(remote: Path, tmp_path: Path) -> None:

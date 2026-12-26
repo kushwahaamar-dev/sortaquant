@@ -47,3 +47,18 @@ def test_the_session_is_as_long_as_the_rule_says() -> None:
     assert re.search(
         rf"minutes=\$\{{SESSION_MINUTES:-{rule.SESSION_MINUTES}\}}", (ROOT / "scripts/forward.sh").read_text()
     )
+
+
+def test_every_step_after_the_date_check_waits_for_the_window_to_be_open() -> None:
+    guard, *rest = STEPS
+    assert guard["id"] == "window"
+    assert all(step.get("if") == "steps.window.outputs.active == 'true'" for step in rest)
+    limit = int(re.search(r"\+ 2 \* 86400|-lt \$\(\((\d+) \+ 2 \* 86400\)\)", guard["run"]).group(1))  # type: ignore[union-attr]
+    assert limit * 1_000_000 == rule.FEE_CHANGE_US
+
+
+def test_the_pull_request_workflow_can_only_read_and_pins_its_actions() -> None:
+    ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    assert ci["permissions"] == {"contents": "read"}
+    used = [step["uses"] for step in ci["jobs"]["check"]["steps"] if "uses" in step]
+    assert all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", ref) for ref in used), used

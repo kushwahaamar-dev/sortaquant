@@ -217,20 +217,31 @@ def test_a_january_loss_that_vanishes_under_the_touch_rule_is_not_a_no() -> None
     assert summarize(_january_runs(-3.0, 0.0))["january_verdict"] == "cant_tell"
 
 
-def test_the_four_comparisons_are_corrected_for_looking_at_four() -> None:
+def _comparison_runs(leader_and_brain_bp: float) -> list[dict]:  # type: ignore[type-arg]
+    """Leader and brain earn `leader_and_brain_bp` more than plain, calm and coin, give or take a fixed wobble."""
     names = ("plain-strict-free", "leader-strict-free", "brain-strict-free", "calm-strict-free", "coin-strict-free")
-    rng = np.random.default_rng(3)
     runs = []
     for d in range(15):
+        wobble = [0.5, -0.5][d % 2] if d < 14 else 0.0
         run = make_run(START_US + d * DAY_US, {"BTCUSD": 0.0}, {"BTCUSD": 10_000.0}, names)
         for entry in run["runs"]:
-            entry["pairs"][0]["net_quote"] = str(0.3 * rng.standard_normal())
+            better = entry["name"] in ("leader-strict-free", "brain-strict-free")
+            entry["pairs"][0]["net_quote"] = str((leader_and_brain_bp + wobble) if better else 0.0)
         runs.append(run)
-        # Brain really is 3 bp better than every other configuration.
-        run["runs"][2]["pairs"][0]["net_quote"] = str(3.0 + 0.3 * rng.standard_normal())
-    results = {(c["a"], c["b"]): c["result"] for c in summarize(runs)["comparisons"]}
+    return runs
+
+
+def test_a_comparison_that_clears_zero_on_its_own_but_not_after_looking_at_four_is_not_better() -> None:
+    # Each of the four differences has p = 0.03: under 0.05 alone, over 0.05 / 4 after the correction.
+    comparisons = summarize(_comparison_runs(0.42))["comparisons"]
+    assert all(c["estimate"]["lo"] > 0 for c in comparisons if c["a"] == "brain-strict-free")
+    assert {c["result"] for c in comparisons} == {"not distinguishable"}
+
+
+def test_a_big_difference_survives_the_correction() -> None:
+    results = {(c["a"], c["b"]): c["result"] for c in summarize(_comparison_runs(3.0))["comparisons"]}
     assert results[("brain-strict-free", "plain-strict-free")] == "a better"
-    assert results[("leader-strict-free", "plain-strict-free")] == "not distinguishable"
+    assert results[("brain-strict-free", "calm-strict-free")] == "a better"
 
 
 def test_the_summary_file_says_interim_until_the_final_verdict_is_written(tmp_path: Path) -> None:
