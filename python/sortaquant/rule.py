@@ -1,11 +1,17 @@
 """The rule of the study, in one place. docs/STUDY.md states the same values and a test compares the two."""
 
+import datetime as dt
+
 STUDY_TAG = "study-1"
 FEE_CHANGE_US = 1_800_014_400_000_000
 """2027-01-15 12:00 UTC, which is 7:00 in New York: Binance.US charges its new fees from then."""
 SESSION_MINUTES = 50
 SESSION_HOURS_UTC = (3, 9, 15, 21)
 """Hours at which a session is scheduled; the workflow starts it a few minutes past the hour."""
+
+LATEST_TAG_DAY = "2027-01-03"
+"""The tag has to exist before the first session of this UTC day. Later than this and the days that fit before
+the fee change leave too little margin over MIN_DAYS once a few sessions are dropped."""
 
 HEADLINE = "plain-strict-free"
 GENEROUS = "plain-touch-free"
@@ -57,3 +63,18 @@ SCOPE = (
     "This is paper money on Binance.US from {first} to {last}, with the strict queue rule, "
     "a 100 millisecond delay, orders of 50 dollars, and making free of fees."
 )
+
+
+def sessions_from(day: str) -> list[int]:
+    """Start times (microseconds) of the scheduled sessions that can finish before the fee change, from the
+    first one on UTC day `day` (YYYY-MM-DD). A session is not started if it could not end five minutes before
+    the change, which is what scripts/forward.sh checks."""
+    first = dt.datetime.fromisoformat(day).replace(tzinfo=dt.UTC)
+    latest_start = FEE_CHANGE_US - (SESSION_MINUTES + 5) * 60 * 1_000_000
+    starts = []
+    for offset in range(60):
+        for hour in SESSION_HOURS_UTC:
+            at = int((first + dt.timedelta(days=offset, hours=hour, minutes=7)).timestamp() * 1_000_000)
+            if at <= latest_start:
+                starts.append(at)
+    return starts

@@ -2,11 +2,12 @@ import { Fan, HORIZON_LABELS } from './fan.js';
 import { Feed, nowUs } from './live.js';
 import { fanFill, loadExample, loadExploratory, loadResults } from './record.js';
 import { Robot, gapLine, isBuilt, loadEngine, messageLine } from './robot.js';
-import { ago, dateText, decimalsOf, dollars, plain, price, recordRows, resultName, seconds, signed, unitName } from './ui.js';
+import { answerText, ago, dateText, decimalsOf, dollars, plain, price, recordRows, resultName, seconds, signed, unitName } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
+const PAIRS_SHOWN = 10;
 
 const app = {
   instruments: [],
@@ -28,6 +29,8 @@ const app = {
   tickAt: 0,
   timer: 0,
   playback: null,
+  allPairs: false,
+  lastResult: null,
 };
 
 const fan = new Fan($('fan'), { reducedMotion, onHover: () => readout() });
@@ -117,7 +120,18 @@ function wireControls() {
     app.pair = $('pair').value;
     start();
   });
-  for (const key of ['leader', 'brain', 'january']) $(`opt-${key}`).addEventListener('change', start);
+  // The leader and the brain are two different robots, so only one can be on.
+  for (const [key, other] of [['leader', 'brain'], ['brain', 'leader']]) {
+    $(`opt-${key}`).addEventListener('change', () => {
+      if ($(`opt-${key}`).checked) $(`opt-${other}`).checked = false;
+      start();
+    });
+  }
+  $('opt-january').addEventListener('change', start);
+  $('more-pairs').addEventListener('click', () => {
+    app.allPairs = !app.allPairs;
+    renderRecordSection(app.lastResult ?? { state: 'loading' });
+  });
   $('reference').addEventListener('change', () => {
     app.items = [];
     remapItems();
@@ -305,7 +319,7 @@ function statusText() {
   if (us === 'paused') return { tone: 'warn', html: 'Paused while this tab is in the background. It picks up again when you come back, and the robot treats the missing time as a gap in the feed.' };
   if (us === 'retrying') return { tone: 'warn', html: 'The connection to Binance.US dropped. Trying again. Orders are pulled while the prices are missing.' };
   if (us === 'connecting') return { tone: '', html: `Connecting to the Binance.US price stream. ${app.record ? `The grey lines behind are the ${recordName()}.` : ''}` };
-  const waitText = wait !== null ? `In the ${recordName()}, a fill on this pair usually came about every ${seconds(wait)} (median; fills less than a second apart count as one).` : 'There is no record for this pair yet, so there is no typical wait. On a quiet pair a fill can take minutes.';
+  const waitText = wait !== null ? `In the ${recordName()}, fills on this pair came in bursts, about one burst every ${seconds(wait)} (median gap; fills less than a second apart count as one burst, and a burst can hold several fills).` : 'There is no record for this pair yet, so there is no typical wait. On a quiet pair a fill can take minutes.';
   if (!fills) {
     const late = wait !== null ? Math.max(60, wait * 20) : 90;
     return { tone: elapsed > late ? 'warn' : '', html: elapsed > late ? `No fill for ${seconds(elapsed)}. This is a quiet pair right now. ${waitText} Try a busier pair from the list.` : `Connected. Waiting for the first fill. ${waitText}` };
@@ -456,6 +470,7 @@ document.querySelector('details.data').addEventListener('toggle', fanTable);
 // ---------- the record section ----------
 
 function renderRecordSection(result) {
+  app.lastResult = result;
   const status = $('record-status');
   const record = app.record;
   const labels = Object.fromEntries(app.instruments.map((i) => [i.symbol, `${i.base}/${i.quote}`]));
@@ -477,11 +492,17 @@ function renderRecordSection(result) {
   $('result-head').textContent = record ? resultName(record) : 'Result per day';
   $('unit-head').textContent = record ? unitName(record) : 'Days';
   $('record-caption').textContent = real
-    ? `Per pair, over the days recorded. Intervals are 95 % and widened for looking at ${record.looks} pairs at once.`
+    ? `Result is in cents of paper money on orders of about 50 dollars. Per pair, over the days recorded. Intervals are 95 % and widened for looking at ${record.looks} pairs at once.`
     : exploratory
-      ? `Exploratory, not the study. Per pair, over ${record.sessions} stretches of ten minutes. Intervals are 95 % and widened for looking at ${record.looks} pairs at once, but stretches from one morning share one market, so they are too narrow.`
+      ? `Exploratory, not the study. Cents of paper money on orders of about 50 dollars, per pair, over ${record.sessions} stretches of ten minutes. Intervals are 95 % and widened for looking at ${record.looks} pairs at once, but stretches from one morning share one market, so they are too narrow.`
       : 'Example, not the study. The robot on ten minutes of recorded prices.';
-  $('record-table').tBodies[0].innerHTML = record ? recordRows(record, labels) : '';
+  const shown = app.allPairs ? Infinity : PAIRS_SHOWN;
+  $('record-table').tBodies[0].innerHTML = record ? recordRows(record, labels, shown) : '';
+  const more = $('more-pairs');
+  more.hidden = !record || record.symbols.length <= PAIRS_SHOWN;
+  more.textContent = app.allPairs ? `Show only the ${PAIRS_SHOWN} busiest pairs` : `Show all ${record?.symbols.length ?? ''} pairs`;
+  const answer = answerText(real || exploratory ? record : null);
+  $('answer').textContent = $('record-answer').textContent = answer;
   $('verdict').innerHTML = verdictHtml(real ? record : null);
   $('record-notes').textContent = real
     ? 'Result per day is the sum over a day\u2019s sessions, in cents of paper money, after fees, with open positions counted as if sold at once into the book. Day is the unit for the interval, so a pair needs at least two days before it gets one. Stablecoin-quoted amounts are counted as dollars.'

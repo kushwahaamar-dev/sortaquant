@@ -31,7 +31,8 @@
 <section class="hero" aria-labelledby="h1">
   <p class="eyebrow">Paper money, real prices</p>
   <h1 id="h1">Can a small market maker still make money?</h1>
-  <p class="lede">A robot is trying right now, in your browser, on the live order book of Binance.US. It has no real money and places no real orders. Each thin line below is one time it was filled, followed for the five minutes afterwards.</p>
+  <p class="lede">A paper-money robot is trying to earn the gap between buying and selling prices on the live order book of Binance.US, in your browser. Each thin line is one time it was filled, followed for the five minutes afterwards.</p>
+  <p id="answer" class="answer"></p>
 
   <figure class="fan-figure">
     <div class="fan-top">
@@ -39,15 +40,16 @@
         <li><span class="swatch buy" aria-hidden="true"></span>bought</li>
         <li><span class="swatch sell" aria-hidden="true"></span>sold</li>
         <li><span class="swatch past" aria-hidden="true"></span>recorded fills</li>
-        <li><span class="swatch avg" aria-hidden="true"></span>average, with its uncertainty</li>
+        <li><span class="swatch avg" aria-hidden="true"></span>average of your fills, with its uncertainty</li>
+        <li><span class="swatch rec" aria-hidden="true"></span>average of the record</li>
       </ul>
       <label class="check"><input type="checkbox" id="show-record" checked> show the record behind</label>
     </div>
     <canvas id="fan" tabindex="0" role="img" aria-labelledby="fan-summary" aria-describedby="fan-help"></canvas>
-    <p id="fan-help" class="help">Hover over the chart, or focus it and use the left and right arrow keys, to read the average at each moment.</p>
+    <p id="fan-help" class="help">Hover over the chart, or focus it and use the left and right arrow keys, to read the average at each moment. A line reaches the right edge five minutes after its fill, so the right side of a new session stays empty at first.</p>
     <p id="fan-readout" class="readout" aria-live="polite"></p>
     <figcaption>
-      Every line starts at zero at the moment of a fill and follows the price afterwards. Up means the price moved in the robot&rsquo;s favour, down means against it. The unit is the basis point, a hundredth of a percent. The vertical axis stretches small moves so that a one-point average and a twenty-point swing both show. The thick line is the average and the band around it shows how uncertain the average is. The band is naive, because fills that come close together are not independent. If the average sinks below zero, the robot tends to be filled just before the price moves against it.
+      Every line starts at zero at the moment of a fill and follows the price afterwards. Up means the price moved in the robot&rsquo;s favour, down means against it. The unit is the basis point, a hundredth of a percent. The vertical axis stretches small moves so that a one-point average and a twenty-point swing both show. The thick line is the average and the band around it shows how uncertain the average is. The band is naive, because fills that come close together are not independent. If the average sinks below zero, the price tends to move against the robot after its fills.
     </figcaption>
     <p id="fan-summary" class="sr-only"></p>
   </figure>
@@ -58,9 +60,9 @@
     <label class="field">Pair
       <select id="pair"></select>
     </label>
-    <label class="check"><input type="checkbox" id="opt-leader"> <span>Watch the leader <small id="hint-leader"></small></span></label>
-    <label class="check"><input type="checkbox" id="opt-brain"> <span>Use the brain <small id="hint-brain"></small></span></label>
-    <label class="check"><input type="checkbox" id="opt-january"> <span>January&rsquo;s fees <small id="hint-january"></small></span></label>
+    <label class="check"><input type="checkbox" id="opt-leader"> <span>Watch the leader <small id="hint-leader"></small><small class="sub">moves an order the Binance.com price has moved past</small></span></label>
+    <label class="check"><input type="checkbox" id="opt-brain"> <span>Use the brain <small id="hint-brain"></small><small class="sub">stays out of the risky moments it recognises</small></span></label>
+    <label class="check"><input type="checkbox" id="opt-january"> <span>January&rsquo;s fees <small id="hint-january"></small><small class="sub">the fees from 15 January 2027</small></span></label>
     <label class="field">Measure against
       <select id="reference">
         <option value="own">the pair&rsquo;s own price</option>
@@ -69,6 +71,7 @@
     </label>
   </form>
   <p id="pair-note" class="help"></p>
+  <p class="help">Changing a choice starts a new session. The leader and the brain are two different robots, so ticking one clears the other.</p>
 </section>
 
 <section id="robot" class="robot" aria-labelledby="h-robot">
@@ -77,7 +80,7 @@
   <div class="robot-grid">
     <div class="panel">
       <h3>The order book</h3>
-      <p class="help">The waiting orders of other people, from the lowest asking price down to the highest bid. Bars show how many dollars are waiting at each price.</p>
+      <p class="help">The waiting orders of other people. Sellers are above the gap, with the highest asking price at the top and the lowest just above the gap. Buyers are below it, with the highest bid first. Bars show how many dollars are waiting at each price.</p>
       <div class="book" id="book" aria-label="Order book" role="group">
         <ol id="asks" class="side asks" reversed></ol>
         <p id="spread" class="spread"></p>
@@ -109,16 +112,18 @@
 
 <section id="record" class="record" aria-labelledby="h-record">
   <h2 id="h-record">The record</h2>
-  <p class="plain">The live robot above is for looking at. The record is for judging. The plan is that once the code is final it is tagged <code>study-1</code>, and a scheduled job on GitHub then runs exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of fills to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so nobody can edit the record afterwards. The job stops by itself on 15 January 2027, the day the fees change.</p>
+  <p class="plain">The live robot above is for looking at. The record is for judging. The plan is that once the code is final it is tagged <code>study-1</code>, and a scheduled job on GitHub then runs exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of fills to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so a change to the results afterwards would show up as a mismatch with them. The job stops by itself on 15 January 2027, the day the fees change.</p>
   <p id="record-status" class="status block" role="status"></p>
+  <p id="record-answer" class="answer"></p>
   <div id="verdict" class="verdict"></div>
   <div class="scroll" id="table-wrap">
     <table id="record-table" class="pairs">
       <caption id="record-caption"></caption>
-      <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Fills</th><th scope="col" class="num">Typical time between fills</th><th scope="col" class="num">Price 1 s after a fill</th><th scope="col" class="num" id="result-head">Result per day</th><th scope="col" class="num" id="unit-head">Days</th></tr></thead>
+      <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Fills</th><th scope="col" class="num">Typical time between bursts of fills</th><th scope="col" class="num">Price 1 s after a fill (plus is in the robot&rsquo;s favour)</th><th scope="col" class="num" id="result-head">Result per day</th><th scope="col" class="num" id="unit-head">Days</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
+  <p class="more"><button type="button" id="more-pairs" hidden></button></p>
   <p id="record-notes" class="help"></p>
 </section>
 
@@ -129,8 +134,8 @@
       <h3>The robot</h3>
       <p>A market maker puts an order to buy a little under the middle price and an order to sell a little over it. When both get filled it keeps the gap. This robot does the simplest version: it joins the best price on both sides, with orders of about 50 dollars. It never holds more than about 100 dollars of the coin. When it gets close to that, it sells everything at once to whoever is asking, and pays the exchange&rsquo;s fee for doing so.</p>
       <p>Its orders reach the exchange 100 milliseconds after it decides, as a real order from a home connection would. If it wants to move an order, the old one is cancelled and the new one joins the back of the line.</p>
-      <h3>Why most fills hurt</h3>
-      <p>Your buy order is filled when somebody sells into it. That person may know the price is about to drop. If many fills come just before a fall, the robot loses more on each one than the gap earns. The picture at the top is a way of looking for that.</p>
+      <h3>Why the average can fall</h3>
+      <p>Your buy order is filled when somebody sells into it. If sellers tend to arrive just before the price falls, each fill loses more than the gap earns. The picture at the top is a way of looking for that. It shows what the price did, not why.</p>
     </div>
     <div>
       <h3>What this page cannot know</h3>
@@ -151,11 +156,11 @@
       <dt>Order book</dt><dd>The list of orders waiting on the exchange: people who want to buy at a stated price, and people who want to sell at a stated price.</dd>
       <dt>Bid, ask, spread</dt><dd>The bid is the highest price anyone is waiting to pay. The ask is the lowest price anyone is waiting to accept. The spread is the gap between them.</dd>
       <dt>Maker and taker</dt><dd>A maker puts an order on the book and waits. A taker accepts an order that is already there and trades at once. Exchanges usually charge takers more.</dd>
-      <dt>Fill</dt><dd>One of the robot&rsquo;s orders being traded, in whole or in part.</dd>
+      <dt>Fill</dt><dd>A trade that uses up some or all of one of the robot&rsquo;s orders.</dd>
       <dt>Queue</dt><dd>Orders at the same price are served in the order they arrived. Being at the front of the queue means being filled first.</dd>
       <dt>Basis point</dt><dd>A hundredth of a percent. A price of 50,000 dollars moving by one basis point moves by 5 dollars.</dd>
       <dt>Markout</dt><dd>How far the price has moved some time after a fill, counted in the robot&rsquo;s favour. It is what each line of the fan shows.</dd>
-      <dt>Leader</dt><dd>Binance.com is a larger exchange whose price tends to move a moment before Binance.US does. &ldquo;Watch the leader&rdquo; lets the robot pull an order when the leader has moved past it.</dd>
+      <dt>Leader</dt><dd>Binance.com is a larger exchange. The study tests whether its price moves a moment before Binance.US&rsquo;s does. &ldquo;Watch the leader&rdquo; lets the robot move an order that the leader&rsquo;s price has moved past.</dd>
       <dt>Brain</dt><dd>A rule that tries to recognise the kinds of market where being filled costs the most, and stays out of them.</dd>
       <dt>Paper money</dt><dd>The robot&rsquo;s trades are only calculated. No order is ever sent to any exchange.</dd>
     </dl>

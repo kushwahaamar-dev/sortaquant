@@ -3,7 +3,12 @@
 import { median, meanInterval } from './stats.js';
 
 export const RESULTS_BASE = 'https://raw.githubusercontent.com/kushwahaamar-dev/sortaquant/results/';
+/** The fan's grey record holds the fills of this many of the latest sessions. The exploratory file holds a sample of about
+ * 120 fills per pair spread over every stretch, so it is all kept. */
 const KEEP_RECENT_SESSIONS = 4;
+
+/** The study tests a pair only if it was filled on at least this many days (the same number as sortaquant.rule). */
+export const MIN_PAIR_DAYS = 8;
 
 export const dayOf = (us) => new Date(us / 1000).toISOString().slice(0, 10);
 
@@ -75,6 +80,7 @@ export function buildRecord(summaries, kind) {
     const allWaits = summaries.flatMap((s) => (s.fills[sym] ? waits(s.fills[sym]) : []));
     perPair[sym] = {
       days: dayRows.length,
+      activeDays: dayRows.filter((d) => d.fills > 0).length,
       fills: sum(dayRows.map((d) => d.fills)),
       netCentsPerDay: meanInterval(netCents, 0.95, looks),
       mo1bp: meanInterval(mo1, 0.95, looks),
@@ -94,7 +100,7 @@ export function buildRecord(summaries, kind) {
     longestSilenceS: Math.max(0, ...summaries.map((s) => s.longestSilenceS)),
     first: summaries.length ? summaries[0].start_us : null,
     last: summaries.length ? summaries[summaries.length - 1].end_us : null,
-    recentFills: Object.fromEntries(summaries.slice(-KEEP_RECENT_SESSIONS).flatMap((s) => Object.entries(s.fills)).reduce((m, [sym, rows]) => m.set(sym, [...(m.get(sym) ?? []), ...rows]), new Map())),
+    recentFills: Object.fromEntries((kind === 'exploratory' ? summaries : summaries.slice(-KEEP_RECENT_SESSIONS)).flatMap((s) => Object.entries(s.fills)).reduce((m, [sym, rows]) => m.set(sym, [...(m.get(sym) ?? []), ...rows]), new Map())),
   };
 }
 

@@ -199,7 +199,14 @@ def comparisons(days: Days) -> list[JsonDict]:
             out.append({"a": a, "b": b, "result": "not run"})
             continue
         est = paired_estimate(*sa, *sb, level=rule.LEVEL, method=rule.METHOD)
-        out.append({"a": a, "b": b, "estimate": _round(est), "p_two_sided": 2 * min(est.p_above_zero, 1 - est.p_above_zero)})
+        out.append(
+            {
+                "a": a,
+                "b": b,
+                "estimate": _round(est),
+                "p_two_sided": 2 * min(est.p_above_zero, 1 - est.p_above_zero),
+            }
+        )
     ran = [row for row in out if "estimate" in row]
     rejected = holm([row["p_two_sided"] for row in ran], rule.ALPHA)
     for row, ok in zip(ran, rejected, strict=True):
@@ -288,7 +295,11 @@ def _interval(row: JsonDict) -> str:
 def render(summary: JsonDict, interim: bool = False) -> str:
     """The summary as plain text for a terminal or a job log. `interim` says in front that this is not the
     verdict."""
-    lines = (["Interim, not the verdict. The verdict is written once, when the study window has closed.", ""] if interim else []) + [
+    lines = (
+        ["Interim, not the verdict. The verdict is written once, when the study window has closed.", ""]
+        if interim
+        else []
+    ) + [
         f"sessions counted {summary['sessions_counted']} of {summary['sessions']}"
         + (f", dropped: {summary['sessions_dropped']}" if summary["sessions_dropped"] else ""),
         f"days {summary['days']}"

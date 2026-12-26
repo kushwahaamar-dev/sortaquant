@@ -87,6 +87,10 @@ main > section, footer { padding-inline: clamp(1rem, 4vw, 3rem); }
 .swatch.sell { border-color: var(--sell); }
 .swatch.past { border-color: var(--past); border-top-width: 1.5px; }
 .swatch.avg { border-color: var(--ink); border-top-width: 4px; border-top-style: solid; }
+.swatch.rec { border-color: var(--muted); border-top-width: 2px; border-top-style: dashed; }
+.answer { max-width: 52rem; font-weight: 600; }
+.sub { display: block; color: var(--muted); font-weight: 400; }
+.more { margin: 0.8rem 0; }
 #fan { display: block; width: 100%; height: clamp(300px, 50vh, 680px); background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); touch-action: pan-y; }
 .help { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
 .readout { min-height: 1.6em; margin: 0.4rem 0 0; font-weight: 600; }
@@ -157,7 +161,7 @@ tbody tr.all th, tbody tr.all td { font-weight: 700; background: var(--panel); }
 
 @media (max-width: 720px) {
   table.pairs thead { position: absolute; clip: rect(0 0 0 0); width: 1px; height: 1px; overflow: hidden; }
-  table.pairs, table.pairs tbody, table.pairs tr, table.pairs th, table.pairs td { display: block; width: 100%; }
+  table.pairs, table.pairs tbody, table.pairs tr, table.pairs th, table.pairs td, table.pairs caption { display: block; width: 100%; }
   table.pairs tr { border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 0.7rem; padding: 0.4rem 0.8rem 0.6rem; }
   table.pairs tbody th { font-size: 1.1rem; color: var(--ink); text-transform: none; letter-spacing: 0; border: 0; padding: 0.2rem 0; }
   table.pairs td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: 0.25rem 0; text-align: right; }

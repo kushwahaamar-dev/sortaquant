@@ -300,6 +300,11 @@ export class Fan {
       ctx.fillText('price moved, basis points', 0, 0);
       ctx.restore();
     }
+    if (width < 560) {
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('bp', plot.x - 6, plot.y - 3);
+    }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText('in the robot\u2019s favour', plot.x + 8, plot.y + 4);

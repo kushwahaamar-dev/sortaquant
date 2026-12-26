@@ -38,7 +38,7 @@ impl Reason {
 
     pub fn sentence(self) -> &'static str {
         match self {
-            Reason::QuotingBothSides => "Waiting at the best price to buy and the best price to sell.",
+            Reason::QuotingBothSides => "Has an order to buy and an order to sell waiting at the best prices.",
             Reason::NotBuyingInventoryFull => "Not buying, because it already holds as much as it is allowed to.",
             Reason::NotSellingInventoryFull => "Not selling, because it already owes as much as it is allowed to.",
             Reason::Unwinding => "Selling off (or buying back) what it holds, paying the fee to do it right away.",

@@ -1,4 +1,6 @@
+import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -219,7 +221,13 @@ def test_a_january_loss_that_vanishes_under_the_touch_rule_is_not_a_no() -> None
 
 def _comparison_runs(leader_and_brain_bp: float) -> list[dict]:  # type: ignore[type-arg]
     """Leader and brain earn `leader_and_brain_bp` more than plain, calm and coin, give or take a fixed wobble."""
-    names = ("plain-strict-free", "leader-strict-free", "brain-strict-free", "calm-strict-free", "coin-strict-free")
+    names = (
+        "plain-strict-free",
+        "leader-strict-free",
+        "brain-strict-free",
+        "calm-strict-free",
+        "coin-strict-free",
+    )
     runs = []
     for d in range(15):
         wobble = [0.5, -0.5][d % 2] if d < 14 else 0.0
@@ -254,3 +262,25 @@ def test_the_summary_file_says_interim_until_the_final_verdict_is_written(tmp_pa
     write_final(root)
     assert "Interim" not in (root / "SUMMARY.md").read_text()
     assert "Interim" not in (root / "FINAL.md").read_text()
+
+
+def test_the_page_uses_the_same_minimum_of_days_for_a_pair_as_the_rule() -> None:
+    text = (Path(__file__).resolve().parent.parent / "site/js/record.js").read_text()
+    match = re.search(r"export const MIN_PAIR_DAYS = (\d+);", text)
+    assert match and int(match.group(1)) == rule.MIN_PAIR_DAYS
+
+
+def test_a_tag_on_the_latest_day_still_leaves_room_for_the_minimum_of_days() -> None:
+    starts = rule.sessions_from(rule.LATEST_TAG_DAY)
+    days = {day_of_start(us) for us in starts}
+    assert len(days) >= rule.MIN_DAYS + 3
+    assert len({day_of_start(us) for us in rule.sessions_from("2027-01-07")}) < rule.MIN_DAYS + 3
+
+
+def test_from_the_twenty_seventh_of_december_there_are_twenty_days_and_seventy_eight_sessions() -> None:
+    starts = rule.sessions_from("2026-12-27")
+    assert len(starts) == 78 and len({day_of_start(us) for us in starts}) == 20
+
+
+def day_of_start(us: int) -> str:
+    return dt.datetime.fromtimestamp(us / 1e6, dt.UTC).strftime("%Y-%m-%d")
