@@ -3,112 +3,124 @@
 <rect width="770" height="390" fill="none"/>
 <text x="130" y="22" font-weight="bold">Making is free</text>
 <line class="grid" x1="130.0" x2="130.0" y1="32" y2="340"/>
-<text x="130.0" y="356" text-anchor="middle">-6</text>
+<text x="130.0" y="356" text-anchor="middle">-3</text>
 <line class="grid" x1="176.7" x2="176.7" y1="32" y2="340"/>
-<text x="176.7" y="356" text-anchor="middle">-5</text>
+<text x="176.7" y="356" text-anchor="middle">-2.5</text>
 <line class="grid" x1="223.3" x2="223.3" y1="32" y2="340"/>
-<text x="223.3" y="356" text-anchor="middle">-4</text>
+<text x="223.3" y="356" text-anchor="middle">-2</text>
 <line class="grid" x1="270.0" x2="270.0" y1="32" y2="340"/>
-<text x="270.0" y="356" text-anchor="middle">-3</text>
+<text x="270.0" y="356" text-anchor="middle">-1.5</text>
 <line class="grid" x1="316.7" x2="316.7" y1="32" y2="340"/>
-<text x="316.7" y="356" text-anchor="middle">-2</text>
+<text x="316.7" y="356" text-anchor="middle">-1</text>
 <line class="grid" x1="363.3" x2="363.3" y1="32" y2="340"/>
-<text x="363.3" y="356" text-anchor="middle">-1</text>
+<text x="363.3" y="356" text-anchor="middle">-0.5</text>
 <line class="grid" x1="410.0" x2="410.0" y1="32" y2="340"/>
 <text x="410.0" y="356" text-anchor="middle">0</text>
 <line class="zero" x1="410.0" x2="410.0" y1="32" y2="340"/>
 <text x="270.0" y="376" text-anchor="middle">basis points of the money traded</text>
 <text x="122" y="54.0" text-anchor="end">plain, strict</text>
-<line x1="289.8" x2="306.7" y1="50.0" y2="50.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="298.3" cy="50.0" r="4" fill="#257de0"/>
+<line x1="152.7" x2="206.6" y1="50.0" y2="50.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="179.6" cy="50.0" r="4" fill="#257de0"/>
 <text x="122" y="74.0" text-anchor="end">plain, pro rata</text>
-<line x1="292.7" x2="308.8" y1="70.0" y2="70.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="300.7" cy="70.0" r="4" fill="#257de0"/>
+<line x1="158.7" x2="210.3" y1="70.0" y2="70.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="184.5" cy="70.0" r="4" fill="#257de0"/>
 <text x="122" y="94.0" text-anchor="end">plain, touch</text>
-<line x1="301.2" x2="313.7" y1="90.0" y2="90.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="307.5" cy="90.0" r="4" fill="#257de0"/>
+<line x1="182.4" x2="221.2" y1="90.0" y2="90.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="201.8" cy="90.0" r="4" fill="#257de0"/>
 <text x="122" y="114.0" text-anchor="end">leader, strict</text>
-<line x1="134.5" x2="246.9" y1="110.0" y2="110.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="190.7" cy="110.0" r="4" fill="#257de0"/>
+<line x1="149.5" x2="199.4" y1="110.0" y2="110.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="174.5" cy="110.0" r="4" fill="#257de0"/>
 <text x="122" y="134.0" text-anchor="end">leader, pro rata</text>
-<line x1="136.2" x2="254.1" y1="130.0" y2="130.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="195.2" cy="130.0" r="4" fill="#257de0"/>
+<line x1="153.7" x2="201.2" y1="130.0" y2="130.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="177.5" cy="130.0" r="4" fill="#257de0"/>
 <text x="122" y="154.0" text-anchor="end">leader, touch</text>
-<line x1="232.2" x2="298.9" y1="150.0" y2="150.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="265.5" cy="150.0" r="4" fill="#257de0"/>
+<line x1="182.4" x2="218.7" y1="150.0" y2="150.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="200.5" cy="150.0" r="4" fill="#257de0"/>
 <text x="122" y="174.0" text-anchor="end">brain, strict</text>
-<line x1="290.4" x2="308.4" y1="170.0" y2="170.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="299.4" cy="170.0" r="4" fill="#257de0"/>
+<line x1="155.6" x2="210.9" y1="170.0" y2="170.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="183.2" cy="170.0" r="4" fill="#257de0"/>
 <text x="122" y="194.0" text-anchor="end">brain, pro rata</text>
-<line x1="292.4" x2="309.8" y1="190.0" y2="190.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="301.1" cy="190.0" r="4" fill="#257de0"/>
+<line x1="162.3" x2="212.8" y1="190.0" y2="190.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="187.6" cy="190.0" r="4" fill="#257de0"/>
 <text x="122" y="214.0" text-anchor="end">brain, touch</text>
-<line x1="301.9" x2="315.0" y1="210.0" y2="210.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="308.5" cy="210.0" r="4" fill="#257de0"/>
+<line x1="180.7" x2="218.5" y1="210.0" y2="210.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="199.6" cy="210.0" r="4" fill="#257de0"/>
 <text x="122" y="234.0" text-anchor="end">calm, strict</text>
-<line x1="293.9" x2="309.6" y1="230.0" y2="230.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="301.8" cy="230.0" r="4" fill="#257de0"/>
+<line x1="157.1" x2="207.5" y1="230.0" y2="230.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="182.3" cy="230.0" r="4" fill="#257de0"/>
 <text x="122" y="254.0" text-anchor="end">calm, pro rata</text>
-<line x1="296.5" x2="310.6" y1="250.0" y2="250.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="303.6" cy="250.0" r="4" fill="#257de0"/>
+<line x1="166.3" x2="211.8" y1="250.0" y2="250.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="189.1" cy="250.0" r="4" fill="#257de0"/>
 <text x="122" y="274.0" text-anchor="end">calm, touch</text>
-<line x1="304.8" x2="315.8" y1="270.0" y2="270.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="310.3" cy="270.0" r="4" fill="#257de0"/>
+<line x1="187.6" x2="219.4" y1="270.0" y2="270.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="203.5" cy="270.0" r="4" fill="#257de0"/>
 <text x="122" y="294.0" text-anchor="end">coin, strict</text>
-<line x1="287.8" x2="306.5" y1="290.0" y2="290.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="297.2" cy="290.0" r="4" fill="#257de0"/>
+<line x1="150.8" x2="209.4" y1="290.0" y2="290.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="180.1" cy="290.0" r="4" fill="#257de0"/>
 <text x="122" y="314.0" text-anchor="end">coin, pro rata</text>
-<line x1="291.8" x2="309.2" y1="310.0" y2="310.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="300.5" cy="310.0" r="4" fill="#257de0"/>
+<line x1="155.6" x2="211.3" y1="310.0" y2="310.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="183.5" cy="310.0" r="4" fill="#257de0"/>
 <text x="122" y="334.0" text-anchor="end">coin, touch</text>
-<line x1="300.3" x2="313.0" y1="330.0" y2="330.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="306.7" cy="330.0" r="4" fill="#257de0"/>
+<line x1="172.7" x2="217.6" y1="330.0" y2="330.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="195.1" cy="330.0" r="4" fill="#257de0"/>
 <text x="470" y="22" font-weight="bold">January 2027 fees</text>
 <line class="grid" x1="470.0" x2="470.0" y1="32" y2="340"/>
-<text x="470.0" y="356" text-anchor="middle">-70</text>
-<line class="grid" x1="510.0" x2="510.0" y1="32" y2="340"/>
-<text x="510.0" y="356" text-anchor="middle">-60</text>
-<line class="grid" x1="550.0" x2="550.0" y1="32" y2="340"/>
-<text x="550.0" y="356" text-anchor="middle">-50</text>
-<line class="grid" x1="590.0" x2="590.0" y1="32" y2="340"/>
-<text x="590.0" y="356" text-anchor="middle">-40</text>
-<line class="grid" x1="630.0" x2="630.0" y1="32" y2="340"/>
-<text x="630.0" y="356" text-anchor="middle">-30</text>
-<line class="grid" x1="670.0" x2="670.0" y1="32" y2="340"/>
-<text x="670.0" y="356" text-anchor="middle">-20</text>
-<line class="grid" x1="710.0" x2="710.0" y1="32" y2="340"/>
-<text x="710.0" y="356" text-anchor="middle">-10</text>
+<text x="470.0" y="356" text-anchor="middle">-26</text>
+<line class="grid" x1="491.5" x2="491.5" y1="32" y2="340"/>
+<text x="491.5" y="356" text-anchor="middle">-24</text>
+<line class="grid" x1="513.1" x2="513.1" y1="32" y2="340"/>
+<text x="513.1" y="356" text-anchor="middle">-22</text>
+<line class="grid" x1="534.6" x2="534.6" y1="32" y2="340"/>
+<text x="534.6" y="356" text-anchor="middle">-20</text>
+<line class="grid" x1="556.2" x2="556.2" y1="32" y2="340"/>
+<text x="556.2" y="356" text-anchor="middle">-18</text>
+<line class="grid" x1="577.7" x2="577.7" y1="32" y2="340"/>
+<text x="577.7" y="356" text-anchor="middle">-16</text>
+<line class="grid" x1="599.2" x2="599.2" y1="32" y2="340"/>
+<text x="599.2" y="356" text-anchor="middle">-14</text>
+<line class="grid" x1="620.8" x2="620.8" y1="32" y2="340"/>
+<text x="620.8" y="356" text-anchor="middle">-12</text>
+<line class="grid" x1="642.3" x2="642.3" y1="32" y2="340"/>
+<text x="642.3" y="356" text-anchor="middle">-10</text>
+<line class="grid" x1="663.8" x2="663.8" y1="32" y2="340"/>
+<text x="663.8" y="356" text-anchor="middle">-8</text>
+<line class="grid" x1="685.4" x2="685.4" y1="32" y2="340"/>
+<text x="685.4" y="356" text-anchor="middle">-6</text>
+<line class="grid" x1="706.9" x2="706.9" y1="32" y2="340"/>
+<text x="706.9" y="356" text-anchor="middle">-4</text>
+<line class="grid" x1="728.5" x2="728.5" y1="32" y2="340"/>
+<text x="728.5" y="356" text-anchor="middle">-2</text>
 <line class="grid" x1="750.0" x2="750.0" y1="32" y2="340"/>
 <text x="750.0" y="356" text-anchor="middle">0</text>
 <line class="zero" x1="750.0" x2="750.0" y1="32" y2="340"/>
 <text x="610.0" y="376" text-anchor="middle">basis points of the money traded</text>
-<line x1="679.2" x2="686.3" y1="50.0" y2="50.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="682.7" cy="50.0" r="4" fill="#f47230"/>
-<line x1="674.4" x2="680.9" y1="70.0" y2="70.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="677.6" cy="70.0" r="4" fill="#f47230"/>
-<line x1="658.2" x2="664.8" y1="90.0" y2="90.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="661.5" cy="90.0" r="4" fill="#f47230"/>
-<line x1="484.0" x2="529.5" y1="110.0" y2="110.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="506.8" cy="110.0" r="4" fill="#f47230"/>
-<line x1="489.4" x2="532.4" y1="130.0" y2="130.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="510.9" cy="130.0" r="4" fill="#f47230"/>
-<line x1="534.7" x2="560.9" y1="150.0" y2="150.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="547.8" cy="150.0" r="4" fill="#f47230"/>
-<line x1="678.7" x2="685.7" y1="170.0" y2="170.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="682.2" cy="170.0" r="4" fill="#f47230"/>
-<line x1="674.6" x2="680.9" y1="190.0" y2="190.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="677.8" cy="190.0" r="4" fill="#f47230"/>
-<line x1="657.5" x2="664.6" y1="210.0" y2="210.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="661.1" cy="210.0" r="4" fill="#f47230"/>
-<line x1="682.8" x2="689.4" y1="230.0" y2="230.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="686.1" cy="230.0" r="4" fill="#f47230"/>
-<line x1="678.6" x2="684.6" y1="250.0" y2="250.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="681.6" cy="250.0" r="4" fill="#f47230"/>
-<line x1="661.8" x2="668.5" y1="270.0" y2="270.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="665.2" cy="270.0" r="4" fill="#f47230"/>
-<line x1="678.3" x2="685.8" y1="290.0" y2="290.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="682.0" cy="290.0" r="4" fill="#f47230"/>
-<line x1="674.5" x2="681.4" y1="310.0" y2="310.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="678.0" cy="310.0" r="4" fill="#f47230"/>
-<line x1="656.9" x2="663.8" y1="330.0" y2="330.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="660.3" cy="330.0" r="4" fill="#f47230"/></svg>
+<line x1="542.0" x2="563.3" y1="50.0" y2="50.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="552.6" cy="50.0" r="4" fill="#f47230"/>
+<line x1="527.9" x2="548.8" y1="70.0" y2="70.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="538.4" cy="70.0" r="4" fill="#f47230"/>
+<line x1="486.5" x2="503.2" y1="90.0" y2="90.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="494.9" cy="90.0" r="4" fill="#f47230"/>
+<line x1="533.3" x2="557.4" y1="110.0" y2="110.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="545.3" cy="110.0" r="4" fill="#f47230"/>
+<line x1="522.9" x2="545.4" y1="130.0" y2="130.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="534.1" cy="130.0" r="4" fill="#f47230"/>
+<line x1="481.8" x2="498.9" y1="150.0" y2="150.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="490.4" cy="150.0" r="4" fill="#f47230"/>
+<line x1="541.2" x2="564.4" y1="170.0" y2="170.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="552.8" cy="170.0" r="4" fill="#f47230"/>
+<line x1="524.1" x2="546.7" y1="190.0" y2="190.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="535.4" cy="190.0" r="4" fill="#f47230"/>
+<line x1="483.1" x2="502.1" y1="210.0" y2="210.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="492.6" cy="210.0" r="4" fill="#f47230"/>
+<line x1="558.9" x2="580.9" y1="230.0" y2="230.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="569.9" cy="230.0" r="4" fill="#f47230"/>
+<line x1="546.3" x2="566.2" y1="250.0" y2="250.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="556.3" cy="250.0" r="4" fill="#f47230"/>
+<line x1="505.7" x2="521.9" y1="270.0" y2="270.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="513.8" cy="270.0" r="4" fill="#f47230"/>
+<line x1="544.5" x2="566.5" y1="290.0" y2="290.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="555.5" cy="290.0" r="4" fill="#f47230"/>
+<line x1="527.0" x2="549.4" y1="310.0" y2="310.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="538.2" cy="310.0" r="4" fill="#f47230"/>
+<line x1="484.5" x2="502.5" y1="330.0" y2="330.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="493.5" cy="330.0" r="4" fill="#f47230"/></svg>

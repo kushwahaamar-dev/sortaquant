@@ -6,7 +6,7 @@ Binance.US charges makers nothing until 15 January 2027, which makes this a good
 
 ## What the exploratory tape says so far
 
-On the 99 stretches of 10 minutes recorded so far (not the confirmatory data), the plain maker with the strict queue rule made -2.39 basis points of what it traded, on 88,672 fills worth about 1,371,261 dollars of paper trading. One basis point is a hundredth of a percent. That is a loss, and it is the number the study is built to confirm or overturn. It is not a result.
+On the 109 stretches of 10 minutes recorded so far (not the confirmatory data), the plain maker with the strict queue rule made -2.47 basis points of what it traded, on 44,718 fills worth about 677,499 dollars of paper trading. One basis point is a hundredth of a percent. That is a loss, and it is the number the study is built to confirm or overturn. It is not a result.
 
 [docs/EXPLORATORY.md](docs/EXPLORATORY.md) runs all five strategies, the three queue rules, three delays and both fee tables over the whole tape recorded so far, pair by pair as well, and then goes looking for mistakes that would flatter the robot: a market with a known answer, twenty fills followed by hand through the raw tape, and how often a pair's depth feed goes quiet. Every number in it is made by a command in that file.
 

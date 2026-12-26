@@ -1,0 +1,76 @@
+{
+ "pair": "BTCUSD",
+ "hours": 2.9999967519444444,
+ "rows": [
+  {
+   "latency_us": 0,
+   "queue_rule": "strict",
+   "fills": 2426,
+   "through": 2034,
+   "traded": 40510.080079800005,
+   "net": -6.06748911636
+  },
+  {
+   "latency_us": 0,
+   "queue_rule": "touch",
+   "fills": 5718,
+   "through": 1882,
+   "traded": 84226.3175897,
+   "net": -10.82126467346
+  },
+  {
+   "latency_us": 1000,
+   "queue_rule": "strict",
+   "fills": 4851,
+   "through": 4348,
+   "traded": 76207.7721631,
+   "net": -11.9743371832
+  },
+  {
+   "latency_us": 1000,
+   "queue_rule": "touch",
+   "fills": 8616,
+   "through": 3889,
+   "traded": 121638.26682860001,
+   "net": -18.9600345843
+  },
+  {
+   "latency_us": 10000,
+   "queue_rule": "strict",
+   "fills": 5889,
+   "through": 5454,
+   "traded": 88697.0271772,
+   "net": -15.10021261896
+  },
+  {
+   "latency_us": 10000,
+   "queue_rule": "touch",
+   "fills": 8910,
+   "through": 4833,
+   "traded": 121101.16571090001,
+   "net": -20.67179980422
+  },
+  {
+   "latency_us": 100000,
+   "queue_rule": "strict",
+   "fills": 6308,
+   "through": 5977,
+   "traded": 89391.4532127,
+   "net": -17.45781354566
+  },
+  {
+   "latency_us": 100000,
+   "queue_rule": "touch",
+   "fills": 8282,
+   "through": 5075,
+   "traded": 108856.0290244,
+   "net": -21.09213263352
+  }
+ ],
+ "recorder_lag": {
+  "file": "12-1798194149.jsonl.gz",
+  "trades": 8660,
+  "median_ms": 81.3720703125,
+  "min_ms": 74.591064453125
+ }
+}

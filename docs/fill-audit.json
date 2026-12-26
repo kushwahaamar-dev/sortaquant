@@ -3,461 +3,29 @@
  "fills": [
   {
    "pair": "BTCUSDT",
-   "t_us": 1798194310067865,
-   "side": "buy",
-   "price": 50442.77,
-   "qty": 0.00037,
-   "trade": {
-    "id": 36083280,
-    "price": 50441.57,
-    "qty": 0.00037
-   },
-   "best_price_just_before": 50435.8,
-   "last_time_best_ms_before": 7.689,
-   "markouts": [
-    {
-     "mine_bp": -1.151800347204896,
-     "engine_bp": -1.1518
-    },
-    {
-     "mine_bp": -1.151800347204896,
-     "engine_bp": -1.1518
-    },
-    {
-     "mine_bp": 3.67247873183837,
-     "engine_bp": 3.6725
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.01,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSDT",
-   "t_us": 1798198747485018,
+   "t_us": 1798194350398676,
    "side": "sell",
-   "price": 50231.06,
-   "qty": 0.00025,
-   "trade": {
-    "id": 36094490,
-    "price": 50231.26,
-    "qty": 0.00037
-   },
-   "best_price_just_before": 50231.06,
-   "last_time_best_ms_before": 149.043,
-   "markouts": [
-    {
-     "mine_bp": -0.055742403206071274,
-     "engine_bp": -0.0557
-    },
-    {
-     "mine_bp": -0.00796320045821711,
-     "engine_bp": -0.008
-    },
-    {
-     "mine_bp": 1.123806664640722,
-     "engine_bp": 1.1238
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 149.043,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSDT",
-   "t_us": 1798199836305961,
-   "side": "buy",
-   "price": 50371.5,
+   "price": 50484.48,
    "qty": 0.00037,
    "trade": {
-    "id": 36095792,
-    "price": 50371.44,
+    "id": 36083372,
+    "price": 50488.39,
     "qty": 0.00037
    },
-   "best_price_just_before": 50366.09,
-   "last_time_best_ms_before": 12.244,
+   "best_price_just_before": 50490.99,
+   "last_time_best_ms_before": 13.212,
    "markouts": [
     {
-     "mine_bp": -0.4020130430886869,
-     "engine_bp": -0.402
+     "mine_bp": -1.1775896275448827,
+     "engine_bp": -1.1776
     },
     {
-     "mine_bp": -1.2358178732032639,
-     "engine_bp": -1.2358
+     "mine_bp": -0.19114785375555168,
+     "engine_bp": -0.1911
     },
     {
-     "mine_bp": -3.314374199696199,
-     "engine_bp": -3.3144
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.013,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSDT",
-   "t_us": 1798200097637960,
-   "side": "sell",
-   "price": 50347.22,
-   "qty": 0.00037,
-   "trade": {
-    "id": 36096140,
-    "price": 50347.43,
-    "qty": 0.00037
-   },
-   "best_price_just_before": 50347.43,
-   "last_time_best_ms_before": 13.827,
-   "markouts": [
-    {
-     "mine_bp": 0.006951724445459443,
-     "engine_bp": 0.007
-    },
-    {
-     "mine_bp": -0.05263448508168235,
-     "engine_bp": -0.0526
-    },
-    {
-     "mine_bp": -0.960331076869612,
-     "engine_bp": -0.9603
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 7.994,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSD",
-   "t_us": 1798205535882816,
-   "side": "buy",
-   "price": 49574.59,
-   "qty": 0.00038,
-   "trade": {
-    "id": 93426280,
-    "price": 49574.58,
-    "qty": 0.00038
-   },
-   "best_price_just_before": 49574.59,
-   "last_time_best_ms_before": 134.327,
-   "markouts": [
-    {
-     "mine_bp": -1.0287528348678767,
-     "engine_bp": -1.0288
-    },
-    {
-     "mine_bp": 0.4478100575317243,
-     "engine_bp": 0.4478
-    },
-    {
-     "mine_bp": 2.883533681266603,
-     "engine_bp": 2.8835
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 134.327,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "ETHUSD",
-   "t_us": 1798204955517754,
-   "side": "buy",
-   "price": 1586.05,
-   "qty": 0.0067,
-   "trade": {
-    "id": 53477427,
-    "price": 1586.02,
-    "qty": 0.0067
-   },
-   "best_price_just_before": 1586.02,
-   "last_time_best_ms_before": 0.04,
-   "markouts": [
-    {
-     "mine_bp": -0.47287286025059405,
-     "engine_bp": -0.4729
-    },
-    {
-     "mine_bp": -1.7338671542502668,
-     "engine_bp": -1.7339
-    },
-    {
-     "mine_bp": -0.09457457205069225,
-     "engine_bp": -0.0946
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.02,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSDT",
-   "t_us": 1798207037191270,
-   "side": "buy",
-   "price": 49766.7,
-   "qty": 0.00037,
-   "trade": {
-    "id": 36113479,
-    "price": 49766.42,
-    "qty": 0.00037
-   },
-   "best_price_just_before": 49759.46,
-   "last_time_best_ms_before": 5.835,
-   "markouts": [
-    {
-     "mine_bp": 0.0010046878745539915,
-     "engine_bp": 0.001
-    },
-    {
-     "mine_bp": -0.6329533603783613,
-     "engine_bp": -0.633
-    },
-    {
-     "mine_bp": -0.6329533603783613,
-     "engine_bp": -0.633
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.036,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "ETHUSDT",
-   "t_us": 1798209390997189,
-   "side": "buy",
-   "price": 1578.4,
-   "qty": 0.0112,
-   "trade": {
-    "id": 21416907,
-    "price": 1578.4,
-    "qty": 0.0112
-   },
-   "best_price_just_before": 1578.4,
-   "last_time_best_ms_before": 3.559,
-   "markouts": [
-    {
-     "mine_bp": 0.03167764825064474,
-     "engine_bp": 0.0317
-    },
-    {
-     "mine_bp": -0.8236188545369306,
-     "engine_bp": -0.8236
-    },
-    {
-     "mine_bp": 2.280790674099721,
-     "engine_bp": 2.2808
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 3.559,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "ADAUSD",
-   "t_us": 1798209958981267,
-   "side": "sell",
-   "price": 0.13004,
-   "qty": 384.4,
-   "trade": {
-    "id": 26069578,
-    "price": 0.13006,
-    "qty": 423.1
-   },
-   "best_price_just_before": 0.13006,
-   "last_time_best_ms_before": 7.414,
-   "markouts": [
-    {
-     "mine_bp": -1.9224853891108311,
-     "engine_bp": -1.9225
-    },
-    {
-     "mine_bp": -3.460473700401204,
-     "engine_bp": -3.4605
-    },
-    {
-     "mine_bp": -4.22946785604639,
-     "engine_bp": -4.2295
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.015,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSD",
-   "t_us": 1798210529181948,
-   "side": "buy",
-   "price": 49541.46,
-   "qty": 4e-05,
-   "trade": {
-    "id": 93436757,
-    "price": 49539.77,
-    "qty": 4e-05
-   },
-   "best_price_just_before": 49539.77,
-   "last_time_best_ms_before": 45.22,
-   "markouts": [
-    {
-     "mine_bp": -0.4642576137230583,
-     "engine_bp": -0.4643
-    },
-    {
-     "mine_bp": -0.4642576137230583,
-     "engine_bp": -0.4643
-    },
-    {
-     "mine_bp": -0.4148040853055786,
-     "engine_bp": -0.4148
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 2.117,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSD",
-   "t_us": 1798213514840798,
-   "side": "buy",
-   "price": 49189.71,
-   "qty": 0.00038,
-   "trade": {
-    "id": 93443312,
-    "price": 49189.0,
-    "qty": 0.00038
-   },
-   "best_price_just_before": 49189.71,
-   "last_time_best_ms_before": 0.019,
-   "markouts": [
-    {
-     "mine_bp": -1.4200124375592589,
-     "engine_bp": -1.42
-    },
-    {
-     "mine_bp": -0.8406229676902014,
-     "engine_bp": -0.8406
-    },
-    {
-     "mine_bp": -4.451134190463168,
-     "engine_bp": -4.4511
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 0.019,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSDT",
-   "t_us": 1798217010253569,
-   "side": "buy",
-   "price": 49391.25,
-   "qty": 0.00037,
-   "trade": {
-    "id": 36135627,
-    "price": 49390.93,
-    "qty": 0.00037
-   },
-   "best_price_just_before": 49384.8,
-   "last_time_best_ms_before": 181.815,
-   "markouts": [
-    {
-     "mine_bp": -0.44339837521875397,
-     "engine_bp": -0.4434
-    },
-    {
-     "mine_bp": -0.962721129755707,
-     "engine_bp": -0.9627
-    },
-    {
-     "mine_bp": -0.9637334548127526,
-     "engine_bp": -0.9637
-    }
-   ],
-   "checks": {
-    "trade_at_that_instant": true,
-    "trade_big_enough": true,
-    "price_was_best_recently": true,
-    "book_age_ms": 2.37,
-    "markouts_agree": true
-   },
-   "passed": true
-  },
-  {
-   "pair": "BTCUSDT",
-   "t_us": 1798222623818505,
-   "side": "buy",
-   "price": 49417.68,
-   "qty": 0.00023,
-   "trade": {
-    "id": 36142152,
-    "price": 49415.94,
-    "qty": 0.00037
-   },
-   "best_price_just_before": 49409.01,
-   "last_time_best_ms_before": 126.791,
-   "markouts": [
-    {
-     "mine_bp": -0.6687889840235905,
-     "engine_bp": -0.6688
-    },
-    {
-     "mine_bp": -1.1412919424787684,
-     "engine_bp": -1.1413
-    },
-    {
-     "mine_bp": -2.6448024269855868,
-     "engine_bp": -2.6448
+     "mine_bp": -7.559749055551503,
+     "engine_bp": -7.5597
     }
    ],
    "checks": {
@@ -470,102 +38,210 @@
    "passed": true
   },
   {
-   "pair": "XRPUSD",
-   "t_us": 1798224451841407,
-   "side": "buy",
-   "price": 0.8137,
-   "qty": 20.7,
+   "pair": "ETHUSD",
+   "t_us": 1798200658622011,
+   "side": "sell",
+   "price": 1612.81,
+   "qty": 0.0007,
    "trade": {
-    "id": 2739139,
-    "price": 0.8136,
-    "qty": 1190.9
+    "id": 53476645,
+    "price": 1612.82,
+    "qty": 0.0007
    },
-   "best_price_just_before": 0.8137,
-   "last_time_best_ms_before": 0.123,
+   "best_price_just_before": 1612.81,
+   "last_time_best_ms_before": 78.203,
    "markouts": [
     {
-     "mine_bp": -0.6144770800048481,
-     "engine_bp": -0.6145
+     "mine_bp": 0.2790161271325994,
+     "engine_bp": 0.279
     },
     {
-     "mine_bp": -1.8434312400145445,
-     "engine_bp": -1.8434
+     "mine_bp": 0.2790161271325994,
+     "engine_bp": 0.279
     },
     {
-     "mine_bp": -3.686862480029089,
-     "engine_bp": -3.6869
+     "mine_bp": -2.201127225153727,
+     "engine_bp": -2.2011
     }
    ],
    "checks": {
     "trade_at_that_instant": true,
     "trade_big_enough": true,
     "price_was_best_recently": true,
-    "book_age_ms": 0.123,
+    "book_age_ms": 78.203,
     "markouts_agree": true
    },
    "passed": true
   },
   {
    "pair": "BTCUSD",
-   "t_us": 1798227288261806,
+   "t_us": 1798201434880048,
    "side": "buy",
-   "price": 49514.32,
-   "qty": 0.00037,
+   "price": 50250.1,
+   "qty": 0.00025,
    "trade": {
-    "id": 93457664,
-    "price": 49513.17,
-    "qty": 0.00037
+    "id": 93417569,
+    "price": 50250.06,
+    "qty": 0.00025
    },
-   "best_price_just_before": 49513.17,
-   "last_time_best_ms_before": 128.739,
+   "best_price_just_before": 50250.06,
+   "last_time_best_ms_before": 213.896,
    "markouts": [
     {
-     "mine_bp": -1.117858429641408,
-     "engine_bp": -1.1179
+     "mine_bp": -0.7452721487126631,
+     "engine_bp": -0.7453
     },
     {
-     "mine_bp": -1.117858429641408,
-     "engine_bp": -1.1179
+     "mine_bp": 0.2776113878373971,
+     "engine_bp": 0.2776
     },
     {
-     "mine_bp": -4.225040351963943,
-     "engine_bp": -4.225
+     "mine_bp": 0.2776113878373971,
+     "engine_bp": 0.2776
     }
    ],
    "checks": {
     "trade_at_that_instant": true,
     "trade_big_enough": true,
     "price_was_best_recently": true,
-    "book_age_ms": 0.003,
+    "book_age_ms": 0.127,
     "markouts_agree": true
    },
    "passed": true
   },
   {
-   "pair": "PUMPUSDT",
-   "t_us": 1798232687221309,
+   "pair": "BTCUSDT",
+   "t_us": 1798201847348160,
    "side": "buy",
-   "price": 0.0031257,
-   "qty": 562.0,
+   "price": 50384.53,
+   "qty": 0.00037,
    "trade": {
-    "id": 332201,
-    "price": 0.0031256,
-    "qty": 562.0
+    "id": 36098457,
+    "price": 50384.24,
+    "qty": 0.00037
    },
-   "best_price_just_before": 0.0031256,
-   "last_time_best_ms_before": 11.183,
+   "best_price_just_before": 50384.24,
+   "last_time_best_ms_before": 3.624,
    "markouts": [
     {
-     "mine_bp": -2.399462520395056,
-     "engine_bp": -2.3995
+     "mine_bp": -0.09923680939367699,
+     "engine_bp": -0.0992
     },
     {
-     "mine_bp": -3.3592475285544663,
-     "engine_bp": -3.3592
+     "mine_bp": -1.3645061291630585,
+     "engine_bp": -1.3645
     },
     {
-     "mine_bp": -3.3592475285544663,
-     "engine_bp": -3.3592
+     "mine_bp": -2.6267983446507457,
+     "engine_bp": -2.6268
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.057,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSDT",
+   "t_us": 1798208893321938,
+   "side": "sell",
+   "price": 49650.63,
+   "qty": 0.00037,
+   "trade": {
+    "id": 36117607,
+    "price": 49650.72,
+    "qty": 0.00037
+   },
+   "best_price_just_before": 49650.72,
+   "last_time_best_ms_before": 0.01,
+   "markouts": [
+    {
+     "mine_bp": -0.4259764679718994,
+     "engine_bp": -0.426
+    },
+    {
+     "mine_bp": -0.4259764679718994,
+     "engine_bp": -0.426
+    },
+    {
+     "mine_bp": 2.1318964129959936,
+     "engine_bp": 2.1319
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.005,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSDT",
+   "t_us": 1798209056763611,
+   "side": "sell",
+   "price": 49650.72,
+   "qty": 4e-05,
+   "trade": {
+    "id": 36117907,
+    "price": 49651.74,
+    "qty": 4e-05
+   },
+   "best_price_just_before": 49656.67,
+   "last_time_best_ms_before": 0.292,
+   "markouts": [
+    {
+     "mine_bp": -0.6737062423266297,
+     "engine_bp": -0.6737
+    },
+    {
+     "mine_bp": -2.1449840002308482,
+     "engine_bp": -2.145
+    },
+    {
+     "mine_bp": -1.8982604884688299,
+     "engine_bp": -1.8983
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.277,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "ETHUSDT",
+   "t_us": 1798210410361232,
+   "side": "buy",
+   "price": 1580.04,
+   "qty": 0.0012,
+   "trade": {
+    "id": 21417676,
+    "price": 1579.95,
+    "qty": 0.0012
+   },
+   "best_price_just_before": 1579.77,
+   "last_time_best_ms_before": 0.045,
+   "markouts": [
+    {
+     "mine_bp": -0.12657907394737988,
+     "engine_bp": -0.1266
+    },
+    {
+     "mine_bp": -0.03164476848756449,
+     "engine_bp": -0.0316
+    },
+    {
+     "mine_bp": 0.15822384243494436,
+     "engine_bp": 0.1582
     }
    ],
    "checks": {
@@ -579,144 +255,468 @@
   },
   {
    "pair": "BTCUSD",
-   "t_us": 1798240995041284,
-   "side": "buy",
-   "price": 49842.14,
-   "qty": 0.00016,
+   "t_us": 1798214280438346,
+   "side": "sell",
+   "price": 49362.18,
+   "qty": 4e-05,
    "trade": {
-    "id": 93478548,
-    "price": 49842.14,
+    "id": 93444985,
+    "price": 49363.36,
+    "qty": 4e-05
+   },
+   "best_price_just_before": 49369.98,
+   "last_time_best_ms_before": 199.901,
+   "markouts": [
+    {
+     "mine_bp": -0.6594117196601489,
+     "engine_bp": -0.6594
+    },
+    {
+     "mine_bp": -2.8645412337946614,
+     "engine_bp": -2.8645
+    },
+    {
+     "mine_bp": -2.871631682392397,
+     "engine_bp": -2.8716
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.037,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSD",
+   "t_us": 1798215571623252,
+   "side": "buy",
+   "price": 49460.37,
+   "qty": 0.00038,
+   "trade": {
+    "id": 93447185,
+    "price": 49460.17,
     "qty": 0.00038
    },
-   "best_price_just_before": 49838.79,
-   "last_time_best_ms_before": 0.193,
+   "best_price_just_before": 49454.51,
+   "last_time_best_ms_before": 0.049,
    "markouts": [
     {
-     "mine_bp": -0.22370628548558283,
-     "engine_bp": -0.2237
+     "mine_bp": -1.8600750459417035,
+     "engine_bp": -1.8601
     },
     {
-     "mine_bp": -0.6089224900863993,
-     "engine_bp": -0.6089
+     "mine_bp": -1.8600750459417035,
+     "engine_bp": -1.8601
     },
     {
-     "mine_bp": 1.5057539664237245,
-     "engine_bp": 1.5058
+     "mine_bp": -2.3756393249787657,
+     "engine_bp": -2.3756
     }
    ],
    "checks": {
     "trade_at_that_instant": true,
     "trade_big_enough": true,
     "price_was_best_recently": true,
-    "book_age_ms": 0.003,
+    "book_age_ms": 0.024,
     "markouts_agree": true
    },
    "passed": true
   },
   {
    "pair": "BTCUSDT",
-   "t_us": 1798242107097833,
-   "side": "sell",
-   "price": 49901.14,
+   "t_us": 1798215392514648,
+   "side": "buy",
+   "price": 49466.73,
    "qty": 0.00037,
    "trade": {
-    "id": 36172430,
-    "price": 49901.2,
+    "id": 36133349,
+    "price": 49466.71,
     "qty": 0.00037
    },
-   "best_price_just_before": 49901.14,
-   "last_time_best_ms_before": 11.217,
+   "best_price_just_before": 49464.37,
+   "last_time_best_ms_before": 0.015,
    "markouts": [
     {
-     "mine_bp": -0.7284402721049581,
-     "engine_bp": -0.7284
+     "mine_bp": -0.47607755758328907,
+     "engine_bp": -0.4761
     },
     {
-     "mine_bp": -0.7785393279581911,
-     "engine_bp": -0.7785
+     "mine_bp": -1.9012778892007034,
+     "engine_bp": -1.9013
     },
     {
-     "mine_bp": -12.990685182742737,
-     "engine_bp": -12.9907
+     "mine_bp": -1.9497953472978857,
+     "engine_bp": -1.9498
     }
    ],
    "checks": {
     "trade_at_that_instant": true,
     "trade_big_enough": true,
     "price_was_best_recently": true,
-    "book_age_ms": 11.217,
+    "book_age_ms": 0.012,
     "markouts_agree": true
    },
    "passed": true
   },
   {
    "pair": "BTCUSDT",
-   "t_us": 1798247326663171,
+   "t_us": 1798219803518162,
    "side": "sell",
-   "price": 49818.84,
-   "qty": 0.00026,
+   "price": 49431.9,
+   "qty": 0.00027,
    "trade": {
-    "id": 36177298,
-    "price": 49823.39,
-    "qty": 0.01003
+    "id": 36139438,
+    "price": 49431.91,
+    "qty": 0.00037
    },
-   "best_price_just_before": 49823.39,
-   "last_time_best_ms_before": 73.758,
+   "best_price_just_before": 49431.91,
+   "last_time_best_ms_before": 116.107,
    "markouts": [
     {
-     "mine_bp": -0.49579636940586425,
-     "engine_bp": -0.4958
+     "mine_bp": 0.04349418088396026,
+     "engine_bp": 0.0435
     },
     {
-     "mine_bp": -0.4968000057821139,
-     "engine_bp": -0.4968
+     "mine_bp": -0.8486422735115804,
+     "engine_bp": -0.8486
     },
     {
-     "mine_bp": -0.4968000057821139,
-     "engine_bp": -0.4968
+     "mine_bp": 0.16386179774699083,
+     "engine_bp": 0.1639
     }
    ],
    "checks": {
     "trade_at_that_instant": true,
     "trade_big_enough": true,
     "price_was_best_recently": true,
-    "book_age_ms": 9.43,
+    "book_age_ms": 6.786,
     "markouts_agree": true
    },
    "passed": true
   },
   {
    "pair": "BTCUSDT",
-   "t_us": 1798248731499829,
+   "t_us": 1798224498210540,
    "side": "sell",
-   "price": 50047.09,
-   "qty": 3e-05,
+   "price": 49455.16,
+   "qty": 0.00037,
    "trade": {
-    "id": 36178979,
-    "price": 50047.43,
-    "qty": 3e-05
+    "id": 36144070,
+    "price": 49455.22,
+    "qty": 0.00037
    },
-   "best_price_just_before": 50047.43,
-   "last_time_best_ms_before": 89.981,
+   "best_price_just_before": 49463.06,
+   "last_time_best_ms_before": 225.166,
    "markouts": [
     {
-     "mine_bp": -0.7223197192894211,
-     "engine_bp": -0.7223
+     "mine_bp": -0.7046787433304396,
+     "engine_bp": -0.7047
     },
     {
-     "mine_bp": -0.7223197192894211,
-     "engine_bp": -0.7223
+     "mine_bp": -0.7046787433304396,
+     "engine_bp": -0.7047
     },
     {
-     "mine_bp": -0.7223197192894211,
-     "engine_bp": -0.7223
+     "mine_bp": -0.7046787433304396,
+     "engine_bp": -0.7047
     }
    ],
    "checks": {
     "trade_at_that_instant": true,
     "trade_big_enough": true,
     "price_was_best_recently": true,
-    "book_age_ms": 0.015,
+    "book_age_ms": 0.014,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "ETHUSDT",
+   "t_us": 1798230445448888,
+   "side": "buy",
+   "price": 1576.61,
+   "qty": 0.0096,
+   "trade": {
+    "id": 21424798,
+    "price": 1576.6,
+    "qty": 0.0096
+   },
+   "best_price_just_before": 1576.6,
+   "last_time_best_ms_before": 27.409,
+   "markouts": [
+    {
+     "mine_bp": -0.5391314275553816,
+     "engine_bp": -0.5391
+    },
+    {
+     "mine_bp": -0.7294131078707423,
+     "engine_bp": -0.7294
+    },
+    {
+     "mine_bp": -1.33197176219743,
+     "engine_bp": -1.332
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.013,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "XRPUSDT",
+   "t_us": 1798232530100289,
+   "side": "buy",
+   "price": 0.8129,
+   "qty": 2.4,
+   "trade": {
+    "id": 3842514,
+    "price": 0.8128,
+    "qty": 2.4
+   },
+   "best_price_just_before": 0.8128,
+   "last_time_best_ms_before": 0.035,
+   "markouts": [
+    {
+     "mine_bp": 0.6150818058801143,
+     "engine_bp": 0.6151
+    },
+    {
+     "mine_bp": 0.6150818058801143,
+     "engine_bp": 0.6151
+    },
+    {
+     "mine_bp": 0.6150818058801143,
+     "engine_bp": 0.6151
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.027,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSD",
+   "t_us": 1798234267828994,
+   "side": "sell",
+   "price": 49667.82,
+   "qty": 0.00038,
+   "trade": {
+    "id": 93463062,
+    "price": 49669.52,
+    "qty": 0.00038
+   },
+   "best_price_just_before": 49669.52,
+   "last_time_best_ms_before": 69.728,
+   "markouts": [
+    {
+     "mine_bp": -1.2442664083103085,
+     "engine_bp": -1.2443
+    },
+    {
+     "mine_bp": -1.3288282030494885,
+     "engine_bp": -1.3288
+    },
+    {
+     "mine_bp": -3.162007110437799,
+     "engine_bp": -3.162
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 3.958,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSDT",
+   "t_us": 1798236591635094,
+   "side": "sell",
+   "price": 50202.63,
+   "qty": 0.00025,
+   "trade": {
+    "id": 36161522,
+    "price": 50202.92,
+    "qty": 0.00037
+   },
+   "best_price_just_before": 50201.57,
+   "last_time_best_ms_before": 37.711,
+   "markouts": [
+    {
+     "mine_bp": -0.05378204289233425,
+     "engine_bp": -0.0538
+    },
+    {
+     "mine_bp": -1.5855743015852213,
+     "engine_bp": -1.5856
+    },
+    {
+     "mine_bp": -1.4351837742383262,
+     "engine_bp": -1.4352
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 5.145,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSDT",
+   "t_us": 1798250128699806,
+   "side": "sell",
+   "price": 50036.72,
+   "qty": 0.00037,
+   "trade": {
+    "id": 36179873,
+    "price": 50036.76,
+    "qty": 0.00037
+   },
+   "best_price_just_before": 50039.47,
+   "last_time_best_ms_before": 7.595,
+   "markouts": [
+    {
+     "mine_bp": -0.521616924530741,
+     "engine_bp": -0.5216
+    },
+    {
+     "mine_bp": -0.5226161906691651,
+     "engine_bp": -0.5226
+    },
+    {
+     "mine_bp": -1.7277311542411402,
+     "engine_bp": -1.7277
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 3.68,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "XRPUSD",
+   "t_us": 1798250368470555,
+   "side": "sell",
+   "price": 0.8171,
+   "qty": 12.8,
+   "trade": {
+    "id": 2743094,
+    "price": 0.8172,
+    "qty": 12.8
+   },
+   "best_price_just_before": 0.8173,
+   "last_time_best_ms_before": 5.316,
+   "markouts": [
+    {
+     "mine_bp": -3.67152123363073,
+     "engine_bp": -3.6715
+    },
+    {
+     "mine_bp": -3.67152123363073,
+     "engine_bp": -3.6715
+    },
+    {
+     "mine_bp": -3.0596010280256083,
+     "engine_bp": -3.0596
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.004,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "BTCUSD",
+   "t_us": 1798254331025801,
+   "side": "sell",
+   "price": 49564.65,
+   "qty": 0.00038,
+   "trade": {
+    "id": 93491048,
+    "price": 49565.16,
+    "qty": 0.00038
+   },
+   "best_price_just_before": 49572.09,
+   "last_time_best_ms_before": 50.942,
+   "markouts": [
+    {
+     "mine_bp": -0.35206543373202864,
+     "engine_bp": -0.3521
+    },
+    {
+     "mine_bp": -1.2075138228542532,
+     "engine_bp": -1.2075
+    },
+    {
+     "mine_bp": -2.5935823212719553,
+     "engine_bp": -2.5936
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 0.012,
+    "markouts_agree": true
+   },
+   "passed": true
+  },
+  {
+   "pair": "ETHUSD",
+   "t_us": 1798254803133073,
+   "side": "buy",
+   "price": 1568.98,
+   "qty": 0.0067,
+   "trade": {
+    "id": 53485159,
+    "price": 1568.92,
+    "qty": 0.0067
+   },
+   "best_price_just_before": 1568.98,
+   "last_time_best_ms_before": 7.085,
+   "markouts": [
+    {
+     "mine_bp": -1.2109778327324412,
+     "engine_bp": -1.211
+    },
+    {
+     "mine_bp": -2.262616476946922,
+     "engine_bp": -2.2626
+    },
+    {
+     "mine_bp": -2.262616476946922,
+     "engine_bp": -2.2626
+    }
+   ],
+   "checks": {
+    "trade_at_that_instant": true,
+    "trade_big_enough": true,
+    "price_was_best_recently": true,
+    "book_age_ms": 7.085,
     "markouts_agree": true
    },
    "passed": true

@@ -42,3 +42,16 @@ def test_the_grid_and_the_legacy_chunk_file_describe_the_same_sessions() -> None
     legacy = json.loads((ROOT / "docs" / "exploratory.json").read_text())
     headline = grid["chunks"]["plain-strict-100ms-free"]
     assert [c["maker_fills"] for c in legacy["chunks"]] == [c["maker"]["n"] for c in headline]
+
+
+def test_the_sensitivity_run_repeats_the_headline_exactly() -> None:
+    grid = json.loads((ROOT / "docs" / "exploratory-grid.json").read_text())
+    sens = json.loads((ROOT / "docs" / "exploratory-sensitivity.json").read_text())
+    assert sens["chunks"]["plain"] == grid["chunks"]["plain-strict-100ms-free"]
+    assert sens["first_us"] == grid["first_us"] and sens["chunk_messages"] == grid["chunk_messages"]
+
+
+def test_the_order_limit_holds_in_every_stretch_of_the_headline_run() -> None:
+    grid = json.loads((ROOT / "docs" / "exploratory-grid.json").read_text())
+    for chunk in grid["chunks"]["plain-strict-100ms-free"]:
+        assert chunk["orders"] <= 100 * (grid["chunk_us"] // 10_000_000) + 100

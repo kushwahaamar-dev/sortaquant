@@ -614,10 +614,9 @@ def delay_sentence(grid: JsonDict, check: JsonDict) -> str:
         f"on {fills[0]:,}, {fills[1]:,} and {fills[2]:,} fills. 0 ms is left out of the grid on purpose. "
         f"On BTCUSD alone over one session (`scripts/explore.py delay`, {check['hours']:.1f} hours) the plain maker has {zero['fills']:,} fills at 0 ms and "
         f"{hundred['fills']:,} at 100 ms:\n\n{delay_check_table(check)}\n\n"
-        f"Only {100 * zero['through'] / zero['fills']:.0f}% of the fills at 0 ms are by a trade through the order's price, against "
-        f"{100 * hundred['through'] / hundred['fills']:.0f}% at 100 ms. That fits this reading: at 0 ms a cancel takes effect at the time of the book message "
-        "that shows the price move, which the recorder can write a few microseconds before the trade message of the trade the exchange matched first, "
-        "so the order that was really filled is already gone. At 0 ms the simulation loses exactly the fills that are picked off, which no account can do: "
+        f"The fills jump between 0 ms and 1 ms and change little after 10 ms. The likely cause, which I have not traced fill by fill, is the order in which the recorder writes messages: "
+        "at 0 ms a cancel takes effect at the time of the book message that shows the price move, which the recorder can write a few microseconds before the trade message of the trade the exchange matched first, "
+        "so the order that was really filled is already gone. If that is right, at 0 ms the simulation loses exactly the fills that are picked off. No real account has 0 ms: "
         f"the trade messages reach this recorder a median of {lag['median_ms']:.0f} ms after the exchange's own time stamp (at least {lag['min_ms']:.0f} ms, "
         f"{lag['trades']:,} trades at the start of one hour of tape). So a delay of 10 ms is the generous end of the grid."
     )
