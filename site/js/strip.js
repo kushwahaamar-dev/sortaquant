@@ -61,7 +61,8 @@ export function stripNote({ summary, planned, due }) {
   const dropped = Object.entries(summary.sessions_dropped ?? {});
   const droppedCount = dropped.reduce((a, [, n]) => a + n, 0);
   const failed = summary.failures?.length ?? 0;
-  const parts = [`${summary.sessions_counted} of ${planned} sessions are in and count.`];
+  const counted = summary.sessions_counted;
+  const parts = [`${counted} of ${planned} sessions ${counted === 1 ? 'is in and counts' : 'are in and count'}.`];
   if (droppedCount) parts.push(`${droppedCount} ${droppedCount === 1 ? 'was' : 'were'} dropped by the study\u2019s own rules: ${dropped.map(([why, n]) => `${n} for ${why}`).join(', ')}.`);
   if (failed) parts.push(`${failed} ${failed === 1 ? 'session failed' : 'sessions failed'} with a note on GitHub.`);
   const missed = due - summary.sessions - failed;

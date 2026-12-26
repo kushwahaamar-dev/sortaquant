@@ -167,9 +167,10 @@ summary { cursor: pointer; font-weight: 700; padding: 0.5rem 0; }
 .strip-wrap { margin: 1.4rem 0 0.4rem; }
 .strip { list-style: none; margin: 0; padding: 0 0 0 0; display: flex; gap: 0; border: 1px solid var(--strong); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 11.5h12M11.5 0v12' stroke='%23808f90' stroke-opacity='.22' fill='none'/%3E%3C/svg%3E"); overflow-x: auto; }
 .strip .day { flex: 1 1 0; min-width: 2.7rem; display: flex; flex-direction: column; border-right: 1px solid var(--strong); }
+.strip .day.first-of-month { min-width: 3.4rem; }
 .strip .day:last-child { border-right: 0; }
 .strip .day-name { font-size: 0.78rem; color: var(--quiet); text-align: center; padding: 0.3rem 0 0.2rem; border-bottom: 1px solid var(--strong); background: var(--paper); line-height: 1.15; }
-.strip .day-name b { display: block; font-size: 0.95rem; color: var(--ink); font-weight: 700; }
+.strip .day-name b { display: block; white-space: nowrap; font-size: 0.95rem; color: var(--ink); font-weight: 700; }
 .strip .day.first-of-month .day-name b::before { content: attr(data-month) " "; font-weight: 500; font-size: 0.72rem; color: var(--quiet); }
 .strip .slot { appearance: none; border: 0; border-bottom: 1px solid var(--fine); background: transparent; height: 2rem; padding: 0; margin: 0; display: grid; place-items: center; cursor: pointer; color: var(--ink); border-radius: 0; }
 .strip .slot:last-child { border-bottom: 0; }

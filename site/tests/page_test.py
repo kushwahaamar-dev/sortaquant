@@ -274,6 +274,16 @@ def record_strip(browser: Browser) -> None:
         page.evaluate("document.activeElement.dataset.index") == "1",
     )
     shot(page, "t-strip.png", full_page=True)
+    for width in (320, 360, 390, 768, 1280):
+        page.set_viewport_size({"width": width, "height": 844})
+        off = page.evaluate(
+            """() => {
+                const days = [...document.querySelectorAll('#strip .day')].map((day) =>
+                    [...day.querySelectorAll('.slot')].map((s) => Math.round(s.getBoundingClientRect().top)));
+                return days.filter((tops) => tops.some((top, i) => top !== days[0][i])).length;
+            }"""
+        )
+        check(f"strip: marks stand beside their times at {width} px", off == 0, f"{off} days are off")
     ctx.close()
 
 

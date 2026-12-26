@@ -61,10 +61,33 @@ function result(p) {
   return `<td class="num" data-label="Result, cents per 100 dollars" data-field="net"><span class="v">${cents(e.bp)}</span><small class="range">${signed(e.lo, 2)} to ${signed(e.hi, 2)}</small></td>`;
 }
 
-/** The verdict column. A pair with too little data says how little here, and its result cell stays empty. */
+/**
+ * The verdict column. A pair with too little data says how little here, and its result cell stays empty. Until there are
+ * two days to compare, the study's file says "no fills" for every pair, also for the ones that traded.
+ */
 function call(p, unit) {
-  const thin = p.result === 'too thin' ? `<small class="range">traded on ${p.active_units} ${p.active_units === 1 ? unit : `${unit}s`} only</small>` : '';
-  return `<td class="num" data-label="Earns money?" data-field="call">${CALL[p.result]}${thin}</td>`;
+  const verdict = p.result === 'no fills' && p.fills > 0 ? 'too thin' : p.result;
+  const days = p.active_units ? `<small class="range">traded on ${p.active_units} ${p.active_units === 1 ? unit : `${unit}s`} only</small>` : '';
+  return `<td class="num" data-label="Earns money?" data-field="call">${CALL[verdict]}${verdict === 'too thin' ? days : ''}</td>`;
+}
+
+/** What the record holds, as the line above the table. */
+export function recordLine(record) {
+  const { sessions, units, gap_sessions: gaps } = record;
+  const from = dateText(record.first_us);
+  const when = units === 1 ? `on ${from}` : `on ${units} days, from ${from} to ${dateText(record.last_us)}`;
+  const which = sessions === 1 ? 'The price feed had' : `${gaps} of them had`;
+  const feed = gaps
+    ? `${which} ${sessions === 1 ? 'a gap in it' : 'a gap in the price feed'}; the longest silence was ${seconds(record.longest_silence_s)}.`
+    : 'The price feed had no gaps.';
+  return `${sessions} ${sessions === 1 ? 'session' : 'sessions'} ${when}. ${feed}`;
+}
+
+/** The caption of the study's table. */
+export function recordCaption(units) {
+  const what = 'Result is in cents per 100 dollars of the money traded, after fees and after selling off what the robot held';
+  if (units < 2) return `${what}. It takes at least two days of sessions to work one out, so that column is still empty.`;
+  return `${what}, over ${units} days. Intervals are 95% and widened for looking at every pair at once.`;
 }
 
 /** The rows of the table of pairs: every pair of the record, busiest first, with the totals row on top. */
@@ -130,7 +153,7 @@ export function studyPlain(summary) {
 
 /** What is in the record so far, for the line under the answer. */
 export function practiceSub(inCount, planned) {
-  return `That was practice, on one holiday and one Mac. The real test runs four times a day until 15 January 2027, and ${inCount} of ${planned} sessions are in.`;
+  return `That was practice, on one holiday and one Mac. The real test runs four times a day until 15 January 2027, and ${inCount} of ${planned} sessions ${inCount === 1 ? 'is' : 'are'} in.`;
 }
 
 /** Parts of one trade (same side, kind and price, less than a second apart) as one row. */

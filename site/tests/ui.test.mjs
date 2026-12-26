@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PLANNED, markText, schedule, states, stripNote } from '../js/strip.js';
-import { mergeParts, practiceAnswer, practiceSub, studyAnswer, studyPlain } from '../js/ui.js';
+import { mergeParts, practiceAnswer, practiceSub, recordCaption, recordLine, recordRows, studyAnswer, studyPlain } from '../js/ui.js';
 
 const row = (over) => ({ side: 'buy', kind: 'maker', price: '100.00', qty: '0.001', t_us: 5_000_000, ...over });
 
@@ -81,4 +81,36 @@ test('hovering a mark names the time and links the day on GitHub, only for marks
   const start = Date.UTC(2026, 11, 27, 3, 7) * 1000;
   assert.match(markText(start, 'in'), /Sun 27 December, 03:07 UTC: inside the record.*results\/sessions\/2026\/12\/27/);
   assert.doesNotMatch(markText(start, 'ahead'), /href/);
+});
+
+const DAY = 86_400_000_000;
+const record = (over) => ({ sessions: 5, units: 2, first_us: Date.UTC(2026, 11, 26, 15) * 1000, last_us: Date.UTC(2026, 11, 26, 16) * 1000 + DAY, gap_sessions: 2, longest_silence_s: 3.2, ...over });
+
+test('the line above the table reads as a sentence from the first session on', () => {
+  const first = { sessions: 1, units: 1, last_us: Date.UTC(2026, 11, 26, 16) * 1000 };
+  assert.equal(recordLine(record({ ...first, gap_sessions: 1, longest_silence_s: 0.58 })), '1 session on 26 December 2026. The price feed had a gap in it; the longest silence was 0.6 s.');
+  assert.equal(recordLine(record({ ...first, gap_sessions: 0, longest_silence_s: 0 })), '1 session on 26 December 2026. The price feed had no gaps.');
+  assert.match(recordLine(record({ ...first, sessions: 4 })), /^4 sessions on 26 December 2026\. 2 of them had a gap/);
+  assert.match(recordLine(record()), /^5 sessions on 2 days, from 26 December 2026 to 27 December 2026\. 2 of them had a gap/);
+});
+
+test('one session is, more are', () => {
+  const summary = (n) => ({ sessions: n, sessions_counted: n });
+  assert.equal(stripNote({ summary: summary(1), planned: 80, due: 1 }), '1 of 80 sessions is in and counts.');
+  assert.equal(stripNote({ summary: summary(2), planned: 80, due: 2 }), '2 of 80 sessions are in and count.');
+  assert.match(practiceSub(1, PLANNED), /1 of 80 sessions is in\.$/);
+});
+
+test('a pair that traded never says it had no trades, only that it is too early', () => {
+  const pair = (over) => ({ symbol: 'BTCUSD', fills: 627, bursts: 371, wait_s: 4.3, mo1_bp: -1.1, estimate: null, result: 'no fills', active_units: null, ...over });
+  const rows = (p) => recordRows({ all: { fills: 1, bursts: 1, estimate: null, result: 'cant_tell' }, pairs: [p] }, { BTCUSD: 'BTC/USD' }).split('data-pair').at(-1);
+  assert.match(rows(pair({})), /Too few days to test/);
+  assert.doesNotMatch(rows(pair({})), /No trades/);
+  assert.match(rows(pair({ fills: 0, bursts: 0 })), /No trades/);
+});
+
+test('the caption says why the result column is empty on the first day', () => {
+  assert.match(recordCaption(1), /at least two days/);
+  assert.doesNotMatch(recordCaption(1), /1 days/);
+  assert.match(recordCaption(2), /over 2 days\. Intervals are 95%/);
 });

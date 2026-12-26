@@ -3,7 +3,7 @@ import { Feed, nowUs } from './live.js';
 import { fanFill, loadExample, loadExploratory, loadResults, waitFor } from './record.js';
 import { Robot, gapLine, isBuilt, loadEngine, messageLine } from './robot.js';
 import { PLANNED, markText, schedule, states, stripHtml, stripNote } from './strip.js';
-import { ago, cents, dateText, decimalsOf, dollars, mergeParts, plain, practiceAnswer, practiceSub, price, recordRows, seconds, signed, studyAnswer, studyPlain } from './ui.js';
+import { ago, cents, dateText, decimalsOf, dollars, mergeParts, plain, practiceAnswer, practiceSub, price, recordCaption, recordLine, recordRows, seconds, signed, studyAnswer, studyPlain } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -613,11 +613,10 @@ function renderRecordSection(result) {
   const real = record?.kind === 'results';
   const exploratory = record?.kind === 'exploratory';
   const unit = real ? 'day' : 'stretch';
-  const unitPlural = real ? 'days' : 'stretches';
   if (result.state === 'loading') {
     status.textContent = 'Reading the results branch.';
   } else if (result.state === 'ok') {
-    status.textContent = `${record.sessions} sessions on ${record.units} ${record.units === 1 ? 'day' : 'days'}, from ${dateText(record.first_us)} to ${dateText(record.last_us)}. ${record.gap_sessions} of them had a gap in the price feed; the longest silence was ${seconds(record.longest_silence_s)}.`;
+    status.textContent = recordLine(record);
   } else {
     const why = result.state === 'missing' ? 'The study has started and its first session is not in yet.' : 'GitHub could not be reached to read the results.';
     const what = exploratory
@@ -626,7 +625,7 @@ function renderRecordSection(result) {
     status.textContent = `${why} The table below is ${what}. It is not part of the study.`;
   }
   $('record-caption').textContent = real
-    ? `Result is in cents per 100 dollars of the money traded, after fees and after selling off what the robot held, over ${record.units} ${unitPlural}. Intervals are 95% and widened for looking at every pair at once.`
+    ? recordCaption(record.units)
     : exploratory
       ? `Practice, not the study. Cents per 100 dollars of the money traded, per pair, over ${record.units} stretches of ten minutes, with the same interval and the same words as the study. Stretches from one holiday share one market, so the intervals are too narrow.`
       : '';
