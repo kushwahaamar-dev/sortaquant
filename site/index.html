@@ -8,10 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 16h24M4 16l24-9M4 16l24-3M4 16l24 3M4 16l24 10' stroke='%23257de0' fill='none' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
-<script>
-  // Set the theme before the page paints, so there is no flash.
-  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
+<script src="js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#fan-figure">Skip to the chart</a>
@@ -114,7 +111,7 @@
 
 <section id="record" class="record" aria-labelledby="h-record">
   <h2 id="h-record">The record</h2>
-  <p class="plain">The live robot above is for looking at. The record is for judging. Once the code is final it will be tagged <code>study-1</code>, and a scheduled job on GitHub will run exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of results to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so a change to the results afterwards would show up as a mismatch with them. The job stops by itself on 15 January 2027, the day the fees change. Until it has run, the table below shows the exploratory record instead.</p>
+  <p class="plain">The live robot above is for looking at. The record is for judging. The code was frozen on 26 December 2026 under the tag <code>study-1</code>, and a scheduled job on GitHub runs exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of results to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so a change to the results afterwards would show up as a mismatch with them. The job stops by itself on 15 January 2027, the day the fees change. Until its first sessions are in, the table below shows the exploratory record instead.</p>
   <p id="record-status" class="status block" role="status"></p>
   <div id="verdict" class="verdict"></div>
   <div class="scroll" id="table-wrap">
@@ -144,7 +141,7 @@
         <li><strong>Paper fills do not move the market.</strong> A real order would be seen by others and change what they do.</li>
         <li><strong>The place in the queue is a guess.</strong> The exchange does not publish it. The page shows the range between the best and the strictest assumption.</li>
         <li><strong>One exchange.</strong> Binance.US is not the whole market, and its prices can differ from other places for a moment.</li>
-        <li><strong>Holidays.</strong> The exploratory record is one public holiday, and the study begins in the last days of December or early January. Both may be thinner than usual.</li>
+        <li><strong>Holidays.</strong> The exploratory record is one public holiday, and the study runs from 26 December to 15 January. Trading may be thinner than usual in both.</li>
         <li><strong>Your own connection.</strong> The messages reach you a little late, and by a different delay than they reach the study&rsquo;s computer. Your numbers will differ from the record.</li>
         <li><strong>Fees change.</strong> Until 15 January 2027 makers pay nothing on Binance.US. After that Bitcoin pairs cost 1.5 basis points to make and 2.5 to take, the major coins 25 and 40, and other pairs 50 and 90. Stablecoin pairs stay free. The January switch above uses these.</li>
       </ul>

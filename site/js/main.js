@@ -494,7 +494,7 @@ function renderRecordSection(result) {
   } else if (result.state === 'ok') {
     status.textContent = `${record.sessions} sessions on ${record.units} ${record.units === 1 ? 'day' : 'days'}, from ${dateText(record.first_us)} to ${dateText(record.last_us)}. ${record.gap_sessions} of them had a gap in the price feed; the longest silence was ${seconds(record.longest_silence_s)}.`;
   } else {
-    const why = result.state === 'missing' ? 'The study has not recorded anything yet (there is no results branch).' : 'GitHub could not be reached to read the results.';
+    const why = result.state === 'missing' ? 'The study has started and its first session is not in yet.' : 'GitHub could not be reached to read the results.';
     const what = exploratory
       ? `the exploratory record: the same robot on ${record.sessions} stretches of ten minutes of the tape recorded from ${dateText(record.first_us)}, over a public holiday, while the study was being built`
       : 'not available either';
