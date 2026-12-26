@@ -79,3 +79,19 @@ def test_a_pair_is_not_called_no_when_the_touch_rule_does_not_agree(tmp_path: Pa
     rows = pair_table(Days(days), "plain-strict-free", "plain-touch-free")
     assert rows[0]["result"] == "cant_tell"
     assert pair_table(Days(days), "plain-strict-free")[0]["result"] == "no"
+
+
+def test_the_summary_also_shows_the_pooled_result_without_the_bitcoin_and_ethereum_pairs() -> None:
+    from sortaquant.study import summarize
+
+    runs = [
+        make_run(
+            START_US + d * DAY_US,
+            {"BTCUSD": -0.02, "XRPUSD": 0.04 * (1 + 0.1 * (d % 3))},
+            {"BTCUSD": 100.0, "XRPUSD": 100.0},
+        )
+        for d in range(12)
+    ]
+    summary = summarize(runs)
+    assert abs(summary["pooled"]["bp"] - 1.2) < 0.01  # (-2 bp and +4.4 bp on equal traded value)
+    assert abs(summary["pooled_without_btc_eth"]["bp"] - 4.4) < 0.01

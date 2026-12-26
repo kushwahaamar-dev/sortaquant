@@ -1,0 +1,27 @@
+{
+ "config": "plain-strict-100ms-free",
+ "pairs_with_fills": 36,
+ "fills": 44718,
+ "btc_fill_share": 0.6972807370633749,
+ "top3_fill_share": 0.7931258106355382,
+ "top3": [
+  "BTCUSDT",
+  "BTCUSD",
+  "ETHUSDT"
+ ],
+ "pooled_bp": -2.4681934656003346,
+ "pooled_without_btc_bp": -3.4292565929856664,
+ "pooled_without_btc_eth_bp": -4.3262204548535745,
+ "share_of_fills": {
+  "BTCUSDT": 0.366,
+  "BTCUSD": 0.3295,
+  "ETHUSDT": 0.0977,
+  "XRPUSDT": 0.0422,
+  "ETHUSD": 0.035,
+  "ZECUSDT": 0.0309,
+  "SOLUSDT": 0.0229,
+  "XRPUSD": 0.0205,
+  "PUMPUSDT": 0.0169,
+  "SOLUSD": 0.0101
+ }
+}

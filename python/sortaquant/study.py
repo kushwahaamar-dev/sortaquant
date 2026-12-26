@@ -73,9 +73,11 @@ class Days:
                 self.kept.append(run)
         self.days: list[Day] = sorted({day_of(run) for run in self.kept})
 
-    def series(self, name: str, pair: str | None = None) -> tuple[Floats, Floats] | None:
-        """(net, traded) for each day, for one pair or all pairs added together. None if this configuration
-        never ran."""
+    def series(
+        self, name: str, pair: str | None = None, skip: tuple[str, ...] = ()
+    ) -> tuple[Floats, Floats] | None:
+        """(net, traded) for each day, for one pair or all pairs added together, leaving out pairs whose
+        symbol starts with one of `skip`. None if this configuration never ran."""
         net: dict[Day, float] = defaultdict(float)
         traded: dict[Day, float] = defaultdict(float)
         seen = False
@@ -86,10 +88,10 @@ class Days:
             seen = True
             day = day_of(run)
             for row in found["pairs"]:
-                if pair in (None, row["symbol"]):
+                if pair in (None, row["symbol"]) and not row["symbol"].startswith(skip):
                     net[day] += float(row["net_quote"])
             for symbol, fills in found["summary"]["fills"].items():
-                if pair in (None, symbol):
+                if pair in (None, symbol) and not symbol.startswith(skip):
                     traded[day] += fills["maker"]["notional"]
         if not seen:
             return None
@@ -115,8 +117,8 @@ def _round(estimate: Estimate) -> JsonDict:
     }
 
 
-def pooled(days: Days, name: str, level: float = rule.LEVEL) -> Estimate | None:
-    series = days.series(name)
+def pooled(days: Days, name: str, level: float = rule.LEVEL, skip: tuple[str, ...] = ()) -> Estimate | None:
+    series = days.series(name, skip=skip)
     if series is None or len(days.days) < 2 or series[1].sum() <= 0:
         return None
     return ratio_estimate(*series, level=level, method=rule.METHOD)
@@ -272,6 +274,7 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
     days = Days(runs, code_hash)
     head = pooled(days, rule.HEADLINE)
     generous = pooled(days, rule.GENEROUS)
+    mostly_btc = pooled(days, rule.HEADLINE, skip=rule.BIG_TWO)
     jan = pooled(days, rule.JANUARY)
     jan_generous = pooled(days, rule.JANUARY_GENEROUS)
     n = len(days.days)
@@ -293,6 +296,7 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
         "verdict": classify(head, n, generous),
         "verdict_text": verdict_text(head, days, generous),
         "generous": _round(generous) if generous else None,
+        "pooled_without_btc_eth": _round(mostly_btc) if mostly_btc else None,
         "days_needed": days_needed(head) if head else None,
         "january": _round(jan) if jan else None,
         "january_verdict": classify(jan, n, jan_generous),
@@ -324,6 +328,12 @@ def render(summary: JsonDict, interim: bool = False) -> str:
     ]
     if summary["generous"]:
         lines += ["", f"with the generous (touch) queue rule: {_interval(summary['generous'])} basis points"]
+    if summary["pooled_without_btc_eth"]:
+        lines += [
+            "",
+            "all pairs except the Bitcoin and Ethereum pairs: "
+            f"{_interval(summary['pooled_without_btc_eth'])} basis points",
+        ]
     if summary["january"]:
         lines += [
             "",

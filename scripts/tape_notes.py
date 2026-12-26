@@ -139,6 +139,9 @@ def pairs_with_leader() -> list[tuple[str, str]]:
     return [(i["symbol"].lower(), i["leader"].lower()) for i in instruments if i["leader"]]
 
 
+FACTS: dict[str, float] = {}
+"""The few numbers other documents quote, written to docs/tape-notes.json."""
+
 FOCUS = ["btcusdt", "btcusd", "ethusdt", "ethusd", "solusd", "xrpusd", "adausd"]
 
 
@@ -164,6 +167,8 @@ def section_delay(tape: Tape) -> str:
         p = np.percentile(delay, [5, 50, 95])
         rows.append([label, f"{len(delay):,}", f"{p[0]:.0f}", f"{p[1]:.0f}", f"{p[2]:.0f}"])
         medians.append(float(p[1]))
+        FACTS[f"delay_median_ms_{venue}"] = float(p[1])
+        FACTS[f"delay_p95_ms_{venue}"] = float(p[2])
     text = table(["venue", "trades", "5 %", "median", "95 %"], rows)
     return (
         "Receive time minus the exchange's own trade time, in milliseconds. This mixes the network, the exchange's "
@@ -218,6 +223,7 @@ def section_follow(tape: Tape) -> str:
     leaders = dict(pairs_with_leader())
     rows = []
     tails: list[float] = []
+    medians: list[float] = []
     for symbol, move_bp in (
         ("btcusdt", 1.0),
         ("btcusd", 1.0),
@@ -236,6 +242,9 @@ def section_follow(tape: Tape) -> str:
             + [f"{x:.0f}" for x in p]
         )
         tails.append(float(p[3]))
+        medians.append(float(p[1]))
+    FACTS["follow_median_ms_max"] = max(medians)
+    FACTS["follow_p90_ms_min"], FACTS["follow_p90_ms_max"] = min(tails), max(tails)
     text = table(
         ["pair", "leader move", "events", "followed within 2 s", "25 %", "median", "75 %", "90 %"],
         rows,
@@ -486,6 +495,7 @@ def main() -> None:
     note = build(load(args.tape))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(note)
+    (args.out.parent / "tape-notes.json").write_text(json.dumps(FACTS, indent=1) + "\n")
     print(f"wrote {args.out}")
 
 

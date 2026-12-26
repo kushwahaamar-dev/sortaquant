@@ -15,6 +15,9 @@ the fee change leave too little margin over MIN_DAYS once a few sessions are dro
 
 HEADLINE = "plain-strict-free"
 GENEROUS = "plain-touch-free"
+BIG_TWO = ("BTC", "ETH")
+"""Pairs whose symbol starts with these make most of the fills. The summary also shows the pooled result
+without them."""
 JANUARY = "plain-strict-jan"
 JANUARY_GENEROUS = "plain-touch-jan"
 LEVEL = 0.95
@@ -59,9 +62,15 @@ WORDING = {
         "(95% interval {lo:+.2f} to {hi:+.2f}), and that interval {why}. {more}{scope}"
     ),
 }
+_TIMES = ", ".join(f"{h:02d}:07" for h in SESSION_HOURS_UTC[:-1]) + f" and {SESSION_HOURS_UTC[-1]:02d}:07"
+_SHARE = round(100 * len(SESSION_HOURS_UTC) * SESSION_MINUTES / (24 * 60))
 SCOPE = (
-    "This is paper money on Binance.US from {first} to {last}, with the strict queue rule, "
-    "a 100 millisecond delay, orders of 50 dollars, and making free of fees."
+    "This is paper money on Binance.US from {first} to {last}, in "
+    f"{len(SESSION_HOURS_UTC)} sessions of {SESSION_MINUTES} minutes a day (at {_TIMES} UTC, about {_SHARE}% "
+    "of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow "
+    "maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are "
+    "already late when they arrive (about 80 milliseconds on the tape recorded on one Mac; the runner's "
+    "delay is not measured), so it says nothing about a fast maker."
 )
 
 
