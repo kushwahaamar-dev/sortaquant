@@ -10,14 +10,20 @@ offset is the pair's own mid over the leader's mid, averaged with a time constan
 points for dollar pairs and near zero for USDT pairs, because USDT trades slightly under a dollar (see
 docs/what-the-tape-says.md).
 
-Plain would join the best bid and best ask. The leader strategy moves a bid down to the highest price at or below
-`fair * (1 - edge)`, and an ask up to the lowest price at or above `fair * (1 + edge)`, whenever the best price is on
-the wrong side of that. A quote that moves loses its place in the queue, which is the cost. When there is no leader
+Plain would join the best bid and best ask. The leader strategy leaves that quote alone unless the leader has moved
+past it. A bid is passed when fair value is below it by more than the edge, and then it moves down to the highest
+price at or below `fair * (1 + edge)`. An ask is passed when fair value is above it by more than the edge, and moves
+up to the lowest price at or above `fair * (1 - edge)`. A quote the leader has not passed stays at the touch. A quote
+that moves loses its place in the queue, which is the cost. When there is no leader
 price, or it is more than a second old, it quotes like plain. The reason shown to people is
 `LeaderMovedPast` while it is holding a moved quote.
 
 The edge is `leader_edge_bp` in the configuration. It is left out of the session file when it has its default of
-2 bp. The default was picked on the fitting hours from four values, which docs/brain-sweep.md lists in full.
+0 bp, which means "moved as soon as fair value passes the quote". An earlier version quoted at least `edge` away from
+fair value at all times, with a default of 2 bp picked from four values on the fitting hours (docs/brain-sweep.md); that
+made it a quoter 2 bp wide with far fewer fills, not a strategy that pulls a passed quote, and it is gone. The new
+default was fixed before the rerun, and the tolerances 0.5, 1 and 2 bp are only a sensitivity check in
+docs/EXPLORATORY.md.
 
 ## brain
 
@@ -62,7 +68,8 @@ Each change below was made by hand, the named test run, and the change undone. O
 
 | change | caught by |
 | --- | --- |
-| leader: bids no longer moved below fair value | `plain_gets_picked_off_and_the_leader_strategy_does_not`, `a_wider_edge_pushes_the_quote_further_from_fair_value` |
+| leader: sign of the bid rule flipped | `a_leader_that_has_not_moved_leaves_both_quotes_where_plain_puts_them`, `the_edge_is_how_far_the_leader_may_go_past_a_quote_before_it_moves` |
+| leader: sign of the ask rule flipped | `a_leader_that_has_not_moved_leaves_both_quotes_where_plain_puts_them` |
 | sampler: a second closes with the book of the event after it | `a_second_closes_with_the_book_from_before_the_edge` |
 | sampler: sign of trade flow flipped | `flow_is_zero_for_balanced_trades_and_large_for_one_sided_ones` |
 | gate: alarm hold inverted | `it_warms_up_then_quotes_then_stays_out_after_a_jump` |

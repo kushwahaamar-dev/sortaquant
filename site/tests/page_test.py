@@ -174,7 +174,9 @@ def numbers_match(browser: Browser) -> None:
     thin = [m for m in bad if ".net: page 'toothintotest" in m]
     bad = [m for m in bad if m not in thin]
     check("table numbers equal the result files", not bad and len(want) == 4, "; ".join(bad))
-    check("pairs filled on fewer days than the rule needs are marked too thin", len(thin) == 3, "; ".join(thin))
+    check(
+        "pairs filled on fewer days than the rule needs are marked too thin", len(thin) == 3, "; ".join(thin)
+    )
     check("header says per day for real results", page.text_content("#result-head") == "Result per day")
     shot(page, "t-record.png", full_page=True)
     ctx.close()
@@ -354,8 +356,14 @@ def sizes_and_themes(browser: Browser) -> None:
             width = page.evaluate("document.documentElement.scrollWidth")
             check(f"{w}px {scheme}: no sideways scrolling", width <= w, f"scrollWidth {width}")
             if w == 360:
-                caption = page.evaluate("document.querySelector('#record-caption').getBoundingClientRect().width")
-                check(f"{w}px {scheme}: the table caption uses the full width", caption > 0.8 * w, f"{caption}px")
+                caption = page.evaluate(
+                    "document.querySelector('#record-caption').getBoundingClientRect().width"
+                )
+                check(
+                    f"{w}px {scheme}: the table caption uses the full width",
+                    caption > 0.8 * w,
+                    f"{caption}px",
+                )
             shot(page, f"t-{w}-{scheme}.png")
             ctx.close()
 

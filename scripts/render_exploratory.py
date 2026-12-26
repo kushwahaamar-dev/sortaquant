@@ -679,7 +679,8 @@ def stale_bullet(grid: JsonDict, gaps: JsonDict, before: JsonDict) -> str:
         f"come for two seconds. Over all {len(grid['chunk_messages'])} stretches {100 * now:.2f}% of pair time is stale. "
         f"On the first {before['chunks']} stretches the plain maker had {old['maker_fills']:,} fills and {old['bp']:+.3f} bp before the "
         f"change (`docs/before-stale-fix.json`) and has {fills_first:,} fills and {bp_first:+.3f} bp after it, so the headline "
-        "number hardly moved. What it would have changed is which sessions the study keeps."
+        "number hardly moved. The drop in fills is not the stale rule: the account's order limit, added after that file was made, throttles the robot now. "
+        "What the stale rule would have changed is which sessions the study keeps."
     )
 
 

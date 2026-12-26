@@ -1,5 +1,7 @@
 # Leader edge, picked on the fitting hours
 
+This is a record of an earlier rule. There the edge was how far from fair value a quote had to sit at all times, so a larger edge meant fewer fills. The leader now moves a quote only when fair value has passed it, with a default edge of 0, and nothing here was used to choose that. See `docs/leader-and-brain.md`.
+
 Four edges were tried and the one with the highest net was kept. Fitting hours 10:30 to 11:30 UTC, strict queue rule, free fee season, all 36 pairs, money summed across quote currencies. The brain's gate is not switched on yet in this run.
 
 | strategy | net (quote units) | maker fills | unwind rows | share of time quoting | 1 s markout (bp) |

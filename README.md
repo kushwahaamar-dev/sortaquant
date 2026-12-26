@@ -25,8 +25,8 @@ Saves both public streams as gzip files, one per venue and hour. No keys, no ord
 ```
 $ sortaquant record --out tape --minutes 0.5 && find tape -name '*.gz' | sort
 recording to tape (Ctrl-C to stop)
-tape/binance_com/20261226/03-1798256994.jsonl.gz
-tape/binance_us/20261226/03-1798256994.jsonl.gz
+tape/binance_com/20261226/06-1798264934.jsonl.gz
+tape/binance_us/20261226/06-1798264934.jsonl.gz
 ```
 
 ### replay
@@ -36,8 +36,8 @@ Runs recorded files through one configuration and writes a session file.
 ```
 $ sortaquant replay --us 'tape/binance_us/*/*.gz' --com 'tape/binance_com/*/*.gz' --code-hash HASH --out replay.json
 wrote replay.json
-36 pairs over 0.5 minutes: 28 maker fills, 1 unwind fills
-net -0.13 in quote money after fees and unwinding, -2.88 basis points of 442 traded
+36 pairs over 0.5 minutes: 10 maker fills, 0 unwind fills
+net -0.02 in quote money after fees and unwinding, -1.31 basis points of 141 traded
 ```
 
 ### live
@@ -46,18 +46,18 @@ Reads both streams, runs every configuration the engine can build on paper at on
 
 ```
 $ sortaquant live --minutes 10 --code-hash HASH --out results/run.json
-  1.0 min  frames us=13753 com=23959
-  2.0 min  frames us=22845 com=42246
-  3.0 min  frames us=36388 com=68738
-  4.0 min  frames us=44737 com=84946
-  5.0 min  frames us=63471 com=122072
-  6.0 min  frames us=131233 com=235407
-  7.0 min  frames us=179974 com=312522
-  8.0 min  frames us=213576 com=373402
-  9.0 min  frames us=237287 com=417091
- 10.0 min  frames us=266387 com=472749
-wrote results/run.json
-configurations run 30, skipped 0, frames {'us': 266387, 'com': 472749}
+  1.0 min  frames us=7383 com=13786
+  2.0 min  frames us=13987 com=26592
+  3.0 min  frames us=19553 com=35727
+  4.0 min  frames us=25068 com=45441
+  5.0 min  frames us=29872 com=52501
+  6.0 min  frames us=37385 com=67814
+  7.0 min  frames us=42729 com=79168
+  8.0 min  frames us=50757 com=94546
+  9.0 min  frames us=56849 com=105470
+ 10.0 min  frames us=63636 com=116302
+wrote results/run.json (0.7 MB)
+configurations run 30, skipped 0, frames {'us': 63636, 'com': 116302}
 replay from the saved frames gave the same session files
 ```
 
