@@ -50,61 +50,87 @@ export function interval(m, digits, unit) {
 export const dateText = (us) =>
   new Date(us / 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-const CALL = { yes: 'Yes', no: 'No', cant_tell: 'Can\u2019t tell', 'too thin': 'Too few days to test', 'no fills': 'No fills' };
+const CALL = { yes: 'Yes', no: 'No', cant_tell: 'Can\u2019t tell', 'too thin': 'Too few days to test', 'no fills': 'No trades' };
 
-function result(p, unit) {
+/** A figure in cents per 100 dollars. One basis point is exactly that, so the files' numbers are used as they are. */
+export const cents = (value, digits = 2) => `${signed(value, digits)} \u00A2`;
+
+function result(p) {
   const e = p.estimate;
-  if (!e) return `<td class="num" data-label="Result" data-field="net"><span class="range">${p.result === 'too thin' ? `filled on ${p.active_units} ${p.active_units === 1 ? unit : unit + 's'} only` : 'no fills'}</span></td>`;
-  return `<td class="num" data-label="Result, basis points of the money traded" data-field="net"><span class="v">${signed(e.bp, 2)} bp</span><small class="range">${signed(e.lo, 2)} to ${signed(e.hi, 2)}</small></td>`;
+  if (!e) return '<td class="num" data-label="Result" data-field="net">\u2013</td>';
+  return `<td class="num" data-label="Result, cents per 100 dollars" data-field="net"><span class="v">${cents(e.bp)}</span><small class="range">${signed(e.lo, 2)} to ${signed(e.hi, 2)}</small></td>`;
+}
+
+/** The verdict column. A pair with too little data says how little here, and its result cell stays empty. */
+function call(p, unit) {
+  const thin = p.result === 'too thin' ? `<small class="range">traded on ${p.active_units} ${p.active_units === 1 ? unit : `${unit}s`} only</small>` : '';
+  return `<td class="num" data-label="Earns money?" data-field="call">${CALL[p.result]}${thin}</td>`;
 }
 
 /** The rows of the table of pairs: every pair of the record, busiest first, with the totals row on top. */
 export function recordRows(record, labels, limit = Infinity, unit = 'day') {
   const rows = [];
   const all = record.all;
-  const total = all.estimate ? result({ estimate: all.estimate }, unit) : '<td class="num" data-label="Result" data-field="net">\u2013</td>';
+  const total = all.estimate ? result({ estimate: all.estimate }) : '<td class="num" data-label="Result" data-field="net">\u2013</td>';
   rows.push(`<tr class="all"><th scope="row">All pairs together</th>
-    <td class="num" data-label="Fills" data-field="fills">${plain(all.fills, 0)}<small class="range">${plain(all.bursts, 0)} bursts</small></td>
-    <td class="num" data-label="Typical time between bursts">\u2013</td>
-    <td class="num" data-label="Price 1 s after a fill">\u2013</td>
+    <td class="num" data-label="Trades" data-field="fills">${plain(all.fills, 0)}<small class="range">${plain(all.bursts, 0)} bursts</small></td>
+    <td class="num" data-label="Time between bursts">\u2013</td>
+    <td class="num" data-label="Price 1 s after a trade">\u2013</td>
     ${total}
-    <td class="num" data-label="Does it earn money?" data-field="call">${CALL[all.result]}</td></tr>`);
+    ${call(all, unit)}</tr>`);
   const sorted = [...record.pairs].sort((a, b) => b.fills - a.fills);
   for (const p of sorted.slice(0, limit)) {
-    const price1 = p.mo1_bp === null ? '\u2013' : `${signed(p.mo1_bp, 1)} bp`;
+    const price1 = p.mo1_bp === null ? '\u2013' : cents(p.mo1_bp, 1);
     rows.push(`<tr data-pair="${p.symbol}"><th scope="row">${labels[p.symbol] ?? p.symbol}</th>
-      <td class="num" data-label="Fills" data-field="fills">${plain(p.fills, 0)}<small class="range">${plain(p.bursts, 0)} bursts</small></td>
-      <td class="num" data-label="Typical time between bursts" data-field="wait">${seconds(p.wait_s)}</td>
-      <td class="num" data-label="Price 1 s after a fill" data-field="mo1">${price1}</td>
-      ${result(p, unit)}
-      <td class="num" data-label="Does it earn money?" data-field="call">${CALL[p.result]}</td></tr>`);
+      <td class="num" data-label="Trades" data-field="fills">${plain(p.fills, 0)}<small class="range">${plain(p.bursts, 0)} bursts</small></td>
+      <td class="num" data-label="Time between bursts" data-field="wait">${seconds(p.wait_s)}</td>
+      <td class="num" data-label="Price 1 s after a trade" data-field="mo1">${price1}</td>
+      ${result(p)}
+      ${call(p, unit)}</tr>`);
   }
   return rows.join('\n');
 }
 
-/**
- * One plain sentence on what the record says, for the top of the page. It repeats the record's own estimate
- * and names the record it comes from.
- */
-export function answerText(record) {
-  if (!record) return '';
-  const all = record.all;
-  if (!all.estimate) return 'There is no estimate yet.';
-  const { bp, lo, hi } = all.estimate;
-  const verdict = hi < 0 ? 'lost money' : lo > 0 ? 'made money' : 'neither clearly made nor lost money';
-  const range = `${signed(lo, 2)} to ${signed(hi, 2)}`;
-  if (record.kind === 'results') {
-    return `The study so far: over ${record.units} ${record.units === 1 ? 'day' : 'days'} the plain robot ${verdict}, ${signed(bp, 2)} basis points of the money it traded (95 % interval ${range}). Interim; the verdict comes on 15 January 2027.`;
-  }
-  const hours = plain(record.sessions / 6, 1);
-  return `Before the study began, on ${hours} hours of a holiday, a plain robot ${verdict}: ${signed(bp, 2)} basis points of the money it traded (95 % interval ${range}). Exploratory, not the study\u2019s verdict.`;
+const centsWord = (n) => {
+  const x = Math.abs(n);
+  const text = plain(x, x < 1 ? 2 : 1);
+  return `${text} ${Number(text) === 1 ? 'cent' : 'cents'}`;
+};
+
+const verdictWord = (e) => (e.hi < 0 ? 'no' : e.lo > 0 ? 'yes' : 'can\u2019t tell');
+
+/** The practice record's answer: what the exploratory record says, in plain words, from its own estimate. */
+export function practiceAnswer(record) {
+  const e = record?.all?.estimate;
+  if (!record || !e) return null;
+  const hours = plain((record.sessions * 10) / 60, 1);
+  const what = e.hi < 0 ? `the robot lost ${centsWord(e.bp)}` : e.lo > 0 ? `the robot made ${centsWord(e.bp)}` : `the robot made ${e.bp < 0 ? 'minus ' : ''}${centsWord(e.bp)}, which is too close to zero to call`;
+  const lead = { no: 'So far, no.', yes: 'So far, yes.', 'can\u2019t tell': 'So far, it is too close to call.' }[verdictWord(e)];
+  return { lead, rest: `In ${hours} recorded hours ${what} on every 100 dollars it traded.` };
 }
 
-/** The study's own sentence, as the results branch has it so far, or a note that there is nothing yet. */
-export function verdictHtml(record, summary) {
-  if (!record || !summary) return '<p><strong>No verdict yet.</strong> The study has not produced any sessions.</p>';
-  const counted = `${summary.sessions_counted} of ${summary.sessions} sessions count, on ${summary.days} days.`;
-  return `<p><strong>No verdict yet.</strong> The study prints its verdict on 15 January 2027. This is the same sentence computed on what exists so far, and it will change. ${counted}</p><p class="interim">${summary.verdict_text}</p>`;
+/**
+ * The study's answer once it has two days: a plain lead from its verdict word, the pooled estimate in plain words,
+ * and the study's own sentence, untouched. Null before that.
+ */
+export function studyAnswer(summary) {
+  if (!summary || !summary.days || summary.days < 2 || !summary.verdict_text) return null;
+  const lead = { no: 'So far, no.', yes: 'So far, yes.' }[summary.verdict] ?? 'So far, can\u2019t tell.';
+  return { lead, plain: studyPlain(summary), sentence: summary.verdict_text };
+}
+
+/** The pooled estimate in plain words, in cents per 100 dollars. */
+export function studyPlain(summary) {
+  const p = summary?.pooled;
+  if (!p) return '';
+  const side = (v) => `${v < 0 ? 'losing' : 'making'} ${centsWord(v)}`;
+  const word = p.bp < 0 ? 'lost' : 'made';
+  return `On every 100 dollars it traded, the robot ${word} ${centsWord(p.bp)} on average. The range runs from ${side(p.lo)} to ${side(p.hi)}.`;
+}
+
+/** What is in the record so far, for the line under the answer. */
+export function practiceSub(inCount, planned) {
+  return `That was practice, on one holiday and one Mac. The real test runs four times a day until 15 January 2027, and ${inCount} of ${planned} sessions are in.`;
 }
 
 /** Parts of one trade (same side, kind and price, less than a second apart) as one row. */

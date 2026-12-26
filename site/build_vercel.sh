@@ -17,4 +17,4 @@ PATH="$tools:$PATH" sh scripts/build_site.sh
 
 rm -rf dist
 mkdir dist
-cp -R site/index.html site/css site/js site/pkg site/data site/example dist/
+cp -R site/index.html site/css site/fonts site/js site/pkg site/data site/example dist/

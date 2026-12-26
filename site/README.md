@@ -1,6 +1,6 @@
 # The page
 
-Plain files: `index.html`, `css/`, `js/`, plus `pkg/` and `data/` which `scripts/build_site.sh` makes (the engine as
+Plain files: `index.html`, `css/`, `fonts/` (Libre Franklin, SIL OFL, a subset of the variable font; the licence is beside it), `js/`, plus `pkg/` and `data/` which `scripts/build_site.sh` makes (the engine as
 WebAssembly, and the instrument list). Publish the `site/` folder as it is. No framework: the page is a few small
 modules and a canvas, and a framework would only add weight to the one phone-sensitive part.
 
