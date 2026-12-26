@@ -3,6 +3,10 @@
 #
 #   REMOTE=<git url> CODE_HASH=<commit> scripts/publish_result.sh add <run file>
 #   REMOTE=<git url> CODE_HASH=<commit> scripts/publish_result.sh final
+#   REMOTE=<git url> CODE_HASH=<commit> scripts/publish_result.sh failed <what failed>
+#
+# `failed` leaves a small note (the time and the words given, no market data) so that a session which crashed or never
+# got as far as a run file is still on the record.
 #
 # Safe when two runs overlap or a push races: every attempt starts from a fresh copy of the branch, adds its file,
 # rebuilds the derived files and pushes without force. If the push loses the race, the attempt is repeated.
@@ -34,6 +38,14 @@ while [ "$attempt" -le "${PUBLISH_ATTEMPTS:-8}" ]; do
     final)
       "$SORTAQUANT" final --results "$work/r" --code-hash "$CODE_HASH"
       message="final verdict"
+      ;;
+    failed)
+      at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+      folder="$work/r/failures/$(echo "$at" | cut -c1-4)/$(echo "$at" | cut -c6-7)/$(echo "$at" | cut -c9-10)"
+      mkdir -p "$folder"
+      file="$folder/$(echo "$at" | cut -c12-13)$(echo "$at" | cut -c15-16)$(echo "$at" | cut -c18-19).json"
+      [ -e "$file" ] || printf '{"at_utc": "%s", "note": "%s"}\n' "$at" "$(echo "${2:?what failed}" | tr -d '"\\')" > "$file"
+      message="failed session $at"
       ;;
     *) echo "unknown mode $mode" >&2; exit 2 ;;
   esac

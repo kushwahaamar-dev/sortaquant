@@ -5,7 +5,7 @@ fixed in advance (sortaquant.rule)."""
 import datetime as dt
 import json
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -282,9 +282,12 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
         "sessions": len(runs),
         "sessions_counted": len(days.kept),
         "sessions_dropped": dict(dropped),
+        "code_hashes": dict(Counter(run["code_hash"] for run in runs)),
+        "code_hash": code_hash,
         "days": n,
         "first_day": days.days[0] if days.days else None,
         "last_day": days.days[-1] if days.days else None,
+        "failures": [],
         "headline": rule.HEADLINE,
         "pooled": _round(head) if head else None,
         "verdict": classify(head, n, generous),
@@ -313,6 +316,7 @@ def render(summary: JsonDict, interim: bool = False) -> str:
     ) + [
         f"sessions counted {summary['sessions_counted']} of {summary['sessions']}"
         + (f", dropped: {summary['sessions_dropped']}" if summary["sessions_dropped"] else ""),
+        *([f"failed sessions with a note: {len(summary['failures'])}"] if summary["failures"] else []),
         f"days {summary['days']}"
         + (f" ({summary['first_day']} to {summary['last_day']})" if summary["days"] else ""),
         "",

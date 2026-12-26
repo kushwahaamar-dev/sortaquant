@@ -1,6 +1,6 @@
 """Writes the exploratory record the page shows until the study has results: the headline configuration
-on each 10-minute stretch of the recorded tape, in the shape of `record.json` (sortaquant.pagerecord): per-pair
-totals and intervals computed from every fill, and a sample of the fills for the fan.
+on each 10-minute stretch of the recorded tape, in the shape of `record.json` (sortaquant.pagerecord):
+per-pair totals and intervals computed from every fill, and a sample of the fills for the fan.
 
 The stretches are the same ones scripts/explore.py uses. Raw market data is not in the file.
 
@@ -18,7 +18,6 @@ from sortaquant import Fleet, pagerecord
 from sortaquant.live import tape_lines
 
 JsonDict = dict[str, Any]
-
 
 
 def main() -> None:
@@ -47,7 +46,8 @@ def main() -> None:
     if fleet is not None and current == args.chunks - 1:
         sessions.append(json.loads(fleet.finish()[0]))
     views = [
-        {key: session[key] for key in ("start_us", "end_us", "pairs", "fills", "feed")} for session in sessions
+        {key: session[key] for key in ("start_us", "end_us", "pairs", "fills", "feed")}
+        for session in sessions
     ]
     record = pagerecord.from_stretches(views)
     record["config"] = json.loads(config)

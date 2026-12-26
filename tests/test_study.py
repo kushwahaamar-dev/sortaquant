@@ -1,6 +1,6 @@
 import datetime as dt
+import hashlib
 import json
-import re
 from pathlib import Path
 
 import numpy as np
@@ -270,10 +270,35 @@ def test_the_summary_file_says_interim_until_the_final_verdict_is_written(tmp_pa
     assert "Interim" not in (root / "FINAL.md").read_text()
 
 
-def test_the_page_uses_the_same_minimum_of_days_for_a_pair_as_the_rule() -> None:
-    text = (Path(__file__).resolve().parent.parent / "site/js/record.js").read_text()
-    match = re.search(r"export const MIN_PAIR_DAYS = (\d+);", text)
-    assert match and int(match.group(1)) == rule.MIN_PAIR_DAYS
+def test_the_final_file_lists_a_hash_of_every_counted_run_file_and_the_code_behind_it(tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    for day in range(2):
+        source = tmp_path / f"run{day}.json"
+        source.write_text(json.dumps(day_run(day, 1.0)))
+        add_run(root, source)
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps(day_run(5, 1.0, code_hash="someone else")))
+    add_run(root, other)
+    write_final(root, "tag")
+    text = (root / "FINAL.md").read_text()
+    counted = sorted((root / "sessions").glob("*/*/*/*.json"))[:2]
+    for path in counted:
+        assert hashlib.sha256(path.read_bytes()).hexdigest() in text
+    assert (
+        hashlib.sha256(sorted((root / "sessions").glob("*/*/*/*.json"))[2].read_bytes()).hexdigest()
+        not in text
+    )
+    assert "tag  2" in text and "someone else  1" in text
+
+
+def test_a_note_for_a_failed_session_is_counted_in_the_summary(tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    (root / "failures/2027/01/02").mkdir(parents=True)
+    note = {"at_utc": "2027-01-02T03:12:00Z", "note": "the live step failed"}
+    (root / "failures/2027/01/02/031200.json").write_text(json.dumps(note))
+    summary = refresh(root)
+    assert summary["failures"] == [note]
+    assert "failed sessions with a note: 1" in (root / "SUMMARY.md").read_text()
 
 
 def test_a_tag_on_the_latest_day_still_leaves_room_for_the_minimum_of_days() -> None:

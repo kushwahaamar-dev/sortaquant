@@ -116,6 +116,16 @@ def test_a_run_file_is_never_replaced(remote: Path, tmp_path: Path) -> None:
     assert again.returncode != 0 and "never replaced" in again.stderr
 
 
+def test_a_failed_session_leaves_a_note_with_no_market_data(remote: Path, tmp_path: Path) -> None:
+    done = publish(remote, "failed", 'build success, session "failure"')
+    assert done.returncode == 0, done.stderr
+    clone = results_of(remote, tmp_path)
+    (note,) = (clone / "failures").glob("*/*/*/*.json")
+    body = json.loads(note.read_text())
+    assert body["note"] == "build success, session failure"
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", body["at_utc"])
+
+
 STUB = """#!/bin/sh
 echo "$@" >> "$STUB_LOG"
 if [ "$1" = live ]; then

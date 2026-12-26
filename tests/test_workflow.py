@@ -52,7 +52,7 @@ def test_the_session_is_as_long_as_the_rule_says() -> None:
 def test_every_step_after_the_date_check_waits_for_the_window_to_be_open() -> None:
     guard, *rest = STEPS
     assert guard["id"] == "window"
-    assert all(step.get("if") == "steps.window.outputs.active == 'true'" for step in rest)
+    assert all("steps.window.outputs.active == 'true'" in step["if"] for step in rest)
     limit = int(re.search(r"\+ 2 \* 86400|-lt \$\(\((\d+) \+ 2 \* 86400\)\)", guard["run"]).group(1))  # type: ignore[union-attr]
     assert limit * 1_000_000 == rule.FEE_CHANGE_US
 

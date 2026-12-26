@@ -36,15 +36,22 @@ jobs:
           ref: refs/tags/study-1
           persist-credentials: false
 
+      # uv comes from PyPI at a fixed version, not from a third-party action, because this job holds a token that can
+      # write to the repository.
       - name: Install uv
         if: steps.window.outputs.active == 'true'
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        run: |
+          python3 -m venv "$RUNNER_TEMP/uv"
+          "$RUNNER_TEMP/uv/bin/pip" install --quiet uv==0.9.24
+          echo "$RUNNER_TEMP/uv/bin" >> "$GITHUB_PATH"
 
       - name: Build the engine
+        id: build
         if: steps.window.outputs.active == 'true'
         run: uv sync --frozen
 
       - name: Run the session and publish its result
+        id: session
         if: steps.window.outputs.active == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,3 +59,16 @@ jobs:
           export CODE_HASH="$(git rev-parse HEAD)"
           export REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           scripts/forward.sh
+
+      # A session that failed leaves a note on the results branch, so the record shows it was scheduled and what went
+      # wrong. If the checkout itself failed there is no script to run, and a missed schedule leaves nothing at all.
+      - name: Note a failed session
+        if: failure() && steps.window.outputs.active == 'true' && hashFiles('scripts/publish_result.sh') != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD: ${{ steps.build.outcome }}
+          SESSION: ${{ steps.session.outcome }}
+        run: |
+          export CODE_HASH="$(git rev-parse HEAD)"
+          export REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          scripts/publish_result.sh failed "build ${BUILD}, session ${SESSION}"

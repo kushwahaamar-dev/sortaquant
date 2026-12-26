@@ -45,7 +45,9 @@ def main() -> None:
         check = {"configs": 1, "frames": {"us": 1000, "com": 1000}, "unreadable_frames": 0, "identical": True}
         run = build_run({HEADLINE: text}, {}, check, "stub")
         shift(run, day * DAY_US + seed * 3_600_000_000)
-        run["end_us"] = run["start_us"] + 50 * 60_000_000  # the made-up tape is short; the rule wants 45 minutes
+        run["end_us"] = (
+            run["start_us"] + 50 * 60_000_000
+        )  # the made-up tape is short; the rule wants 45 minutes
         path = scratch / f"{seed}.json"
         path.write_text(json.dumps(run))
         add_run(out, path)
