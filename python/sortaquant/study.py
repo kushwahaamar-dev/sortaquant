@@ -50,7 +50,8 @@ def why_dropped(run: JsonDict, code_hash: str | None = None) -> str | None:
     if stale > rule.MAX_STALE_SHARE * len(quoting) * (run["end_us"] - run["start_us"]):
         return "feed lost too long"
     frames = sum(run["check"]["frames"].values())
-    unreadable = run["bad_lines"] + run["check"].get("unreadable_frames", 0)
+    # The engine and the runner count the same lines, so take the larger of the two, not their sum.
+    unreadable = max(run["bad_lines"], run["check"].get("unreadable_frames", 0))
     if frames and unreadable > rule.MAX_UNREADABLE_SHARE * frames:
         return "frames unreadable"
     if sum(pair["maker_fills"] for pair in headline["pairs"]) == 0:
@@ -151,10 +152,11 @@ def days_needed(estimate: Estimate) -> int | None:
     return max(need, rule.MIN_DAYS)
 
 
-def pair_table(days: Days, name: str) -> list[JsonDict]:
+def pair_table(days: Days, name: str, generous: str | None = None) -> list[JsonDict]:
     """Every pair that traded, with its interval at the family level and whether it clears zero after Holm's
     correction. A pair filled on fewer than MIN_PAIR_DAYS days is listed as too thin to test and is not part
-    of the family."""
+    of the family. As for the pooled answer, a no also needs the family interval under the `generous` queue
+    rule (the touch rule) to be below zero, when that configuration ran."""
     rows: list[JsonDict] = []
     tested: list[tuple[str, Estimate]] = []
     for symbol in days.pairs(name):
@@ -169,9 +171,18 @@ def pair_table(days: Days, name: str) -> list[JsonDict]:
     for symbol, est in tested:
         wide = ratio_estimate(*days.series(name, symbol), level=1 - rule.ALPHA / family, method=rule.METHOD)  # type: ignore[misc]
         p_two = 2 * min(est.p_above_zero, 1 - est.p_above_zero)
-        rows.append(
-            {"pair": symbol, "estimate": _round(est), "family_interval": _round(wide), "p_two_sided": p_two}
-        )
+        row: JsonDict = {
+            "pair": symbol,
+            "estimate": _round(est),
+            "family_interval": _round(wide),
+            "p_two_sided": p_two,
+        }
+        touch = days.series(generous, symbol) if generous else None
+        if touch is not None and touch[1].sum() > 0:
+            row["generous_family_hi"] = round(
+                ratio_estimate(*touch, level=1 - rule.ALPHA / family, method=rule.METHOD).hi, 3
+            )
+        rows.append(row)
     rejected = holm([r["p_two_sided"] for r in rows if "estimate" in r], rule.ALPHA)
     it = iter(rejected)
     enough_days = len(days.days) >= rule.MIN_DAYS
@@ -183,7 +194,7 @@ def pair_table(days: Days, name: str) -> list[JsonDict]:
                 "yes"
                 if ok and row["estimate"]["bp"] > 0 and real
                 else "no"
-                if row["family_interval"]["hi"] < 0 and real
+                if row["family_interval"]["hi"] < 0 and row.get("generous_family_hi", -1) < 0 and real
                 else "cant_tell"
             )
     return sorted(rows, key=lambda r: (r["result"] in ("no fills", "too thin"), r["pair"]))
@@ -282,8 +293,8 @@ def summarize(runs: list[JsonDict], code_hash: str | None = None) -> JsonDict:
         "days_needed": days_needed(head) if head else None,
         "january": _round(jan) if jan else None,
         "january_verdict": classify(jan, n, jan_generous),
-        "january_pairs": pair_table(days, rule.JANUARY) if n >= 2 else [],
-        "pairs": pair_table(days, rule.HEADLINE) if n >= 2 else [],
+        "january_pairs": pair_table(days, rule.JANUARY, rule.JANUARY_GENEROUS) if n >= 2 else [],
+        "pairs": pair_table(days, rule.HEADLINE, rule.GENEROUS) if n >= 2 else [],
         "comparisons": comparisons(days) if n >= 2 else [],
     }
 

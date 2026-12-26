@@ -3,6 +3,7 @@
     sessions/YYYY/MM/DD/HHMM.json   one run file per scheduled session, never edited
     index.json                      one entry per run file (schema/index-1.schema.json)
     summary.json, SUMMARY.md        the answer so far, rebuilt from the run files every time
+    record.json                     what the page draws: per-pair totals and a sample of fills (pagerecord.py)
     FINAL.md                        the verdict, written once when the study window has closed
 
 Everything except `sessions/` and FINAL.md is derived, so two runs that race can each rebuild it from the
@@ -14,7 +15,8 @@ import shutil
 from pathlib import Path
 
 from sortaquant.runfile import FORMAT, JsonDict, index_entry, session_path
-from sortaquant.study import load_runs, render, summarize
+from sortaquant import pagerecord
+from sortaquant.study import Days, load_runs, render, summarize
 
 INDEX_FORMAT = "sortaquant-index"
 
@@ -39,6 +41,9 @@ def refresh(root: Path, code_hash: str | None = None) -> JsonDict:
     (root / "index.json").write_text(json.dumps(index, indent=1) + "\n")
     summary = summarize(runs, code_hash)
     (root / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (root / "record.json").write_text(
+        json.dumps(pagerecord.from_runs(Days(runs, code_hash)), separators=(",", ":")) + "\n"
+    )
     interim = not (root / "FINAL.md").exists()
     (root / "SUMMARY.md").write_text("```\n" + render(summary, interim) + "\n```\n")
     return summary

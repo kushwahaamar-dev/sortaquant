@@ -165,6 +165,12 @@ def test_a_changed_message_format_that_makes_most_frames_unreadable_drops_the_se
     assert why_dropped(day_run(0, 1.0, bad_lines=10, unreadable_frames=5), "tag") is None
 
 
+def test_the_unreadable_limit_is_one_percent_of_frames_not_half() -> None:
+    # make_run has 2000 frames. The engine and the runner count the same lines, so 14 of them is 0.7%.
+    assert why_dropped(day_run(0, 1.0, bad_lines=14, unreadable_frames=14), "tag") is None
+    assert why_dropped(day_run(0, 1.0, bad_lines=21, unreadable_frames=21), "tag") == "frames unreadable"
+
+
 def _pair_runs(days: int, thin_days: int) -> list[dict]:  # type: ignore[type-arg]
     """BTCUSD trades every day; THIN trades on the first `thin_days` days only, always at a profit."""
     runs = []

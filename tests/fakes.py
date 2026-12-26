@@ -19,28 +19,30 @@ def make_run(
     maker_fills: int = 5,
     bad_lines: int = 0,
     unreadable_frames: int = 0,
+    fills: list[JsonDict] | None = None,
 ) -> JsonDict:
     end_us = start_us + minutes * MINUTE_US
     runs = []
     for name in names:
-        runs.append(
-            {
-                "name": name,
-                "config": {},
-                "config_hash": "c" * 64,
-                "pairs": [
-                    {"symbol": s, "maker_fills": maker_fills, "net_quote": str(net[s]), "trade_id_holes": 0}
-                    for s in net
-                ],
-                "summary": {
-                    "fills": {s: {"maker": {"n": 5, "notional": traded[s]}} for s in net},
-                    "quoting": {
-                        s: {"minutes": minutes, "stale_us": int(stale_share * (end_us - start_us))}
-                        for s in net
-                    },
+        run: JsonDict = {
+            "name": name,
+            "config": {},
+            "config_hash": "c" * 64,
+            "pairs": [
+                {"symbol": s, "maker_fills": maker_fills, "net_quote": str(net[s]), "trade_id_holes": 0}
+                for s in net
+            ],
+            "summary": {
+                "fills": {s: {"maker": {"n": 5, "notional": traded[s]}} for s in net},
+                "quoting": {
+                    s: {"minutes": minutes, "stale_us": int(stale_share * (end_us - start_us))} for s in net
                 },
-            }
-        )
+            },
+        }
+        if name == "plain-strict-free":
+            run["fills"] = fills or []
+            run["minutes"] = []
+        runs.append(run)
     return {
         "format": FORMAT,
         "version": VERSION,
