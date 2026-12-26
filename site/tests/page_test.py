@@ -191,7 +191,9 @@ def missing_and_down(browser: Browser) -> None:
             "not part of the study" in page.inner_text("#record-status")
             and "exploratory record" in page.inner_text("#record-status"),
         )
-        check(f"results {mode}: no per-day claim", page.text_content("#result-head") == "Result per 10 minutes")
+        check(
+            f"results {mode}: no per-day claim", page.text_content("#result-head") == "Result per 10 minutes"
+        )
         if mode == "missing":
             shot(page, "t-results-missing.png", full_page=True)
         ctx.close()

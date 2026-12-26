@@ -5,7 +5,6 @@ Only totals are written, never market data. The tape is development data, so eve
 is exploratory.
 
     uv run python scripts/explore.py run   --us F... --com F... --chunks 17 --part 0/4 --out part0.json
-    uv run python scripts/explore.py run   --extra ... --out extra.json
     uv run python scripts/explore.py merge part0.json part1.json ... --out docs/exploratory-grid.json
 """
 
@@ -51,20 +50,6 @@ def grid() -> dict[str, JsonDict]:
                     if strategy == "coin":
                         config["coin_share"] = COIN_SHARE
                     configs[config_name(strategy, rule, latency_us, fees)] = config
-    return configs
-
-
-STALE_AFTER_S = (10, 60)
-
-
-def stale_variants() -> dict[str, JsonDict]:
-    """The plain maker, with the depth feed allowed to be silent longer before quotes are pulled."""
-    configs: dict[str, JsonDict] = {}
-    for rule_name in ("strict", "touch"):
-        for seconds in STALE_AFTER_S:
-            base = grid()[config_name("plain", rule_name, STUDY_LATENCY_US, "making_is_free")]
-            name = f"plain-{rule_name}-100ms-free-stale{seconds}s"
-            configs[name] = {**base, "stale_after_us": seconds * 1_000_000}
     return configs
 
 
@@ -117,7 +102,7 @@ def totals(session: JsonDict) -> tuple[JsonDict, dict[str, list[float]]]:
         if quoting:
             total["quoting_us"] += quoting["bid_quote_us"] + quoting["ask_quote_us"]
             total["stale_us"] += quoting["stale_us"]
-            total["pair_time_us"] += quoting["minutes"] * 60_000_000 * 2
+            total["pair_time_us"] += quoting["minutes"] * 60_000_000
         rows[symbol] = [
             net,
             maker["n"],
@@ -143,10 +128,10 @@ def expand(patterns: list[str]) -> list[str]:
 
 def run(args: argparse.Namespace) -> None:
     us, com = expand(args.us), expand(args.com)
-    configs = grid() | stale_variants()
-    names = list(grid())
+    configs = grid()
+    names = list(configs)
     index, parts = (int(x) for x in args.part.split("/"))
-    mine = list(stale_variants()) if args.extra else names[index::parts]
+    mine = names[index::parts]
     first = next(tape_lines(us))[0]
     detailed = {
         n
@@ -212,7 +197,7 @@ def merge(args: argparse.Namespace) -> None:
     for part in parts:
         for key in ("configs", "chunks", "pairs"):
             merged[key].update(part[key])
-    order = list(grid() | stale_variants())
+    order = list(grid())
     for key in ("configs", "chunks"):
         merged[key] = {n: merged[key][n] for n in order}
     args.out.write_text(json.dumps(merged, separators=(",", ":")) + "\n")
@@ -242,7 +227,6 @@ def main() -> None:
     p.add_argument("--com", nargs="+", required=True)
     p.add_argument("--chunks", type=int, required=True)
     p.add_argument("--part", default="0/1")
-    p.add_argument("--extra", action="store_true", help="run only the stale-limit variants")
     p.add_argument("--out", type=Path, required=True)
     p.set_defaults(func=run)
     m = sub.add_parser("merge")

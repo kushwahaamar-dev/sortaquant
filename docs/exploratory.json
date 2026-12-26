@@ -3,15 +3,15 @@
  "chunk_minutes": 10,
  "chunks": [
   {
-   "net_quote": -6.293577830839999,
-   "traded_quote": 26253.0418465,
-   "maker_fills": 1685,
+   "net_quote": -6.305657770839999,
+   "traded_quote": 26304.439746499997,
+   "maker_fills": 1687,
    "start_us": 1798194149735370
   },
   {
-   "net_quote": -8.69844872616,
-   "traded_quote": 38201.053077699966,
-   "maker_fills": 2239,
+   "net_quote": -8.62237213124,
+   "traded_quote": 38436.21784959997,
+   "maker_fills": 2251,
    "start_us": 1798194749735370
   },
   {
@@ -21,88 +21,580 @@
    "start_us": 1798195349735370
   },
   {
-   "net_quote": -4.678565178719999,
-   "traded_quote": 18218.825324000012,
-   "maker_fills": 1250,
+   "net_quote": -4.774538926919999,
+   "traded_quote": 18374.54289220001,
+   "maker_fills": 1263,
    "start_us": 1798195949735370
   },
   {
-   "net_quote": -5.402366831100001,
-   "traded_quote": 27327.7308589,
-   "maker_fills": 1718,
+   "net_quote": -5.448834690040001,
+   "traded_quote": 27183.882198800005,
+   "maker_fills": 1713,
    "start_us": 1798196549735370
   },
   {
-   "net_quote": -3.5564699204200005,
-   "traded_quote": 19095.96801070001,
-   "maker_fills": 1266,
+   "net_quote": -3.5305286404200005,
+   "traded_quote": 19207.694490700007,
+   "maker_fills": 1271,
    "start_us": 1798197149735370
   },
   {
-   "net_quote": -3.4073166726,
-   "traded_quote": 11913.991820899993,
-   "maker_fills": 652,
+   "net_quote": -3.4999380176,
+   "traded_quote": 11955.786310899994,
+   "maker_fills": 653,
    "start_us": 1798197749735370
   },
   {
-   "net_quote": -2.2601451328599995,
-   "traded_quote": 12187.680952500004,
-   "maker_fills": 850,
+   "net_quote": -2.16027167086,
+   "traded_quote": 12216.941092500005,
+   "maker_fills": 854,
    "start_us": 1798198349735370
   },
   {
-   "net_quote": -1.45912609366,
-   "traded_quote": 8412.977343999997,
-   "maker_fills": 608,
+   "net_quote": -1.48538766326,
+   "traded_quote": 8474.736717699998,
+   "maker_fills": 617,
    "start_us": 1798198949735370
   },
   {
-   "net_quote": -3.0753312276600004,
-   "traded_quote": 12994.028342099999,
-   "maker_fills": 824,
+   "net_quote": -3.1434317127800004,
+   "traded_quote": 13165.489492099998,
+   "maker_fills": 842,
    "start_us": 1798199549735370
   },
   {
-   "net_quote": -2.33855285676,
-   "traded_quote": 14192.140358299992,
-   "maker_fills": 962,
+   "net_quote": -2.32723457976,
+   "traded_quote": 14305.742788299991,
+   "maker_fills": 971,
    "start_us": 1798200149735370
   },
   {
-   "net_quote": -2.1074477993999996,
-   "traded_quote": 11341.113694899992,
-   "maker_fills": 793,
+   "net_quote": -2.1000811435999998,
+   "traded_quote": 11412.03059469999,
+   "maker_fills": 797,
    "start_us": 1798200749735370
   },
   {
-   "net_quote": -2.7739375499600003,
-   "traded_quote": 10988.943419300002,
-   "maker_fills": 758,
+   "net_quote": -2.7974967650800004,
+   "traded_quote": 11029.060350700001,
+   "maker_fills": 761,
    "start_us": 1798201349735370
   },
   {
-   "net_quote": -1.7618865036400004,
-   "traded_quote": 8767.469250500002,
-   "maker_fills": 589,
+   "net_quote": -1.7471377536400001,
+   "traded_quote": 8854.089840500003,
+   "maker_fills": 592,
    "start_us": 1798201949735370
   },
   {
-   "net_quote": -1.7519080667799998,
-   "traded_quote": 8545.317731100004,
-   "maker_fills": 535,
+   "net_quote": -1.8072572810999996,
+   "traded_quote": 8653.315674200005,
+   "maker_fills": 545,
    "start_us": 1798202549735370
   },
   {
-   "net_quote": -8.449244916,
-   "traded_quote": 13463.825090799997,
-   "maker_fills": 822,
+   "net_quote": -8.510036465579999,
+   "traded_quote": 13493.367990699997,
+   "maker_fills": 826,
    "start_us": 1798203149735370
   },
   {
-   "net_quote": -10.53387186162,
-   "traded_quote": 36723.91400379998,
-   "maker_fills": 2104,
+   "net_quote": -10.5358108963,
+   "traded_quote": 36730.848503799985,
+   "maker_fills": 2105,
    "start_us": 1798203749735370
+  },
+  {
+   "net_quote": -7.953067873,
+   "traded_quote": 30300.782898299993,
+   "maker_fills": 1746,
+   "start_us": 1798204349735370
+  },
+  {
+   "net_quote": -5.355375916780002,
+   "traded_quote": 29430.215823000028,
+   "maker_fills": 1828,
+   "start_us": 1798204949735370
+  },
+  {
+   "net_quote": -3.9267123138600004,
+   "traded_quote": 16871.199140499997,
+   "maker_fills": 1216,
+   "start_us": 1798205549735370
+  },
+  {
+   "net_quote": -5.097494445360001,
+   "traded_quote": 24767.225260600004,
+   "maker_fills": 1626,
+   "start_us": 1798206149735370
+  },
+  {
+   "net_quote": -4.13185392154,
+   "traded_quote": 18240.941107799994,
+   "maker_fills": 1247,
+   "start_us": 1798206749735370
+  },
+  {
+   "net_quote": -4.12112204892,
+   "traded_quote": 18735.82422019999,
+   "maker_fills": 1368,
+   "start_us": 1798207349735370
+  },
+  {
+   "net_quote": -5.165812145019999,
+   "traded_quote": 14697.352816399994,
+   "maker_fills": 1066,
+   "start_us": 1798207949735370
+  },
+  {
+   "net_quote": -3.7841138599999997,
+   "traded_quote": 20264.24565850001,
+   "maker_fills": 1322,
+   "start_us": 1798208549735370
+  },
+  {
+   "net_quote": -7.251692983119999,
+   "traded_quote": 28869.2403098,
+   "maker_fills": 1779,
+   "start_us": 1798209149735370
+  },
+  {
+   "net_quote": -3.5947554339799996,
+   "traded_quote": 16524.24782830001,
+   "maker_fills": 1140,
+   "start_us": 1798209749735370
+  },
+  {
+   "net_quote": -4.970714224099999,
+   "traded_quote": 17040.42153889999,
+   "maker_fills": 1205,
+   "start_us": 1798210349735370
+  },
+  {
+   "net_quote": -7.127005990820001,
+   "traded_quote": 23314.78887790001,
+   "maker_fills": 1528,
+   "start_us": 1798210949735370
+  },
+  {
+   "net_quote": -4.868252846299999,
+   "traded_quote": 20631.40334509998,
+   "maker_fills": 1314,
+   "start_us": 1798211549735370
+  },
+  {
+   "net_quote": -3.467179711839999,
+   "traded_quote": 15207.161929800011,
+   "maker_fills": 1069,
+   "start_us": 1798212149735370
+  },
+  {
+   "net_quote": -2.8274433598999997,
+   "traded_quote": 14243.966309300002,
+   "maker_fills": 1058,
+   "start_us": 1798212749735370
+  },
+  {
+   "net_quote": -4.98681109324,
+   "traded_quote": 20959.078360099997,
+   "maker_fills": 1400,
+   "start_us": 1798213349735370
+  },
+  {
+   "net_quote": -2.973016681459999,
+   "traded_quote": 18000.74686509999,
+   "maker_fills": 1279,
+   "start_us": 1798213949735370
+  },
+  {
+   "net_quote": -3.71035089492,
+   "traded_quote": 14365.802092299999,
+   "maker_fills": 940,
+   "start_us": 1798214549735370
+  },
+  {
+   "net_quote": -3.7843911433,
+   "traded_quote": 18647.882157699994,
+   "maker_fills": 1259,
+   "start_us": 1798215149735370
+  },
+  {
+   "net_quote": -2.4116347333,
+   "traded_quote": 11382.608138800002,
+   "maker_fills": 743,
+   "start_us": 1798215749735370
+  },
+  {
+   "net_quote": -2.5935865825799995,
+   "traded_quote": 7084.600315899998,
+   "maker_fills": 544,
+   "start_us": 1798216349735370
+  },
+  {
+   "net_quote": -1.7617812907400006,
+   "traded_quote": 8773.873552200006,
+   "maker_fills": 721,
+   "start_us": 1798216949735370
+  },
+  {
+   "net_quote": -2.58302877062,
+   "traded_quote": 11366.089011700004,
+   "maker_fills": 846,
+   "start_us": 1798217549735370
+  },
+  {
+   "net_quote": -2.6832594530199994,
+   "traded_quote": 10035.588042300002,
+   "maker_fills": 714,
+   "start_us": 1798218149735370
+  },
+  {
+   "net_quote": -3.3487800212800014,
+   "traded_quote": 13482.179152799998,
+   "maker_fills": 964,
+   "start_us": 1798218749735370
+  },
+  {
+   "net_quote": -1.3834776904199997,
+   "traded_quote": 5519.8671454999985,
+   "maker_fills": 419,
+   "start_us": 1798219349735370
+  },
+  {
+   "net_quote": -1.57075366282,
+   "traded_quote": 6963.678389500001,
+   "maker_fills": 490,
+   "start_us": 1798219949735370
+  },
+  {
+   "net_quote": -0.93182057176,
+   "traded_quote": 5533.3340645,
+   "maker_fills": 368,
+   "start_us": 1798220549735370
+  },
+  {
+   "net_quote": -2.7206891146400007,
+   "traded_quote": 11906.136348000002,
+   "maker_fills": 756,
+   "start_us": 1798221149735370
+  },
+  {
+   "net_quote": -1.3017091670200005,
+   "traded_quote": 8197.097868,
+   "maker_fills": 533,
+   "start_us": 1798221749735370
+  },
+  {
+   "net_quote": -2.80326996408,
+   "traded_quote": 10784.404029500001,
+   "maker_fills": 717,
+   "start_us": 1798222349735370
+  },
+  {
+   "net_quote": -1.87750583446,
+   "traded_quote": 7714.144731500001,
+   "maker_fills": 513,
+   "start_us": 1798222949735370
+  },
+  {
+   "net_quote": -1.17160644028,
+   "traded_quote": 5386.497933099999,
+   "maker_fills": 366,
+   "start_us": 1798223549735370
+  },
+  {
+   "net_quote": -1.06280366348,
+   "traded_quote": 5701.1217923,
+   "maker_fills": 377,
+   "start_us": 1798224149735370
+  },
+  {
+   "net_quote": -1.09832112952,
+   "traded_quote": 5608.827911200002,
+   "maker_fills": 385,
+   "start_us": 1798224749735370
+  },
+  {
+   "net_quote": -1.3126070485400003,
+   "traded_quote": 6156.269515000001,
+   "maker_fills": 421,
+   "start_us": 1798225349735370
+  },
+  {
+   "net_quote": -1.1977161455199996,
+   "traded_quote": 6458.369038799998,
+   "maker_fills": 440,
+   "start_us": 1798225949735370
+  },
+  {
+   "net_quote": -0.8562537662399999,
+   "traded_quote": 4171.142432900001,
+   "maker_fills": 284,
+   "start_us": 1798226549735370
+  },
+  {
+   "net_quote": -0.9140699978399999,
+   "traded_quote": 5170.523682000001,
+   "maker_fills": 331,
+   "start_us": 1798227149735370
+  },
+  {
+   "net_quote": -0.7033624319599999,
+   "traded_quote": 3883.5767149000003,
+   "maker_fills": 257,
+   "start_us": 1798227749735370
+  },
+  {
+   "net_quote": -1.0451598601,
+   "traded_quote": 4549.003461700004,
+   "maker_fills": 297,
+   "start_us": 1798228349735370
+  },
+  {
+   "net_quote": -1.47162831834,
+   "traded_quote": 5683.915516800001,
+   "maker_fills": 333,
+   "start_us": 1798228949735370
+  },
+  {
+   "net_quote": -1.7224611018599998,
+   "traded_quote": 9391.313650400001,
+   "maker_fills": 565,
+   "start_us": 1798229549735370
+  },
+  {
+   "net_quote": -2.0497659942999995,
+   "traded_quote": 11652.271858499997,
+   "maker_fills": 661,
+   "start_us": 1798230149735370
+  },
+  {
+   "net_quote": -2.128430912779999,
+   "traded_quote": 7731.495167899997,
+   "maker_fills": 462,
+   "start_us": 1798230749735370
+  },
+  {
+   "net_quote": -2.0388031443799997,
+   "traded_quote": 7274.435652499998,
+   "maker_fills": 483,
+   "start_us": 1798231349735370
+  },
+  {
+   "net_quote": -1.5983293131399998,
+   "traded_quote": 4939.965142499998,
+   "maker_fills": 326,
+   "start_us": 1798231949735370
+  },
+  {
+   "net_quote": -1.0347672748599999,
+   "traded_quote": 5128.5720742,
+   "maker_fills": 329,
+   "start_us": 1798232549735370
+  },
+  {
+   "net_quote": -0.6193531543199999,
+   "traded_quote": 3475.9447708,
+   "maker_fills": 222,
+   "start_us": 1798233149735370
+  },
+  {
+   "net_quote": -7.061987735979999,
+   "traded_quote": 30473.237883899987,
+   "maker_fills": 1722,
+   "start_us": 1798233749735370
+  },
+  {
+   "net_quote": -6.5312005393599994,
+   "traded_quote": 34920.4729582,
+   "maker_fills": 2036,
+   "start_us": 1798234349735370
+  },
+  {
+   "net_quote": -4.6466369747,
+   "traded_quote": 24299.06777979998,
+   "maker_fills": 1558,
+   "start_us": 1798234949735370
+  },
+  {
+   "net_quote": -4.8019321226,
+   "traded_quote": 18167.546888500005,
+   "maker_fills": 1210,
+   "start_us": 1798235549735370
+  },
+  {
+   "net_quote": -12.9914812023,
+   "traded_quote": 44945.17209160001,
+   "maker_fills": 2513,
+   "start_us": 1798236149735370
+  },
+  {
+   "net_quote": -6.8258485735,
+   "traded_quote": 26351.606780800008,
+   "maker_fills": 1692,
+   "start_us": 1798236749735370
+  },
+  {
+   "net_quote": -7.440368028419999,
+   "traded_quote": 24410.472460800007,
+   "maker_fills": 1478,
+   "start_us": 1798237349735370
+  },
+  {
+   "net_quote": -3.70950207752,
+   "traded_quote": 16284.4884963,
+   "maker_fills": 1050,
+   "start_us": 1798237949735370
+  },
+  {
+   "net_quote": -6.7325562341600005,
+   "traded_quote": 25036.938806400016,
+   "maker_fills": 1545,
+   "start_us": 1798238549735370
+  },
+  {
+   "net_quote": -2.8658182534200005,
+   "traded_quote": 13761.339666500002,
+   "maker_fills": 985,
+   "start_us": 1798239149735370
+  },
+  {
+   "net_quote": -2.78955962474,
+   "traded_quote": 13762.057944199989,
+   "maker_fills": 846,
+   "start_us": 1798239749735370
+  },
+  {
+   "net_quote": -1.7834308812800002,
+   "traded_quote": 8456.5284687,
+   "maker_fills": 564,
+   "start_us": 1798240349735370
+  },
+  {
+   "net_quote": -1.75544974626,
+   "traded_quote": 8189.692247999998,
+   "maker_fills": 532,
+   "start_us": 1798240949735370
+  },
+  {
+   "net_quote": -2.2676183885,
+   "traded_quote": 9742.5499773,
+   "maker_fills": 653,
+   "start_us": 1798241549735370
+  },
+  {
+   "net_quote": -1.7060960201,
+   "traded_quote": 7071.883882599999,
+   "maker_fills": 470,
+   "start_us": 1798242149735370
+  },
+  {
+   "net_quote": -1.2954325735799996,
+   "traded_quote": 7843.865975799998,
+   "maker_fills": 508,
+   "start_us": 1798242749735370
+  },
+  {
+   "net_quote": -3.2276030401800004,
+   "traded_quote": 10299.387557200003,
+   "maker_fills": 697,
+   "start_us": 1798243349735370
+  },
+  {
+   "net_quote": -1.5959707941399999,
+   "traded_quote": 7799.1427283,
+   "maker_fills": 527,
+   "start_us": 1798243949735370
+  },
+  {
+   "net_quote": -1.5691852889999998,
+   "traded_quote": 7278.588363399999,
+   "maker_fills": 477,
+   "start_us": 1798244549735370
+  },
+  {
+   "net_quote": -1.28005850238,
+   "traded_quote": 6932.8493966,
+   "maker_fills": 476,
+   "start_us": 1798245149735370
+  },
+  {
+   "net_quote": -1.6663840752199996,
+   "traded_quote": 10556.434403899999,
+   "maker_fills": 651,
+   "start_us": 1798245749735370
+  },
+  {
+   "net_quote": -4.134187508500001,
+   "traded_quote": 12440.782662299995,
+   "maker_fills": 752,
+   "start_us": 1798246349735370
+  },
+  {
+   "net_quote": -1.8798446089399998,
+   "traded_quote": 9119.4629645,
+   "maker_fills": 598,
+   "start_us": 1798246949735370
+  },
+  {
+   "net_quote": -2.91276689672,
+   "traded_quote": 9428.124231,
+   "maker_fills": 575,
+   "start_us": 1798247549735370
+  },
+  {
+   "net_quote": -2.05389308916,
+   "traded_quote": 9623.568776200002,
+   "maker_fills": 634,
+   "start_us": 1798248149735370
+  },
+  {
+   "net_quote": -1.59888777482,
+   "traded_quote": 7053.261785499997,
+   "maker_fills": 474,
+   "start_us": 1798248749735370
+  },
+  {
+   "net_quote": -1.3746731551599998,
+   "traded_quote": 5815.783662899997,
+   "maker_fills": 384,
+   "start_us": 1798249349735370
+  },
+  {
+   "net_quote": -0.93225283226,
+   "traded_quote": 5296.889618500001,
+   "maker_fills": 343,
+   "start_us": 1798249949735370
+  },
+  {
+   "net_quote": -1.8601302907200006,
+   "traded_quote": 7761.407889299998,
+   "maker_fills": 531,
+   "start_us": 1798250549735370
+  },
+  {
+   "net_quote": -1.75481615666,
+   "traded_quote": 6735.507634499999,
+   "maker_fills": 461,
+   "start_us": 1798251149735370
+  },
+  {
+   "net_quote": -0.7390620443599999,
+   "traded_quote": 4993.743441099998,
+   "maker_fills": 358,
+   "start_us": 1798251749735370
+  },
+  {
+   "net_quote": -3.593911211319999,
+   "traded_quote": 11166.505826699997,
+   "maker_fills": 661,
+   "start_us": 1798252349735370
+  },
+  {
+   "net_quote": -8.812667131520001,
+   "traded_quote": 23844.045968499988,
+   "maker_fills": 1377,
+   "start_us": 1798252949735370
   }
  ]
 }
