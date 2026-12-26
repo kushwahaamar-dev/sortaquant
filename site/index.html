@@ -14,7 +14,7 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#robot">Skip to the robot</a>
+<a class="skip" href="#fan-figure">Skip to the chart</a>
 <header class="top">
   <a class="brand" href="#top">sortaquant</a>
   <nav aria-label="Sections">
@@ -31,17 +31,16 @@
 <section class="hero" aria-labelledby="h1">
   <p class="eyebrow">Paper money, real prices</p>
   <h1 id="h1">Can a small market maker still make money?</h1>
-  <p class="lede">A paper-money robot is trying to earn the gap between buying and selling prices on the live order book of Binance.US, in your browser. Each thin line is one time it was filled, followed for the five minutes afterwards.</p>
-  <p id="answer" class="answer"></p>
+  <p class="lede">A paper-money robot tries to earn the gap between buying and selling prices on Binance.US&rsquo;s live order book, in your browser. Each thin line is one time it was filled, followed for the five minutes afterwards.</p>
 
-  <figure class="fan-figure">
+  <figure class="fan-figure" id="fan-figure">
     <div class="fan-top">
       <ul class="key" aria-label="Key">
         <li><span class="swatch buy" aria-hidden="true"></span>bought</li>
         <li><span class="swatch sell" aria-hidden="true"></span>sold</li>
-        <li><span class="swatch past" aria-hidden="true"></span>recorded fills</li>
-        <li><span class="swatch avg" aria-hidden="true"></span>average of your fills, with its uncertainty</li>
-        <li><span class="swatch rec" aria-hidden="true"></span>average of the record</li>
+        <li><span class="swatch past" aria-hidden="true"></span>recorded fills (a sample)</li>
+        <li><span class="swatch avg" aria-hidden="true"></span>your average</li>
+        <li><span class="swatch rec" aria-hidden="true"></span>the record&rsquo;s average</li>
       </ul>
       <label class="check"><input type="checkbox" id="show-record" checked> show the record behind</label>
     </div>
@@ -49,10 +48,13 @@
     <p id="fan-help" class="help">Hover over the chart, or focus it and use the left and right arrow keys, to read the average at each moment. A line reaches the right edge five minutes after its fill, so the right side of a new session stays empty at first.</p>
     <p id="fan-readout" class="readout" aria-live="polite"></p>
     <figcaption>
-      Every line starts at zero at the moment of a fill and follows the price afterwards. Up means the price moved in the robot&rsquo;s favour, down means against it. The unit is the basis point, a hundredth of a percent. The vertical axis stretches small moves so that a one-point average and a twenty-point swing both show. The thick line is the average and the band around it shows how uncertain the average is. The band is naive, because fills that come close together are not independent. If the average sinks below zero, the price tends to move against the robot after its fills.
+      Every line starts at zero at the moment of a fill and follows the price afterwards. The price is read at five moments (the vertical lines), so the straight pieces between them are not measurements. Up means the price moved in the robot&rsquo;s favour, down means against it. The unit is the basis point, a hundredth of a percent. The vertical axis stretches small moves so that a one-point average and a twenty-point swing both show. The thick line is the average of the fills drawn and the band around it shows how uncertain the average is. The band is too narrow, because fills that come close together are not independent. An average is drawn only once ten fills have reached that moment. Fewer fills reach the late moments, so the band widens to the right, and an average from under thirty fills is drawn dotted. If the average sinks below zero, the price tends to move against the robot after its fills.
     </figcaption>
     <p id="fan-summary" class="sr-only"></p>
   </figure>
+
+  <p id="answer" class="answer"></p>
+  <p id="scope" class="scope">This robot is slow and simple. The prices it sees are already about 80 milliseconds old when they reach it, and its orders take another 100 milliseconds to arrive, so it measures what a slow maker can earn. It says nothing about a fast one.</p>
 
   <p id="status" class="status" role="status" aria-live="polite"></p>
 
@@ -112,14 +114,13 @@
 
 <section id="record" class="record" aria-labelledby="h-record">
   <h2 id="h-record">The record</h2>
-  <p class="plain">The live robot above is for looking at. The record is for judging. The plan is that once the code is final it is tagged <code>study-1</code>, and a scheduled job on GitHub then runs exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of fills to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so a change to the results afterwards would show up as a mismatch with them. The job stops by itself on 15 January 2027, the day the fees change.</p>
+  <p class="plain">The live robot above is for looking at. The record is for judging. Once the code is final it will be tagged <code>study-1</code>, and a scheduled job on GitHub will run exactly that code four times a day for 50 minutes on the live books, with paper money. Each run adds one file of results to the <code>results</code> branch and nothing else. GitHub&rsquo;s own logs hold the times, so a change to the results afterwards would show up as a mismatch with them. The job stops by itself on 15 January 2027, the day the fees change. Until it has run, the table below shows the exploratory record instead.</p>
   <p id="record-status" class="status block" role="status"></p>
-  <p id="record-answer" class="answer"></p>
   <div id="verdict" class="verdict"></div>
   <div class="scroll" id="table-wrap">
     <table id="record-table" class="pairs">
       <caption id="record-caption"></caption>
-      <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Fills</th><th scope="col" class="num">Typical time between bursts of fills</th><th scope="col" class="num">Price 1 s after a fill (plus is in the robot&rsquo;s favour)</th><th scope="col" class="num" id="result-head">Result per day</th><th scope="col" class="num" id="unit-head">Days</th></tr></thead>
+      <thead><tr><th scope="col">Pair</th><th scope="col" class="num">Fills</th><th scope="col" class="num">Time between bursts</th><th scope="col" class="num">Price 1 s after a fill</th><th scope="col" class="num">Result</th><th scope="col" class="num">Earns money?</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -143,7 +144,7 @@
         <li><strong>Paper fills do not move the market.</strong> A real order would be seen by others and change what they do.</li>
         <li><strong>The place in the queue is a guess.</strong> The exchange does not publish it. The page shows the range between the best and the strictest assumption.</li>
         <li><strong>One exchange.</strong> Binance.US is not the whole market, and its prices can differ from other places for a moment.</li>
-        <li><strong>Holidays.</strong> The study runs through Christmas week and New Year, when trading can be thinner than usual.</li>
+        <li><strong>Holidays.</strong> The exploratory record is one public holiday, and the study begins in the last days of December or early January. Both may be thinner than usual.</li>
         <li><strong>Your own connection.</strong> The messages reach you a little late, and by a different delay than they reach the study&rsquo;s computer. Your numbers will differ from the record.</li>
         <li><strong>Fees change.</strong> Until 15 January 2027 makers pay nothing on Binance.US. After that Bitcoin pairs cost 1.5 basis points to make and 2.5 to take, the major coins 25 and 40, and other pairs 50 and 90. Stablecoin pairs stay free. The January switch above uses these.</li>
       </ul>
@@ -156,7 +157,8 @@
       <dt>Order book</dt><dd>The list of orders waiting on the exchange: people who want to buy at a stated price, and people who want to sell at a stated price.</dd>
       <dt>Bid, ask, spread</dt><dd>The bid is the highest price anyone is waiting to pay. The ask is the lowest price anyone is waiting to accept. The spread is the gap between them.</dd>
       <dt>Maker and taker</dt><dd>A maker puts an order on the book and waits. A taker accepts an order that is already there and trades at once. Exchanges usually charge takers more.</dd>
-      <dt>Fill</dt><dd>A trade that uses up some or all of one of the robot&rsquo;s orders.</dd>
+      <dt>Fill</dt><dd>A trade that uses up some or all of one of the robot&rsquo;s orders. One trade can show up as several fills, so the table also counts bursts: fills of one pair and side less than a millisecond apart.</dd>
+      <dt>Stretch</dt><dd>A ten-minute piece of the recorded tape, used in the exploratory record in place of a day.</dd>
       <dt>Queue</dt><dd>Orders at the same price are served in the order they arrived. Being at the front of the queue means being filled first.</dd>
       <dt>Basis point</dt><dd>A hundredth of a percent. A price of 50,000 dollars moving by one basis point moves by 5 dollars.</dd>
       <dt>Markout</dt><dd>How far the price has moved some time after a fill, counted in the robot&rsquo;s favour. It is what each line of the fan shows.</dd>
@@ -169,7 +171,7 @@
 </main>
 
 <footer>
-  <p>Code and data on <a href="https://github.com/kushwahaamar-dev/sortaquant">GitHub</a>. The engine on this page is the same Rust code that makes the record, compiled to WebAssembly. Prices come straight from Binance&rsquo;s public streams to your browser; nothing is stored or sent anywhere.</p>
+  <p>Code and data on <a href="https://github.com/kushwahaamar-dev/sortaquant">GitHub</a>. The engine on this page is the same Rust code that makes the record, compiled to WebAssembly. Prices come straight from Binance&rsquo;s public streams to your browser, and the record is read from two small files on GitHub. The page stores only your choice of light or dark.</p>
 </footer>
 <script type="module" src="js/main.js"></script>
 </body>

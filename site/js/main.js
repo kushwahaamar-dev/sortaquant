@@ -1,8 +1,8 @@
-import { Fan, HORIZON_LABELS } from './fan.js';
+import { Fan, HORIZON_LABELS, MIN_AVERAGE, ROUGH_BELOW } from './fan.js';
 import { Feed, nowUs } from './live.js';
-import { fanFill, loadExample, loadExploratory, loadResults } from './record.js';
+import { fanFill, loadExample, loadExploratory, loadResults, waitFor } from './record.js';
 import { Robot, gapLine, isBuilt, loadEngine, messageLine } from './robot.js';
-import { answerText, ago, dateText, decimalsOf, dollars, plain, price, recordRows, resultName, seconds, signed, unitName } from './ui.js';
+import { answerText, ago, dateText, decimalsOf, dollars, plain, price, recordRows, seconds, signed, verdictHtml } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,6 +13,7 @@ const app = {
   instruments: [],
   bySymbol: new Map(),
   record: null,
+  summary: null,
   example: null,
   built: { leader: false, brain: false, january: false, touch: false },
   engineOk: false,
@@ -47,7 +48,7 @@ async function init() {
   app.instruments = instruments.instruments;
   app.bySymbol = new Map(app.instruments.map((i) => [i.symbol, i]));
   app.example = example;
-  app.record = exploratory ?? example?.record ?? null;
+  app.record = exploratory;
   renderRecordSection({ state: 'loading' });
 
   try {
@@ -69,8 +70,11 @@ async function init() {
   chooseDefaultPair();
   start();
 
-  loadResults({ onProgress: (done, total) => renderRecordSection({ state: 'loading', done, total }) }).then((result) => {
-    if (result.state === 'ok') app.record = result.record;
+  loadResults().then((result) => {
+    if (result.state === 'ok') {
+      app.record = result.record;
+      app.summary = result.summary;
+    }
     renderRecordSection(result);
     setRecordBehind();
     note();
@@ -100,8 +104,8 @@ function chooseDefaultPair() {
   const record = app.record;
   let best = 'BTCUSD';
   if (record) {
-    const busiest = [...record.symbols].sort((a, b) => record.perPair[b].fills - record.perPair[a].fills);
-    if (busiest.length) best = busiest[0];
+    const busiest = [...record.pairs].sort((a, b) => b.fills - a.fills);
+    if (busiest.length) best = busiest[0].symbol;
   }
   const wanted = params.get('pair');
   app.pair = app.bySymbol.has(wanted) ? wanted : best;
@@ -221,8 +225,8 @@ function startExample(why) {
   app.mode = 'example';
   fan.liveName = 'the example';
   app.why = why;
-  const rows = (app.example?.session.fills ?? []).filter((f) => f.pair === app.pair && f.kind === 'maker');
-  app.playback = { rows, start: app.example?.session.start_us ?? 0, shown: 0, since: performance.now(), speed: 10 };
+  const rows = (app.example?.fills ?? []).filter((f) => f.pair === app.pair && f.kind === 'maker');
+  app.playback = { rows, start: app.example?.start_us ?? 0, shown: 0, since: performance.now(), speed: 10 };
   app.timer = setInterval(playExample, 250);
   setRecordBehind();
   render();
@@ -288,16 +292,14 @@ function pushFan() {
 }
 
 function setRecordBehind() {
-  const hide = app.mode === 'example' && app.record?.kind === 'example';
-  const rows = hide ? [] : (app.record?.recentFills[app.pair] ?? []);
+  const rows = app.record?.fills[app.pair] ?? [];
   fan.setRecord(rows.map((r) => fanFill(r, useLeader())));
 }
 
 // ---------- words and numbers ----------
 
 function typicalWait() {
-  const p = app.record?.perPair[app.pair];
-  return p?.medianWaitS ?? null;
+  return waitFor(app.record, app.pair);
 }
 
 const recordName = () => ({ results: 'record', exploratory: 'exploratory record' })[app.record?.kind] ?? 'recorded example';
@@ -418,8 +420,24 @@ function renderAccount() {
     'In cents of paper money, after fees, counting what is still held as if sold at once. Fills so far: ' + `${snap.maker_fills}, sell-offs: ${snap.unwind_fills}.`;
 }
 
+/** Parts of one trade (same side, kind and price, less than a second apart) as one row. */
+function mergeParts(rows) {
+  const out = [];
+  for (const r of rows) {
+    const last = out.at(-1);
+    if (last && last.side === r.side && last.kind === r.kind && last.price === r.price && Math.abs(r.t_us - last.t_us) < 1e6) {
+      last.parts += 1;
+      last.total += Number(r.qty);
+      last.digits = Math.max(last.digits, decimalsOf(r.qty));
+    } else {
+      out.push({ ...r, parts: 1, total: Number(r.qty), digits: decimalsOf(r.qty) });
+    }
+  }
+  return out;
+}
+
 function renderFills() {
-  const rows = app.rows.filter(Boolean).slice(-8).reverse();
+  const rows = mergeParts(app.rows.filter(Boolean)).slice(-8).reverse();
   $('fills-empty').hidden = rows.length > 0;
   const instrument = app.bySymbol.get(app.pair);
   const d = decimalsOf(instrument.tick);
@@ -428,9 +446,12 @@ function renderFills() {
     .map((r) => {
       const buy = r.side === 'buy';
       const unwind = r.kind === 'unwind';
-      const what = unwind ? `${buy ? 'Bought back' : 'Sold off'} ${r.qty} ${instrument.base} at ${price(r.price, d)} to cut risk` : `${buy ? 'Bought' : 'Sold'} ${r.qty} ${instrument.base} at ${price(r.price, d)}`;
+      const qty = `${plain(r.total, r.digits)} ${instrument.base}${r.parts > 1 ? ` in ${r.parts} pieces` : ''}`;
+      const what = unwind ? `${buy ? 'Bought back' : 'Sold off'} ${qty} at ${price(r.price, d)} to cut risk` : `${buy ? 'Bought' : 'Sold'} ${qty} at ${price(r.price, d)}`;
       const mo = useLeader() ? r.markout_leader_bp : r.markout_own_bp;
-      const after = unwind ? 'Paid the exchange\u2019s fee to do this at once.' : HORIZON_LABELS.map((l, i) => `${l} ${mo[i] === null ? '\u2026' : signed(mo[i])}`).join(' \u00B7 ') + ' bp';
+      const known = HORIZON_LABELS.filter((_, i) => mo[i] !== null).map((l) => `${l} ${signed(mo[HORIZON_LABELS.indexOf(l)])}`);
+      const waiting = HORIZON_LABELS.filter((_, i) => mo[i] === null);
+      const after = unwind ? 'Paid the exchange\u2019s fee to do this at once.' : `${known.length ? `${known.join(' \u00B7 ')} bp` : 'Price not read yet'}${waiting.length && known.length ? `, still to come: ${waiting.join(', ')}` : ''}`;
       return `<li><span class="mark ${r.side}" aria-hidden="true"></span><span class="what">${what}${nowMs ? `<span class="ago">${ago(nowMs - r.t_us / 1000)}</span>` : ''}</span><span class="after">${after}</span></li>`;
     })
     .join('');
@@ -440,14 +461,19 @@ function renderFills() {
 
 function readout() {
   const sums = fan.summary();
-  const live = fan.live.length >= 3;
+  const live = fan.live.length >= MIN_AVERAGE;
   const who = app.mode === 'example' ? 'the example' : 'your session';
   const record = fan.showRecord && fan.record.length > 0;
   const at = fan.hover ?? 1;
-  const phrase = (s, name) => (s.mean === null ? null : `${name} ${signed(s.mean, 2)} bp${s.lo === null ? '' : ` (${signed(s.lo, 2)} to ${signed(s.hi, 2)})`}, ${s.n} fills`);
-  const bits = [live ? phrase(sums.live[at], who) : null, record ? phrase(sums.record[at], 'the record') : null].filter(Boolean);
+  const phrase = (s, name) => {
+    if (s.mean === null) return null;
+    if (s.n < MIN_AVERAGE) return `${name}: only ${s.n} ${s.n === 1 ? 'fill has' : 'fills have'} reached this moment, too few for an average`;
+    const rough = s.n < ROUGH_BELOW ? ', rough' : '';
+    return `${name} ${signed(s.mean, 2)} bp (${signed(s.lo, 2)} to ${signed(s.hi, 2)}, too narrow because fills overlap${rough}), ${s.n} fills`;
+  };
+  const bits = [live ? phrase(sums.live[at], who) : null, record ? phrase(sums.record[at], `the sample of ${fan.record.length} recorded fills`) : null].filter(Boolean);
   const lead = fan.hover === null ? `Average ${HORIZON_LABELS[at]} after a fill` : `Average ${HORIZON_LABELS[at]} after a fill`;
-  $('fan-readout').textContent = bits.length ? `${lead}: ${bits.join('; ')}.` : fan.live.length ? `Your session has ${fan.live.length} ${fan.live.length === 1 ? 'fill' : 'fills'}; an average needs three.` : '';
+  $('fan-readout').textContent = bits.length ? `${lead}: ${bits.join('; ')}.` : fan.live.length ? `Your session has ${fan.live.length} ${fan.live.length === 1 ? 'fill' : 'fills'}; an average is drawn from ten.` : '';
 }
 
 let summarySince = -Infinity;
@@ -474,47 +500,35 @@ function renderRecordSection(result) {
   const status = $('record-status');
   const record = app.record;
   const labels = Object.fromEntries(app.instruments.map((i) => [i.symbol, `${i.base}/${i.quote}`]));
-  if (result.state === 'loading') {
-    status.textContent = result.total ? `Reading the results branch: ${result.done} of ${result.total} session files.` : 'Reading the results branch.';
-  } else if (result.state === 'ok') {
-    status.textContent = `${record.sessions} sessions on ${record.days.length} ${record.days.length === 1 ? 'day' : 'days'}, from ${dateText(record.first)} to ${dateText(record.last)}. ${record.gapSessions} of them had a gap in the price feed; the longest silence was ${seconds(record.longestSilenceS)}.`;
-  } else {
-    const why = result.state === 'missing' ? 'The results branch does not exist yet, so the study has recorded nothing.' : 'GitHub could not be reached to read the results.';
-    const what = !record
-      ? 'not available either'
-      : record.kind === 'exploratory'
-        ? `the exploratory record: the same robot run over ${record.sessions} stretches of ten minutes of the tape recorded on ${dateText(record.first)}, a public holiday, while the study was being built`
-        : `${record.sessions === 1 ? 'one run' : record.sessions + ' runs'} of the robot over ten minutes of recorded prices on ${dateText(record.first)}`;
-    status.textContent = `${why} The table below is ${record?.kind === 'exploratory' ? '' : 'an example only: '}${what}. It is not part of the study.`;
-  }
   const real = record?.kind === 'results';
   const exploratory = record?.kind === 'exploratory';
-  $('result-head').textContent = record ? resultName(record) : 'Result per day';
-  $('unit-head').textContent = record ? unitName(record) : 'Days';
+  const unit = real ? 'day' : 'stretch';
+  const unitPlural = real ? 'days' : 'stretches';
+  if (result.state === 'loading') {
+    status.textContent = 'Reading the results branch.';
+  } else if (result.state === 'ok') {
+    status.textContent = `${record.sessions} sessions on ${record.units} ${record.units === 1 ? 'day' : 'days'}, from ${dateText(record.first_us)} to ${dateText(record.last_us)}. ${record.gap_sessions} of them had a gap in the price feed; the longest silence was ${seconds(record.longest_silence_s)}.`;
+  } else {
+    const why = result.state === 'missing' ? 'The study has not recorded anything yet (there is no results branch).' : 'GitHub could not be reached to read the results.';
+    const what = exploratory
+      ? `the exploratory record: the same robot on ${record.sessions} stretches of ten minutes of the tape recorded from ${dateText(record.first_us)}, over a public holiday, while the study was being built`
+      : 'not available either';
+    status.textContent = `${why} The table below is ${what}. It is not part of the study.`;
+  }
   $('record-caption').textContent = real
-    ? `Result is in cents of paper money on orders of about 50 dollars. Per pair, over the days recorded. Intervals are 95 % and widened for looking at ${record.looks} pairs at once.`
+    ? `Result is in basis points of the money traded (a basis point is a hundredth of a percent), after fees and after selling off what the robot held, over ${record.units} ${unitPlural}. Intervals are 95 % and widened for looking at every pair at once.`
     : exploratory
-      ? `Exploratory, not the study. Cents of paper money on orders of about 50 dollars, per pair, over ${record.sessions} stretches of ten minutes. Intervals are 95 % and widened for looking at ${record.looks} pairs at once, but stretches from one morning share one market, so they are too narrow.`
-      : 'Example, not the study. The robot on ten minutes of recorded prices.';
+      ? `Exploratory, not the study. Basis points of the money traded, per pair, over ${record.units} stretches of ten minutes, with the same interval and the same words as the study. Stretches from one holiday share one market, so the intervals are too narrow.`
+      : '';
   const shown = app.allPairs ? Infinity : PAIRS_SHOWN;
-  $('record-table').tBodies[0].innerHTML = record ? recordRows(record, labels, shown) : '';
+  $('record-table').tBodies[0].innerHTML = record ? recordRows(record, labels, shown, unit) : '';
   const more = $('more-pairs');
-  more.hidden = !record || record.symbols.length <= PAIRS_SHOWN;
-  more.textContent = app.allPairs ? `Show only the ${PAIRS_SHOWN} busiest pairs` : `Show all ${record?.symbols.length ?? ''} pairs`;
-  const answer = answerText(real || exploratory ? record : null);
-  $('answer').textContent = $('record-answer').textContent = answer;
-  $('verdict').innerHTML = verdictHtml(real ? record : null);
-  const spreadNote = ' The price column runs from the fill price to the mid price, so it starts with the half spread already in hand. On a pair with a wide spread, such as VET/USDT, it is large and positive, and the result column, which also pays for selling off, can still be negative.';
-  $('record-notes').textContent = (real
-    ? 'Result per day is the sum over a day\u2019s sessions, in cents of paper money, after fees, with open positions counted as if sold at once into the book. Day is the unit for the interval, so a pair needs at least two days before it gets one. Stablecoin-quoted amounts are counted as dollars.'
-    : exploratory
-      ? 'Result per 10 minutes is in cents of paper money, after fees, with open positions counted as if sold at once. Each stretch is its own session of the robot: plain, strict queue rule, free making. Fills in the fan are a random sample of about 120 per pair. Stablecoin-quoted amounts are counted as dollars.'
-      : 'Result is in cents of paper money, after fees, with open positions counted as if sold at once. One run has no days to build an interval from, so the interval column stays empty.') + spreadNote;
-}
-
-function verdictHtml(record) {
-  if (!record) return '<p><strong>No verdict yet.</strong></p><p>The study has not produced any sessions, so there is nothing to judge.</p>';
-  return `<p><strong>No verdict yet.</strong></p><p>The study prints its verdict when it ends on 15 January 2027, with wording fixed in advance. So far it has ${record.days.length} ${record.days.length === 1 ? 'day' : 'days'} of results. This page does not know how many days the rule asks for, so it cannot say how much is missing.</p>`;
+  more.hidden = !record || record.pairs.length <= PAIRS_SHOWN;
+  more.textContent = app.allPairs ? `Show only the ${PAIRS_SHOWN} busiest pairs` : `Show all ${record?.pairs.length ?? ''} pairs`;
+  $('answer').textContent = answerText(record);
+  $('verdict').innerHTML = verdictHtml(real ? record : null, real ? app.summary : null);
+  const spreadNote = ' The price column runs from the fill price to the mid price, so it starts with the half spread already in hand. On a pair with a wide spread it is large and positive, and the result column, which also pays for selling off, can still be negative.';
+  $('record-notes').textContent = `Fills are the pieces of trades that used up the robot\u2019s orders; a burst is the fills of one pair and side less than a millisecond apart, which come from one trade. Stablecoin-quoted amounts are counted as dollars.${spreadNote}`;
 }
 
 init();

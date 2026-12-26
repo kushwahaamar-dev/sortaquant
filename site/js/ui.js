@@ -1,5 +1,3 @@
-import { MIN_PAIR_DAYS } from './record.js';
-
 // Turning numbers into the words and rows the page shows. No state lives here.
 
 export const MINUS = '\u2212';
@@ -52,50 +50,59 @@ export function interval(m, digits, unit) {
 export const dateText = (us) =>
   new Date(us / 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** What one row of the record's table counts: days in the study, ten-minute stretches in the exploratory record. */
-export const resultName = (record) => (record.kind === 'results' ? 'Result per day' : 'Result per 10 minutes');
-export const unitName = (record) => (record.kind === 'results' ? 'Days' : 'Stretches');
+const CALL = { yes: 'Yes', no: 'No', cant_tell: 'Can\u2019t tell', 'too thin': 'Too few days to test', 'no fills': 'No fills' };
+
+function result(p, unit) {
+  const e = p.estimate;
+  if (!e) return `<td class="num" data-label="Result" data-field="net"><span class="range">${p.result === 'too thin' ? `filled on ${p.active_units} ${p.active_units === 1 ? unit : unit + 's'} only` : 'no fills'}</span></td>`;
+  return `<td class="num" data-label="Result, basis points of the money traded" data-field="net"><span class="v">${signed(e.bp, 2)} bp</span><small class="range">${signed(e.lo, 2)} to ${signed(e.hi, 2)}</small></td>`;
+}
 
 /** The rows of the table of pairs: every pair of the record, busiest first, with the totals row on top. */
-export function recordRows(record, labels, limit = Infinity) {
+export function recordRows(record, labels, limit = Infinity, unit = 'day') {
   const rows = [];
   const all = record.all;
+  const total = all.estimate ? result({ estimate: all.estimate }, unit) : '<td class="num" data-label="Result" data-field="net">\u2013</td>';
   rows.push(`<tr class="all"><th scope="row">All pairs together</th>
-    <td class="num" data-label="Fills" data-field="fills">${plain(all.fills, 0)}</td>
-    <td class="num" data-label="Typical time between bursts of fills">\u2013</td>
-    <td class="num" data-label="Price 1 s after a fill (plus is in the robot’s favour)">\u2013</td>
-    ${interval(all.netCentsPerDay, 1, '\u00A2').replace('<td class="num">', `<td class="num" data-label="${resultName(record)}" data-field="net">`)}
-    <td class="num" data-label="${unitName(record)}" data-field="days">${record.days.length}</td></tr>`);
-  const symbols = [...record.symbols].sort((a, b) => record.perPair[b].fills - record.perPair[a].fills);
-  for (const sym of symbols.slice(0, limit)) {
-    const p = record.perPair[sym];
-    const thin = record.kind === 'results' && p.activeDays < MIN_PAIR_DAYS;
-    const tooThin = `<td class="num" data-label="Result" data-field="net"><span class="range">too thin to test: filled on ${p.activeDays} ${p.activeDays === 1 ? 'day' : 'days'}</span></td>`;
-    rows.push(`<tr data-pair="${sym}"><th scope="row">${labels[sym] ?? sym}</th>
-      <td class="num" data-label="Fills" data-field="fills">${plain(p.fills, 0)}</td>
-      <td class="num" data-label="Typical time between bursts of fills" data-field="wait">${seconds(p.medianWaitS)}</td>
-      ${interval(p.mo1bp, 1, 'bp').replace('<td class="num">', '<td class="num" data-label="Price 1 s after a fill (plus is in the robot’s favour)" data-field="mo1">')}
-      ${thin ? tooThin : interval(p.netCentsPerDay, 1, '\u00A2').replace('<td class="num">', `<td class="num" data-label="${resultName(record)}" data-field="net">`)}
-      <td class="num" data-label="${unitName(record)}" data-field="days">${p.days}</td></tr>`);
+    <td class="num" data-label="Fills" data-field="fills">${plain(all.fills, 0)}<small class="range">${plain(all.bursts, 0)} bursts</small></td>
+    <td class="num" data-label="Typical time between bursts">\u2013</td>
+    <td class="num" data-label="Price 1 s after a fill">\u2013</td>
+    ${total}
+    <td class="num" data-label="Does it earn money?" data-field="call">${CALL[all.result]}</td></tr>`);
+  const sorted = [...record.pairs].sort((a, b) => b.fills - a.fills);
+  for (const p of sorted.slice(0, limit)) {
+    const price1 = p.mo1_bp === null ? '\u2013' : `${signed(p.mo1_bp, 1)} bp`;
+    rows.push(`<tr data-pair="${p.symbol}"><th scope="row">${labels[p.symbol] ?? p.symbol}</th>
+      <td class="num" data-label="Fills" data-field="fills">${plain(p.fills, 0)}<small class="range">${plain(p.bursts, 0)} bursts</small></td>
+      <td class="num" data-label="Typical time between bursts" data-field="wait">${seconds(p.wait_s)}</td>
+      <td class="num" data-label="Price 1 s after a fill" data-field="mo1">${price1}</td>
+      ${result(p, unit)}
+      <td class="num" data-label="Does it earn money?" data-field="call">${CALL[p.result]}</td></tr>`);
   }
   return rows.join('\n');
 }
 
 /**
- * One plain sentence on what the record says so far, for the top of the page and the top of the table.
- * It only repeats what the table's intervals show, and names the record it comes from.
+ * One plain sentence on what the record says, for the top of the page. It repeats the record's own estimate
+ * and names the record it comes from.
  */
 export function answerText(record) {
-  if (!record || record.kind === 'example') return '';
+  if (!record) return '';
+  const all = record.all;
+  if (!all.estimate) return 'There is no estimate yet.';
+  const { bp, lo, hi } = all.estimate;
+  const verdict = hi < 0 ? 'lost money' : lo > 0 ? 'made money' : 'neither clearly made nor lost money';
+  const range = `${signed(lo, 2)} to ${signed(hi, 2)}`;
   if (record.kind === 'results') {
-    const n = record.days.length;
-    return `The study has ${n} ${n === 1 ? 'day' : 'days'} of results so far and prints its verdict on 15 January 2027.`;
+    return `The study so far: over ${record.units} ${record.units === 1 ? 'day' : 'days'} the plain robot ${verdict}, ${signed(bp, 2)} basis points of the money it traded (95 % interval ${range}). Interim; the verdict comes on 15 January 2027.`;
   }
-  const all = record.all.netCentsPerDay;
-  const tested = record.symbols.filter((s) => record.perPair[s].netCentsPerDay.lo !== null);
-  const below = tested.filter((s) => record.perPair[s].netCentsPerDay.hi < 0).length;
-  const above = tested.filter((s) => record.perPair[s].netCentsPerDay.lo > 0).length;
-  const verdict = all.hi < 0 ? 'lost money' : all.lo > 0 ? 'made money' : 'neither clearly made nor lost money';
   const hours = plain(record.sessions / 6, 1);
-  return `Before the study began, on ${hours} hours of one holiday, the plain robot ${verdict}: ${signed(all.mean, 1)} cents per 10 minutes over all pairs (${signed(all.lo, 1)} to ${signed(all.hi, 1)}), on orders of about 50 dollars. ${below} of the ${tested.length} pairs it was filled on often enough to judge have an interval below zero and ${above} have one above zero. This is exploratory and is not the study\u2019s verdict.`;
+  return `Before the study began, on ${hours} hours of a holiday, a plain robot ${verdict}: ${signed(bp, 2)} basis points of the money it traded (95 % interval ${range}). Exploratory, not the study\u2019s verdict.`;
+}
+
+/** The study's own sentence, as the results branch has it so far, or a note that there is nothing yet. */
+export function verdictHtml(record, summary) {
+  if (!record || !summary) return '<p><strong>No verdict yet.</strong> The study has not produced any sessions.</p>';
+  const counted = `${summary.sessions_counted} of ${summary.sessions} sessions count, on ${summary.days} days.`;
+  return `<p><strong>No verdict yet.</strong> The study prints its verdict on 15 January 2027. This is the same sentence computed on what exists so far, and it will change. ${counted}</p><p class="interim">${summary.verdict_text}</p>`;
 }

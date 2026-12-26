@@ -12,6 +12,10 @@ const X = [0, ...HORIZONS_S.map(stretch)];
 const SOFT = 1;
 const TICKS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 
+/** An average is drawn only from this many fills at a moment, and called rough below the second number. */
+export const MIN_AVERAGE = 10;
+export const ROUGH_BELOW = 30;
+
 const GROW_MS = 650;
 const SETTLE_MS = 1800;
 const ease = (t) => 1 - (1 - t) ** 3;
@@ -99,14 +103,14 @@ export class Fan {
   layout(width) {
     const compact = width < 560;
     const height = this.canvas.getBoundingClientRect().height;
-    const margin = { l: compact ? 34 : 52, r: compact ? 14 : 150, t: 18, b: 34 };
+    const margin = { l: compact ? 34 : 52, r: compact ? 24 : 150, t: compact ? 24 : 18, b: 34 };
     return { compact, plot: { x: margin.l, y: margin.t, w: width - margin.l - margin.r, h: height - margin.t - margin.b } };
   }
 
   colors() {
     const css = getComputedStyle(this.canvas);
     const get = (name) => css.getPropertyValue(name).trim();
-    return { buy: get('--buy'), sell: get('--sell'), ink: get('--ink'), muted: get('--muted'), grid: get('--rule'), past: get('--past'), paper: get('--paper') };
+    return { buy: get('--buy'), sell: get('--sell'), ink: get('--ink'), muted: get('--muted'), grid: get('--grid'), past: get('--past'), paper: get('--paper'), accent: get('--accent') };
   }
 
   targetScale(lines) {
@@ -175,7 +179,7 @@ export class Fan {
 
     const sums = this.summary();
     if (this.showRecord) this.average(ctx, sums.record, c.muted, c.muted, px, y, plot, { dash: [5, 4], bandAlpha: 0.1, width: 2 });
-    if (this.live.length >= 3) this.average(ctx, sums.live, c.ink, c.ink, px, y, plot, { dash: [], bandAlpha: 0.16, width: 2.6 });
+    if (this.live.length >= MIN_AVERAGE) this.average(ctx, sums.live, c.accent, c.accent, px, y, plot, { dash: [], bandAlpha: 0.16, width: 3.4, halo: c.paper });
     this.labels(ctx, c, sums, px, y, plot, compact);
     this.hoverRule(ctx, c, sums, px, y, plot);
     if (animating) this.draw();
@@ -229,14 +233,17 @@ export class Fan {
     ctx.globalAlpha = 1;
   }
 
-  average(ctx, summary, line, band, px, y, plot, { dash, bandAlpha, width }) {
+  average(ctx, summary, line, band, px, y, plot, { dash, bandAlpha, width, halo = null }) {
     const pts = [[0, 0, 0, 0]];
+    let fewest = Infinity;
     for (let i = 0; i < summary.length; i++) {
       const s = summary[i];
-      if (s.mean === null) break;
+      if (s.mean === null || s.n < MIN_AVERAGE) break;
+      fewest = Math.min(fewest, s.n);
       pts.push([i + 1, s.mean, s.lo ?? s.mean, s.hi ?? s.mean]);
     }
     if (pts.length < 2) return;
+    const rough = fewest < ROUGH_BELOW;
     ctx.save();
     ctx.beginPath();
     ctx.rect(plot.x - 1, plot.y - 1, plot.w + 2, plot.h + 2);
@@ -245,18 +252,29 @@ export class Fan {
     pts.forEach(([i, , , hi], k) => (k ? ctx.lineTo(px(i), y(hi)) : ctx.moveTo(px(i), y(hi))));
     [...pts].reverse().forEach(([i, , lo]) => ctx.lineTo(px(i), y(lo)));
     ctx.closePath();
-    ctx.globalAlpha = bandAlpha;
+    ctx.globalAlpha = rough ? bandAlpha / 2 : bandAlpha;
     ctx.fillStyle = band;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.beginPath();
     pts.forEach(([i, m], k) => (k ? ctx.lineTo(px(i), y(m)) : ctx.moveTo(px(i), y(m))));
-    ctx.setLineDash(dash);
+    ctx.lineJoin = 'round';
+    if (halo) {
+      ctx.strokeStyle = halo;
+      ctx.lineWidth = width + 3;
+      ctx.stroke();
+    }
+    ctx.setLineDash(rough ? [2, 4] : dash);
     ctx.strokeStyle = line;
     ctx.lineWidth = width;
-    ctx.lineJoin = 'round';
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.fillStyle = line;
+    for (const [i, m] of pts.slice(1)) {
+      ctx.beginPath();
+      ctx.arc(px(i), y(m), 3, 0, 2 * Math.PI);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -301,9 +319,9 @@ export class Fan {
       ctx.restore();
     }
     if (width < 560) {
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('bp', plot.x - 6, plot.y - 3);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('price moved, basis points', 4, 2);
     }
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
@@ -319,8 +337,9 @@ export class Fan {
       for (let i = summary.length - 1; i >= 0; i--) if (summary[i].mean !== null) return [i + 1, summary[i].mean];
       return null;
     };
-    if (this.live.length >= 3) entries.push({ at: last(sums.live), text: `average of ${this.liveName}`, color: c.ink });
-    if (this.showRecord && this.record.length) entries.push({ at: last(sums.record), text: 'average of the record', color: c.muted });
+    const lastEnough = (summary) => last(summary.map((s) => (s.n >= MIN_AVERAGE ? s : { mean: null })));
+    if (this.live.length >= MIN_AVERAGE) entries.push({ at: lastEnough(sums.live), text: `average of ${this.liveName}`, color: c.accent });
+    if (this.showRecord && this.record.length) entries.push({ at: lastEnough(sums.record), text: 'average of the record', color: c.muted });
     ctx.font = '600 12px system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -347,9 +366,9 @@ export class Fan {
     ctx.strokeStyle = c.ink;
     ctx.lineWidth = 1;
     ctx.stroke();
-    for (const [summary, color, on] of [[sums.record, c.muted, this.showRecord], [sums.live, c.ink, this.live.length >= 3]]) {
+    for (const [summary, color, on] of [[sums.record, c.muted, this.showRecord], [sums.live, c.accent, this.live.length >= MIN_AVERAGE]]) {
       const s = summary[this.hover];
-      if (!on || s.mean === null) continue;
+      if (!on || s.mean === null || s.n < MIN_AVERAGE) continue;
       ctx.beginPath();
       ctx.arc(x, y(s.mean), 4, 0, 2 * Math.PI);
       ctx.fillStyle = color;

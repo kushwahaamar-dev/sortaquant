@@ -14,8 +14,8 @@ import json
 import shutil
 from pathlib import Path
 
-from sortaquant.runfile import FORMAT, JsonDict, index_entry, session_path
 from sortaquant import pagerecord
+from sortaquant.runfile import FORMAT, JsonDict, index_entry, session_path
 from sortaquant.study import Days, load_runs, render, summarize
 
 INDEX_FORMAT = "sortaquant-index"

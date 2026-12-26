@@ -13,7 +13,7 @@ from typing import Protocol
 import numpy as np
 
 from sortaquant.runfile import HEADLINE, JsonDict
-from sortaquant.stats import Floats, ratio_estimate
+from sortaquant.stats import Floats
 from sortaquant.study import Days, classify, pair_table, pooled
 
 FORMAT = "sortaquant-record"
@@ -52,7 +52,9 @@ class Stretches:
             self._traded.append(traded)
 
     def series(self, name: str, pair: str | None = None) -> tuple[Floats, Floats] | None:
-        pick = lambda book: np.array([sum(v for k, v in b.items() if pair in (None, k)) for b in book])  # noqa: E731
+        def pick(book: list[dict[str, float]]) -> Floats:
+            return np.array([sum(v for k, v in b.items() if pair in (None, k)) for b in book])
+
         return pick(self._net), pick(self._traded)
 
     def pairs(self, name: str) -> list[str]:

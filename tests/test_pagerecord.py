@@ -30,7 +30,7 @@ def test_pieces_of_one_trade_are_one_burst() -> None:
         fill("BTCUSD", "buy", t + 5_000_000),
     ]
     assert pagerecord.count_bursts(rows) == 3
-    assert abs(pagerecord.median_wait_s(rows) - 5.0) < 0.01
+    assert pagerecord.median_wait_s(rows) == 5.0
 
 
 def test_the_page_record_is_written_by_refresh_and_agrees_with_the_summary(tmp_path: Path) -> None:
