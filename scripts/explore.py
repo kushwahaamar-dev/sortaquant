@@ -7,6 +7,8 @@ is exploratory.
     uv run python scripts/explore.py run   --us F... --com F... --chunks 17 --part 0/4 --out part0.json
     uv run python scripts/explore.py calibrate --us F... --com F... --chunks 99
     uv run python scripts/explore.py merge part0.json part1.json ... --out docs/exploratory-grid.json
+    uv run python scripts/explore.py sensitivity --us F... --com F... --chunks 17
+    uv run python scripts/explore.py delay --us F... --com F...
 """
 
 import argparse
@@ -23,12 +25,26 @@ from sortaquant.runfile import CALM_MAX_RANGE_BP, COIN_SHARE, FEES, RULES, STRAT
 JsonDict = dict[str, Any]
 
 CHUNK_US = 10 * 60 * 1_000_000
-LATENCIES_US = (0, 100_000, 500_000)
+LATENCIES_US = (10_000, 100_000, 500_000)
 STUDY_LATENCY_US = 100_000
 CODE_HASH = "exploratory"
+LEADER_EDGES_BP = (0.5, 1.0, 2.0)
+"""Tried next to the leader's own setting (0: moved as soon as fair value passes the quote), and reported as a
+sensitivity check, not chosen from."""
+DELAY_CHECK_US = (0, 1_000, 10_000, 100_000)
 CALM_CANDIDATES_BP = (2.0, 5.0, 10.0, 20.0, 40.0)
 HORIZONS = (100_000, 1_000_000, 5_000_000, 30_000_000, 300_000_000)
-PAIR_KEYS = ("net", "maker_n", "maker_notional", "unwind_n", "unwind_notional", "own_1s_sum", "own_1s_n")
+PAIR_KEYS = (
+    "net",
+    "maker_n",
+    "maker_notional",
+    "unwind_n",
+    "unwind_notional",
+    "own_1s_sum",
+    "own_1s_n",
+    "through_n",
+    "orders",
+)
 
 
 def config_name(strategy: str, rule: str, latency_us: int, fees: str) -> str:
@@ -61,6 +77,7 @@ def zero() -> JsonDict:
         "fees": 0.0,
         "maker": {
             "n": 0,
+            "through": 0,
             "notional": 0.0,
             "own_sum": [0.0] * 5,
             "own_n": [0] * 5,
@@ -68,6 +85,7 @@ def zero() -> JsonDict:
             "leader_n": [0] * 5,
         },
         "unwind": {"n": 0, "notional": 0.0},
+        "orders": 0,
         "quoting_us": 0,
         "stale_us": 0,
         "pair_time_us": 0,
@@ -84,13 +102,16 @@ def totals(session: JsonDict) -> tuple[JsonDict, dict[str, list[float]]]:
     for pair in session["pairs"]:
         symbol = pair["symbol"]
         fills = summary["fills"].get(symbol, {})
-        maker = fills.get("maker", {"n": 0, "notional": 0.0, "own_sum": [0.0] * 5, "own_n": [0] * 5})
+        maker = fills.get(
+            "maker", {"n": 0, "through": 0, "notional": 0.0, "own_sum": [0.0] * 5, "own_n": [0] * 5}
+        )
         unwind = fills.get("unwind", {"n": 0, "notional": 0.0})
         net = float(pair["net_quote"])
         fees = float(pair["maker_fee_quote"]) + float(pair["taker_fee_quote"])
         total["net"] += net
         total["fees"] += fees
         total["maker"]["n"] += maker["n"]
+        total["maker"]["through"] += maker["through"]
         total["maker"]["notional"] += maker["notional"]
         for key in ("own_sum", "own_n", "leader_sum", "leader_n"):
             for h, value in enumerate(maker.get(key, [0] * 5)):
@@ -102,6 +123,7 @@ def totals(session: JsonDict) -> tuple[JsonDict, dict[str, list[float]]]:
             total["end_inventory_quote"] += abs(float(last["position_end"]) * float(last["mid_close"]))
         quoting = summary["quoting"].get(symbol)
         if quoting:
+            total["orders"] += quoting["orders_sent"]
             total["quoting_us"] += quoting["bid_quote_us"] + quoting["ask_quote_us"]
             total["stale_us"] += quoting["stale_us"]
             total["pair_time_us"] += quoting["minutes"] * 60_000_000
@@ -113,6 +135,8 @@ def totals(session: JsonDict) -> tuple[JsonDict, dict[str, list[float]]]:
             unwind["notional"],
             maker["own_sum"][1],
             maker["own_n"][1],
+            maker["through"],
+            quoting["orders_sent"] if quoting else 0,
         ]
     return total, rows
 
@@ -208,6 +232,72 @@ def calibrate(args: argparse.Namespace) -> None:
     print(json.dumps(shares, indent=1))
 
 
+def sensitivity_configs() -> dict[str, JsonDict]:
+    """One change at a time from the study's headline settings, to see what the headline rests on."""
+    base: JsonDict = {
+        "strategy": "plain",
+        "queue_rule": "strict",
+        "fees": "making_is_free",
+        "latency_us": STUDY_LATENCY_US,
+    }
+    configs: dict[str, JsonDict] = {
+        "plain": base,
+        "plain-cap-300": {**base, "cap_quote": "300"},
+        "plain-cap-1000": {**base, "cap_quote": "1000"},
+        "plain-no-order-limit": {**base, "orders_per_10s": 4_000_000_000, "orders_per_day": 4_000_000_000},
+    }
+    for edge in LEADER_EDGES_BP:
+        configs[f"leader-edge-{edge:g}"] = {**base, "strategy": "leader", "leader_edge_bp": edge}
+    return configs
+
+
+def sensitivity(args: argparse.Namespace) -> None:
+    """Totals per stretch for the sensitivity configurations, so the document can show them as such."""
+    configs = sensitivity_configs()
+    out = replay_chunks(expand(args.us), expand(args.com), args.chunks, configs, set())
+    args.out.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    print(f"{len(configs)} configurations, {len(out['chunk_messages'])} chunks", flush=True)
+
+
+def delay(args: argparse.Namespace) -> None:
+    """The plain maker on BTCUSD over the given files as one session, at several delays, under the strict and
+    the touch queue rule."""
+    rows = []
+    for latency_us in DELAY_CHECK_US:
+        for rule in ("strict", "touch"):
+            config = {
+                "strategy": "plain",
+                "queue_rule": rule,
+                "fees": "making_is_free",
+                "latency_us": latency_us,
+                "pairs": ["BTCUSD"],
+            }
+            session = replay_lines_of(config, expand(args.us), expand(args.com))
+            makers = [f for f in session["fills"] if f["kind"] == "maker"]
+            traded = sum(float(f["price"]) * float(f["qty"]) for f in makers)
+            net = sum(float(p["net_quote"]) for p in session["pairs"])
+            rows.append(
+                {
+                    "latency_us": latency_us,
+                    "queue_rule": rule,
+                    "fills": len(makers),
+                    "through": sum(f["through"] for f in makers),
+                    "traded": traded,
+                    "net": net,
+                }
+            )
+            print(rows[-1], flush=True)
+    args.out.write_text(json.dumps({"pair": "BTCUSD", "rows": rows}, indent=1) + "\n")
+
+
+def replay_lines_of(config: JsonDict, us: list[str], com: list[str]) -> JsonDict:
+    fleet = Fleet([json.dumps(config)], CODE_HASH)
+    for _, _, venue, line in merged_lines(us, com):
+        fleet.feed_line(venue, line)
+    session: JsonDict = json.loads(fleet.finish()[0])
+    return session
+
+
 def merge(args: argparse.Namespace) -> None:
     parts = [json.loads(p.read_text()) for p in args.parts]
     head = parts[0]
@@ -264,6 +354,17 @@ def main() -> None:
     c.add_argument("--chunks", type=int, required=True)
     c.add_argument("--out", type=Path, default=Path("docs/calm-calibration.json"))
     c.set_defaults(func=calibrate)
+    sens = sub.add_parser("sensitivity")
+    sens.add_argument("--us", nargs="+", required=True)
+    sens.add_argument("--com", nargs="+", required=True)
+    sens.add_argument("--chunks", type=int, required=True)
+    sens.add_argument("--out", type=Path, default=Path("docs/exploratory-sensitivity.json"))
+    sens.set_defaults(func=sensitivity)
+    d = sub.add_parser("delay")
+    d.add_argument("--us", nargs="+", required=True)
+    d.add_argument("--com", nargs="+", required=True)
+    d.add_argument("--out", type=Path, default=Path("docs/delay-check.json"))
+    d.set_defaults(func=delay)
     m = sub.add_parser("merge")
     m.add_argument("parts", nargs="+", type=Path)
     m.add_argument("--out", type=Path, default=Path("docs/exploratory-grid.json"))

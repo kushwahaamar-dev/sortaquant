@@ -82,13 +82,10 @@ def summarize(session: JsonDict) -> JsonDict:
     for minute in session["minutes"]:
         entry = quoting.setdefault(
             minute["pair"],
-            {
-                "minutes": 0, "bid_quote_us": 0, "ask_quote_us": 0, "stale_us": 0, "orders_sent": 0,
-                "orders_refused": 0,
-            },
+            {"minutes": 0, "bid_quote_us": 0, "ask_quote_us": 0, "stale_us": 0, "orders_sent": 0},
         )
         entry["minutes"] += 1
-        for key in ("bid_quote_us", "ask_quote_us", "stale_us", "orders_sent", "orders_refused"):
+        for key in ("bid_quote_us", "ask_quote_us", "stale_us", "orders_sent"):
             entry[key] += minute[key]
     return {"fills": pairs, "quoting": quoting}
 

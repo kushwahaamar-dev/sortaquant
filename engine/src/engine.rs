@@ -60,7 +60,6 @@ struct MinuteAcc {
     ask_us: Ts,
     stale_us: Ts,
     orders: u32,
-    refused: u32,
     fills: u32,
     unwinds: u32,
 }
@@ -695,7 +694,6 @@ impl Pair {
             ask_quote_us: m.ask_us,
             stale_us: m.stale_us,
             orders_sent: m.orders,
-            orders_refused: m.refused,
             maker_fills: m.fills,
             unwind_fills: m.unwinds,
             position_end: self.position,
@@ -743,7 +741,6 @@ impl Pair {
             }
             if let Some(quote) = want {
                 if !budget.try_spend(now, config) {
-                    self.minute.refused += 1;
                     continue;
                 }
                 slot.next = Some(Order {

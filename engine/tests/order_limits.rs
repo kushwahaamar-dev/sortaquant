@@ -16,26 +16,22 @@ fn flickering_book(steps: i64) -> Vec<String> {
     lines
 }
 
-fn sent(result: &engine::SessionResult) -> (u32, u32) {
-    let rows = &result.minutes;
-    (rows.iter().map(|m| m.orders_sent).sum(), rows.iter().map(|m| m.orders_refused).sum())
+fn sent(result: &engine::SessionResult) -> u32 {
+    result.minutes.iter().map(|m| m.orders_sent).sum()
 }
 
 #[test]
 fn no_more_orders_go_out_than_the_limit_in_any_ten_seconds() {
     let config = Config::from_json(r#"{"pairs": ["BTCUSD"], "orders_per_10s": 10}"#).unwrap();
     // 100 steps of 50 ms is 5 seconds.
-    let (orders, refused) = sent(&run(config, &flickering_book(100)));
-    assert_eq!(orders, 10);
-    assert!(refused > 0);
+    assert_eq!(sent(&run(config, &flickering_book(100))), 10);
 }
 
 #[test]
 fn without_the_limit_the_same_tape_sends_an_order_for_nearly_every_step() {
     let config = Config::from_json(r#"{"pairs": ["BTCUSD"]}"#).unwrap();
-    let (orders, refused) = sent(&run(config, &flickering_book(100)));
+    let orders = sent(&run(config, &flickering_book(100)));
     assert!(orders > 90, "{orders}");
-    assert_eq!(refused, 0);
 }
 
 #[test]
@@ -46,16 +42,14 @@ fn ordering_resumes_when_the_window_has_passed() {
     lines.extend((1..=12).map(|s| bbo(5_010 + s * 1_000, "btcusd", "100.00", "100.02")));
     lines.push(bbo(18_100, "btcusd", "99.99", "100.02"));
     lines.push(bbo(18_200, "btcusd", "100.00", "100.02"));
-    let (orders, _) = sent(&run(config, &lines));
+    let orders = sent(&run(config, &lines));
     assert!(orders > 10, "{orders}");
 }
 
 #[test]
 fn the_daily_limit_holds_too() {
     let config = Config::from_json(r#"{"pairs": ["BTCUSD"], "orders_per_day": 5}"#).unwrap();
-    let (orders, refused) = sent(&run(config, &flickering_book(100)));
-    assert_eq!(orders, 5);
-    assert!(refused > 0);
+    assert_eq!(sent(&run(config, &flickering_book(100))), 5);
 }
 
 #[test]

@@ -372,13 +372,6 @@
           "type": "integer",
           "format": "int64"
         },
-        "orders_refused": {
-          "description": "Times the account's order limits turned a new order away. A retry on the next event counts again.",
-          "type": "integer",
-          "format": "uint32",
-          "default": 0,
-          "minimum": 0
-        },
         "orders_sent": {
           "type": "integer",
           "format": "uint32",

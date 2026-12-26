@@ -102,9 +102,6 @@ pub struct MinuteRow {
     /// Microseconds the depth feed counted as lost.
     pub stale_us: Ts,
     pub orders_sent: u32,
-    /// Times the account's order limits turned a new order away. A retry on the next event counts again.
-    #[serde(default)]
-    pub orders_refused: u32,
     pub maker_fills: u32,
     pub unwind_fills: u32,
     pub position_end: Fx,
