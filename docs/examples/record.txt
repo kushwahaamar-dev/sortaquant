@@ -1,4 +1,4 @@
 $ sortaquant record --out tape --minutes 0.5 && find tape -name '*.gz' | sort
 recording to tape (Ctrl-C to stop)
-tape/binance_com/20261226/03-1798254240.jsonl.gz
-tape/binance_us/20261226/03-1798254240.jsonl.gz
+tape/binance_com/20261226/03-1798256994.jsonl.gz
+tape/binance_us/20261226/03-1798256994.jsonl.gz

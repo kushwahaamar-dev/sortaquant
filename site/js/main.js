@@ -436,7 +436,7 @@ function readout() {
   $('fan-readout').textContent = bits.length ? `${lead}: ${bits.join('; ')}.` : fan.live.length ? `Your session has ${fan.live.length} ${fan.live.length === 1 ? 'fill' : 'fills'}; an average needs three.` : '';
 }
 
-let summarySince = 0;
+let summarySince = -Infinity;
 function summaryText() {
   const now = performance.now();
   if (now - summarySince < 4000) return;

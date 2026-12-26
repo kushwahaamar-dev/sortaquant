@@ -382,22 +382,27 @@ def svg_page(width: int, height: int, body: str, label: str) -> str:
 
 def configuration_chart(grid: JsonDict) -> str:
     rows = [(s, r) for s in STRATEGIES for r in RULES]
-    left, top, row_h, panel_w, gap = 130, 40, 20, 280, 40
+    left, top, row_h, panel_w, gap = 130, 40, 20, 280, 60
     height = top + row_h * len(rows) + 50
     width = left + 2 * panel_w + gap + 20
     body = []
-    panels = (
-        ("free", "Making is free", (-4.0, 0.5), BLUE),
-        ("jan", "January 2027 fees", (-80.0, 0.0), ORANGE),
-    )
-    for p, (fees, title, (lo, hi), color) in enumerate(panels):
+    panels = (("free", "Making is free", BLUE), ("jan", "January 2027 fees", ORANGE))
+    for p, (fees, title, color) in enumerate(panels):
         x0 = left + p * (panel_w + gap)
+        seen = [estimate(grid, name_of(s, r, 100, fees)) for s, r in rows]
+        step = next(
+            s
+            for s in (0.5, 1, 2, 5, 10, 20, 50)
+            if (max(e.hi for e in seen) - min(e.lo for e in seen)) / s <= 6
+        )
+        lo = math.floor(min(e.lo for e in seen) / step) * step
+        hi = math.ceil(max(0.0, max(e.hi for e in seen)) / step) * step
 
         def x_of(v: float, x0: int = x0, lo: float = lo, hi: float = hi) -> float:
             return x0 + (min(max(v, lo), hi) - lo) / (hi - lo) * panel_w
 
         body.append(f'<text x="{x0}" y="22" font-weight="bold">{title}</text>')
-        ticks = np.linspace(lo, hi, 5)
+        ticks = np.arange(lo, hi + step / 2, step)
         for tick in ticks:
             body.append(
                 f'<line class="grid" x1="{x_of(tick):.1f}" x2="{x_of(tick):.1f}" y1="{top - 8}" y2="{top + row_h * len(rows)}"/>'
@@ -504,14 +509,19 @@ def markout_sentence(grid: JsonDict) -> str:
     )
 
 
-def delay_sentence(grid: JsonDict) -> str:
+def delay_sentence(grid: JsonDict, theory: JsonDict) -> str:
+    cases = {c["label"]: sum(r["maker_fills"] for r in c["runs"]) for c in theory["cases"]}
+    theory_fills = (
+        cases["no information, no delay, strict rule"],
+        cases["no information, 100 ms delay, strict rule"],
+    )
     fills = [fills_of(grid, name_of("plain", "strict", d, "free")) for d in DELAYS_MS]
     bps = [estimate(grid, name_of("plain", "strict", d, "free")).bp for d in DELAYS_MS]
     return (
         f"For the plain maker the result per dollar traded falls with each step of delay ({bps[0]:+.2f}, {bps[1]:+.2f}, "
         f"{bps[2]:+.2f} bp), while the number of fills rises from {fills[0]:,} at no delay to {fills[1]:,} at 100 ms and "
-        f"falls to {fills[2]:,} at 500 ms. In the made-up market below, a delay only ever removes fills. "
-        "On the real tape more fills with a delay is what happens here, and I have not traced why. One guess, untested: "
+        f"falls to {fills[2]:,} at 500 ms. In the made-up market below, a 100 ms delay removed fills ({theory_fills[0]:,} to {theory_fills[1]:,}). "
+        "On the real tape a delay added fills, and I have not traced why. One guess, untested: "
         "an order that is being moved stays live until the cancel lands, so a price that runs through it fills the old order, "
         "and those fills are the ones the price then keeps moving away from."
     )
@@ -561,25 +571,27 @@ def stale_bullet(grid: JsonDict, gaps: JsonDict, before: JsonDict) -> str:
     old = before["configs"][name_of("plain", "strict", 100, "free")]
     old_share = old["stale_us"] / (old["pair_minutes"] * 60e6)
     now = stale_share(grid)
+    fills_first, bp_first = first_stretches(grid, before["chunks"])
     return (
         "* Stale books: the first version of the engine pulled a pair's quotes when no depth frame of that pair had come for two "
         "seconds. Binance sends a depth frame only when the book changes, so on the raw tape the depth feed of a pair was silent for "
         f"more than two seconds for {100 * quiet_shares[len(quiet_shares) // 2]:.0f}% of the time for the median pair and "
         f"{100 * quiet_shares[-1]:.0f}% for the quietest ({gaps['minutes']} minutes of tape, `scripts/feed_gaps.py`). "
-        f"On the first {before['chunks']} stretches that rule marked {100 * old_share:.1f}% of pair time as stale, took quiet "
-        "pairs out of the market, and would have made the study's own rule (drop a session with more than "
-        f"{100 * rule.MAX_STALE_SHARE:.0f}% of pair time lost) drop almost every session. It hurt the robot, so it flattered nothing, but it "
-        "made pair-by-pair results wrong for quiet pairs. The engine now counts a pair as stale only after a dropped connection "
-        "(until its next depth frame) or while no Binance.US message of any pair has come for two seconds. "
-        f"Over all {len(grid['chunk_messages'])} stretches {100 * now:.2f}% of pair time is stale. "
-        f"The result of the plain maker on those first {before['chunks']} stretches was {old['bp']:+.2f} bp before the change "
-        f"(`docs/before-stale-fix.json`) and is {estimate_first(grid, before['chunks']):+.2f} bp after it."
+        f"On the first {before['chunks']} stretches that rule marked {100 * old_share:.1f}% of pair time as stale and took quiet "
+        "pairs out of the market for that long. The study's own rule drops a session with more than "
+        f"{100 * rule.MAX_STALE_SHARE:.0f}% of pair time lost, so it would have dropped most sessions. The engine now counts a pair "
+        "as stale only after a dropped connection (until its next depth frame) or while no Binance.US message of any pair has "
+        f"come for two seconds. Over all {len(grid['chunk_messages'])} stretches {100 * now:.2f}% of pair time is stale. "
+        f"On the first {before['chunks']} stretches the plain maker had {old['maker_fills']:,} fills and {old['bp']:+.3f} bp before the "
+        f"change (`docs/before-stale-fix.json`) and has {fills_first:,} fills and {bp_first:+.3f} bp after it, so the headline "
+        "number hardly moved. What it would have changed is which sessions the study keeps."
     )
 
 
-def estimate_first(grid: JsonDict, count: int) -> float:
+def first_stretches(grid: JsonDict, count: int) -> tuple[int, float]:
     chunks = grid["chunks"][name_of("plain", "strict", 100, "free")][:count]
-    return 1e4 * sum(c["net"] for c in chunks) / sum(c["maker"]["notional"] for c in chunks)
+    bp = 1e4 * sum(c["net"] for c in chunks) / sum(c["maker"]["notional"] for c in chunks)
+    return sum(c["maker"]["n"] for c in chunks), bp
 
 
 def power_sentence() -> str:
@@ -652,7 +664,7 @@ With free making and the strict rule, by delay of the order:
 
 {delay_table(grid)}
 
-{delay_sentence(grid)}
+{delay_sentence(grid, theory)}
 
 ## Where the loss comes from
 
@@ -720,7 +732,7 @@ With a 100 ms delay the engine's markouts are {abs(delay_gap):.2f} bp below the 
 {stale_bullet(grid, gaps, before)}
 * Fills that could not happen: a fill needs a recorded trade at or through the price, after the order went live and, under the strict rule, after the queue ahead was used up. The engine's tests break each of those rules once and fail.
 
-What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it, and the sign of the result is the same under both. A real cancel inside the 100 ms window after a book move is treated as a trade, which makes the strict rule a little pessimistic.
+What the checks do not cover: queue position, which nobody can know. The strict and touch rules bound it, and the sign of the result is the same under both. Cancels ahead of an order cannot be seen on the tape, so the strict rule moves the order forward only on trades.
 
 ## What this says, and what it does not
 

@@ -46,6 +46,9 @@ test('snapshots and fills_from read the same state the result file ends with', a
     else if (/btcusd@|"gap"/.test(step.line) || step.venue === 'com') robot.feed(step.venue, step.line);
     last = robot.snapshot();
   }
+  // Unwinds that fell due after the last message of their pair are settled by the next tick, which the page sends
+  // every second. The tape ends without one, so one second is added.
+  robot.tick(merged().at(-1).us + 1_000_000);
   seen = robot.fillsFrom(0);
   const beyond = robot.fillsFrom(10 ** 9);
   const result = robot.finish();

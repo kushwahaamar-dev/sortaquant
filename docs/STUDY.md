@@ -8,7 +8,7 @@ Numbers in this file come from files in the repository (`docs/coverage.json`, `d
 
 A recorder has run on one machine since 10:22 UTC on 25 December 2026. Everything measured on it is exploratory, including the numbers below, and the rule was written with them in view. The confirmatory sessions are a different sample.
 
-On the first 8 stretches of 10 minutes, each replayed as its own session, the plain maker with the strict queue rule made -2.35 basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was 14,513 fills and about 213,572 dollars of paper trading. The stretches ranged from -2.36, -2.39, -2.54, -2.64, -2.29, -2.05, -2.58, -1.83 bp. So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
+On the 99 stretches of 10 minutes recorded so far, each replayed as its own session, the plain maker with the strict queue rule made -2.39 basis points of the money it traded (one basis point, bp, is a hundredth of a percent). That was 88,672 fills and about 1,371,261 dollars of paper trading. The stretches ranged from -2.40, -2.24, -2.19, -2.60, -2.00, -1.84, -2.93, -1.77, -1.75, -2.39, -1.63, -1.84, -2.54, -1.97, -2.09, -6.31, -2.87, -2.62, -1.82, -2.33, -2.06, -2.27, -2.20, -3.52, -1.87, -2.51, -2.17, -2.92, -3.06, -2.36, -2.28, -1.99, -2.38, -1.65, -2.58, -2.03, -2.12, -3.66, -2.01, -2.27, -2.67, -2.48, -2.51, -2.26, -1.68, -2.29, -1.59, -2.60, -2.43, -2.17, -1.86, -1.96, -2.13, -1.85, -2.05, -1.77, -1.81, -2.30, -2.59, -1.83, -1.76, -2.75, -2.80, -3.24, -2.02, -1.78, -2.32, -1.87, -1.91, -2.64, -2.89, -2.59, -3.05, -2.28, -2.69, -2.08, -2.03, -2.11, -2.14, -2.33, -2.41, -1.65, -3.13, -2.05, -2.16, -1.85, -1.58, -3.32, -2.06, -3.09, -2.13, -2.27, -2.36, -1.76, -2.40, -2.60, -1.48, -3.22, -3.70 bp. So the likely answer to the first question is no, and the study is built so that a no is worth something and a surprise is not wasted.
 
 ## The questions
 
@@ -104,14 +104,14 @@ For the pair-by-pair table, every pair that traded is tested against zero with t
 
 Sessions are scheduled at 03:07, 09:07, 15:07, 21:07 UTC, each lasting 50 minutes: about 3 hours 20 minutes of market a day. With the tag in place from 27 December, 19 days of sessions fit before the fee change.
 
-Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by 0.28 bp (standard deviation), which for a day of 20 such stretches would be 0.06 bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time (1000 runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
+Each day's net bp is noisy because of how fast the edge could change from one day to the next, and that is not something the exploratory data can tell us: it comes from one stretch of one morning. The stretches above differ by 0.62 bp (standard deviation), which for a day of 20 such stretches would be 0.14 bp if stretches were independent, which they are not. So the power simulation fixes that and lets the day-to-day wander of the edge vary. Smallest true edge (in bp) that a run of this many days would show as a yes at least 80% of the time (1000 runs per cell; steps of a quarter of a basis point on a grid that includes the busy-day bias of the made-up world):
 
 | day-to-day wander (bp) | 5 days | 10 days | 15 days | 19 days | 21 days |
 | --- | --- | --- | --- | --- | --- |
 | 0.25 | 0.70 | 0.45 | 0.45 | 0.45 | 0.45 |
-| 0.5 | 0.90 | 0.65 | 0.65 | 0.65 | 0.65 |
+| 0.5 | 1.15 | 0.65 | 0.65 | 0.65 | 0.65 |
 | 1 | 1.80 | 1.30 | 1.05 | 1.05 | 1.05 |
-| 2 | 3.60 | 2.60 | 2.10 | 1.85 | 1.85 |
+| 2 | 3.61 | 2.61 | 2.11 | 1.86 | 1.86 |
 
 If days wander by 1 bp, 19 days can show an edge of 1.05 bp and no less. With only 5 days the figure is 1.80 bp. If the real edge is -2.4 bp and the days wander by 1 bp, the share of runs ending in a no is: 5 days 93%, 10 days 99%, 15 days 99%, 19 days 100%, 21 days 100%.
 
@@ -141,7 +141,7 @@ For the second question, a comparison A minus B is "A better" if its interval is
 
 - **A session that does not run.** GitHub can skip or delay a scheduled run. Nothing is made up for it and no session is re-run. A day with fewer sessions counts with its smaller weight. A day with none is not a day.
 - **Holidays.** 31 December and 1 January are in. So is the weekend. The study describes those weeks, not an average week, and says so.
-- **A session that does not count.** A run file is left out of every number, and listed with the reason, if: the live-versus-replay check failed (the engine's result from the raw frames did not match the one produced live); it lasted under 45 minutes; the depth feed counted as lost for more than 10% of pair-time; it was made by other code than the tag; or it ended after the fee change. Nothing else is left out. A feed that dropped for a while and came back stays in, with the robot's quotes pulled while it was down.
+- **A session that does not count.** A run file is left out of every number, and listed with the reason, if: the live-versus-replay check failed (the engine's result from the raw frames did not match the one produced live); it lasted under 45 minutes; the depth feed counted as lost for more than 10% of pair-time (a pair's feed counts as lost from a dropped connection until its next depth frame, and while no message at all has come from Binance.US for two seconds; a pair that is only quiet while others speak is not lost); it was made by other code than the tag; or it ended after the fee change. Nothing else is left out. A feed that dropped for a while and came back stays in, with the robot's quotes pulled while it was down.
 - **Binance.com down.** The leader is then missing, `leader` and `brain` lose their input, and the engine says so in the run file. The primary question does not need it.
 - **Lost trades.** Trade ids count up by one, so holes are counted per pair and published. They are not a reason to drop a session.
 - **A bug found later.** Run files are never edited or replaced. If the engine is wrong, a fix goes under a new tag, and any result that depends on it is labelled as a separate run next to the original. A mistake in the statistics can be rerun on the stored run files, and both results are shown. The verdict on the record is the one the rule gave.

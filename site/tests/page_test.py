@@ -312,6 +312,8 @@ def quiet_pair(browser: Browser) -> None:
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     page = ctx.new_page()
     stub_routes(page, "missing")
+    # With the example and exploratory records every pair has a record, so take them away.
+    page.route("**/example/*.json", lambda route: route.fulfill(status=404, body="404"))
     page.goto(BASE + "?pair=ALGOUSDT")
     page.wait_for_function(
         "document.querySelector('#status').textContent.includes('Waiting for the first fill')", timeout=30000
