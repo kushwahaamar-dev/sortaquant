@@ -49,12 +49,11 @@ fn plain_gets_picked_off_and_the_leader_strategy_does_not() {
 }
 
 #[test]
-fn a_wider_edge_pushes_the_quote_further_from_fair_value() {
-    // Fair is about 99.815. A bid at 99.81 is 0.5 bp below it; with an edge of 10 bp it must sit at or under 99.80.
-    let narrow = run(StrategyKind::Leader, 0.0);
-    let wide = run(StrategyKind::Leader, 10.0);
-    assert!(narrow.fills.is_empty() && wide.fills.is_empty());
-    assert_eq!(wide.minutes.last().unwrap().reason, Reason::LeaderMovedPast);
+fn a_wide_enough_edge_lets_the_leader_strategy_be_picked_off_like_plain() {
+    // Fair is about 99.815, so the bid at 100.00 is 18 bp past it. With an edge of 30 bp the leader has not yet
+    // gone far enough to matter, and the seller fills the bid.
+    let led = run(StrategyKind::Leader, 30.0);
+    assert_eq!(led.fills.len(), 1);
 }
 
 #[test]

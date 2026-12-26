@@ -32,7 +32,7 @@ pub enum QueueRule {
     Touch,
     /// The visible size ahead shrinks in proportion when the book shrinks.
     ProRata,
-    /// Only trades move the order forward; a shrinking book never does.
+    /// The size ahead can only fall through trades, and never to less than what the book shows at the price.
     Strict,
 }
 
@@ -88,14 +88,18 @@ pub struct Config {
     /// The coin strategy quotes for this share of the time, between 0 and 1, in blocks of ten seconds.
     pub coin_share: f64,
     /// For the leader strategy: how far past a quote, in basis points, the leading price's fair value may go before
-    /// the quote is moved.
+    /// the quote is moved. Zero means moved as soon as fair value is on the wrong side of it.
     #[serde(skip_serializing_if = "is_default_edge")]
     pub leader_edge_bp: f64,
+    /// New orders the account may send in any 10 seconds, all pairs together. Binance.US allows 100.
+    pub orders_per_10s: u32,
+    /// New orders the account may send in any 24 hours, all pairs together. Binance.US allows 200,000.
+    pub orders_per_day: u32,
     /// Pairs to trade, by symbol. Empty means all 36.
     pub pairs: Vec<String>,
 }
 
-pub const DEFAULT_EDGE_BP: f64 = 2.0;
+pub const DEFAULT_EDGE_BP: f64 = 0.0;
 
 fn is_default_edge(edge: &f64) -> bool {
     *edge == DEFAULT_EDGE_BP
@@ -116,6 +120,8 @@ impl Default for Config {
             calm_max_range_bp: 2.0,
             coin_share: 0.5,
             leader_edge_bp: DEFAULT_EDGE_BP,
+            orders_per_10s: 100,
+            orders_per_day: 200_000,
             pairs: Vec::new(),
         }
     }
@@ -141,6 +147,9 @@ impl Config {
         }
         if !(0.0..=100.0).contains(&self.leader_edge_bp) {
             return fail("leader_edge_bp must be between 0 and 100");
+        }
+        if self.orders_per_10s == 0 || self.orders_per_day == 0 {
+            return fail("the order limits must allow at least one order");
         }
         if self.stale_after_us <= 0 {
             return fail("stale_after_us must be positive");

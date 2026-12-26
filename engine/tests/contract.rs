@@ -90,7 +90,10 @@ fn makers_pay_nothing_in_the_free_season_and_something_in_january() {
 
 #[test]
 fn minute_rows_cover_the_session_and_quotes_fit_inside_their_minute() {
-    let result: SessionResult = serde_json::from_str(&run("{}", 7)).unwrap();
+    // The generated tape moves the touch far more often than a real one, so the order limits would keep the robot
+    // out of the market for much of it.
+    let result: SessionResult =
+        serde_json::from_str(&run(r#"{"orders_per_10s": 1000000, "orders_per_day": 1000000}"#, 7)).unwrap();
     let btc: Vec<_> = result.minutes.iter().filter(|m| m.pair == "BTCUSD").collect();
     assert!(btc.len() >= 5, "300 s of tape spans at least five UTC minutes");
     for row in &result.minutes {

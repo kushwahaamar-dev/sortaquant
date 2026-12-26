@@ -134,7 +134,7 @@
           "default": 100000
         },
         "leader_edge_bp": {
-          "description": "For the leader strategy: how far past a quote, in basis points, the leading price's fair value may go before\nthe quote is moved.",
+          "description": "For the leader strategy: how far past a quote, in basis points, the leading price's fair value may go before\nthe quote is moved. Zero means moved as soon as fair value is on the wrong side of it.",
           "type": "number",
           "format": "double"
         },
@@ -142,6 +142,20 @@
           "description": "Size of each quote, in units of the quote currency.",
           "$ref": "#/$defs/Fx",
           "default": "50"
+        },
+        "orders_per_10s": {
+          "description": "New orders the account may send in any 10 seconds, all pairs together. Binance.US allows 100.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 100,
+          "minimum": 0
+        },
+        "orders_per_day": {
+          "description": "New orders the account may send in any 24 hours, all pairs together. Binance.US allows 200,000.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 200000,
+          "minimum": 0
         },
         "pairs": {
           "description": "Pairs to trade, by symbol. Empty means all 36.",
@@ -285,6 +299,11 @@
         "t_us": {
           "type": "integer",
           "format": "int64"
+        },
+        "through": {
+          "description": "Maker fills only: the trade that filled the order printed beyond its price, not at it. Such a fill was the\norder being left behind by a price that had already moved away.",
+          "type": "boolean",
+          "default": false
         }
       },
       "required": [
@@ -352,6 +371,13 @@
         "minute_us": {
           "type": "integer",
           "format": "int64"
+        },
+        "orders_refused": {
+          "description": "Times the account's order limits turned a new order away. A retry on the next event counts again.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
         },
         "orders_sent": {
           "type": "integer",
@@ -466,7 +492,7 @@
           "const": "pro_rata"
         },
         {
-          "description": "Only trades move the order forward; a shrinking book never does.",
+          "description": "The size ahead can only fall through trades, and never to less than what the book shows at the price.",
           "type": "string",
           "const": "strict"
         }

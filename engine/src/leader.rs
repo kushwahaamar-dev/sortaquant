@@ -1,7 +1,8 @@
-//! Plain, but the quotes follow the leading price on Binance.com. Fair value is the leader's mid plus a slowly learnt
-//! offset (the usual gap between the two venues, which is about 4 basis points for dollar pairs because the leader
-//! quotes in USDT). A quote that would sit on the wrong side of fair value, by more than the configured edge, is
-//! moved down (bids) or up (asks) to the nearest price on the right side.
+//! Plain, but a quote the leading price on Binance.com has moved past is moved away. Fair value is the leader's mid
+//! plus a slowly learnt offset (the usual gap between the two venues, which is about 4 basis points for dollar pairs
+//! because the leader quotes in USDT). A bid is passed when fair value is below it by more than the configured edge,
+//! an ask when fair value is above it by more than that. A passed quote moves to the nearest price that is not.
+//! Quotes the leader has not passed stay where plain would put them.
 
 use crate::events::{Side, Ts, SECOND};
 use crate::fixed::{Fx, SCALE};
@@ -67,8 +68,8 @@ impl Strategy for Leader {
         let mut shift = |quote: Option<Quote>, side: Side| {
             let quote = quote?;
             let safe = match side {
-                Side::Buy => quote.px.min(floor_to(fair * (1.0 - edge), tick)),
-                Side::Sell => quote.px.max(ceil_to(fair * (1.0 + edge), tick)),
+                Side::Buy => quote.px.min(floor_to(fair * (1.0 + edge), tick)),
+                Side::Sell => quote.px.max(ceil_to(fair * (1.0 - edge), tick)),
             };
             if safe == quote.px {
                 return Some(quote);
@@ -101,5 +102,74 @@ mod tests {
         assert!((leader.learn(0, 100.04, 100.0) - 0.0004).abs() < 1e-12);
         let after = leader.learn(SECOND, 100.0, 100.0);
         assert!(after > 0.0003 && after < 0.0004, "{after}");
+    }
+
+    use crate::book::Book;
+    use crate::config::Config;
+    use crate::events::Level;
+    use crate::instrument::Instruments;
+    use crate::strategy::LeaderPrice;
+
+    fn level(px: &str) -> Level {
+        Level { px: Fx::parse(px).unwrap(), qty: Fx::parse("1").unwrap() }
+    }
+
+    /// BTCUSD at 100.00 / 100.01 (mid 100.005). The leader first agrees, so the learnt offset is zero, then moves
+    /// to `bid` / `ask` a millisecond later. Returns the bid and ask it wants, as text.
+    fn quotes_after_the_leader_moves(edge_bp: f64, bid: &str, ask: &str) -> (Option<String>, Option<String>) {
+        let instruments = Instruments::embedded();
+        let instrument = &instruments.list[instruments.pair_by_symbol("BTCUSD").unwrap()];
+        let mut book = Book::default();
+        book.apply_bbo(0, level("100.00"), level("100.01"));
+        let config = Config { leader_edge_bp: edge_bp, ..Config::default() };
+        let mut strategy = Leader::default();
+        let mut ask_for = |now: Ts, bid: &str, ask: &str| {
+            let leader = Some(LeaderPrice { bid: Fx::parse(bid).unwrap(), ask: Fx::parse(ask).unwrap(), ts: now });
+            let view = View {
+                now,
+                instrument,
+                book: &book,
+                leader,
+                position: Fx::ZERO,
+                bid_quote: None,
+                ask_quote: None,
+                feed_fresh: true,
+                unwinding: false,
+                config: &config,
+            };
+            strategy.decide(&view)
+        };
+        ask_for(0, "100.00", "100.01");
+        let decision = ask_for(1_000, bid, ask);
+        (decision.bid.map(|q| q.px.to_string()), decision.ask.map(|q| q.px.to_string()))
+    }
+
+    #[test]
+    fn a_leader_that_has_not_moved_leaves_both_quotes_where_plain_puts_them() {
+        for edge in [0.0, 2.0] {
+            let (bid, ask) = quotes_after_the_leader_moves(edge, "100.00", "100.01");
+            assert_eq!((bid.as_deref(), ask.as_deref()), (Some("100"), Some("100.01")), "edge {edge}");
+        }
+    }
+
+    #[test]
+    fn a_bid_the_leader_has_fallen_below_moves_down_and_the_ask_stays() {
+        let (bid, ask) = quotes_after_the_leader_moves(0.0, "99.80", "99.81");
+        assert_eq!((bid.as_deref(), ask.as_deref()), (Some("99.8"), Some("100.01")));
+    }
+
+    #[test]
+    fn an_ask_the_leader_has_risen_above_moves_up_and_the_bid_stays() {
+        let (bid, ask) = quotes_after_the_leader_moves(0.0, "100.20", "100.21");
+        assert_eq!((bid.as_deref(), ask.as_deref()), (Some("100"), Some("100.21")));
+    }
+
+    #[test]
+    fn the_edge_is_how_far_the_leader_may_go_past_a_quote_before_it_moves() {
+        // Fair value is 1.5 bp under the old mid, about 99.99: past the bid at 100.00 by 1 bp.
+        let (bid, _) = quotes_after_the_leader_moves(0.0, "99.985", "99.995");
+        assert_eq!(bid.as_deref(), Some("99.99"));
+        let (bid, _) = quotes_after_the_leader_moves(2.0, "99.985", "99.995");
+        assert_eq!(bid.as_deref(), Some("100"));
     }
 }

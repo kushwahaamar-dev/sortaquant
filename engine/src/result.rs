@@ -81,6 +81,10 @@ pub struct FillRow {
     pub kind: FillKind,
     pub price: Fx,
     pub qty: Fx,
+    /// Maker fills only: the trade that filled the order printed beyond its price, not at it. Such a fill was the
+    /// order being left behind by a price that had already moved away.
+    #[serde(default)]
+    pub through: bool,
     pub fee_quote: String,
     pub position_after: Fx,
     pub markout_own_bp: [Option<f64>; 5],
@@ -98,6 +102,9 @@ pub struct MinuteRow {
     /// Microseconds the depth feed counted as lost.
     pub stale_us: Ts,
     pub orders_sent: u32,
+    /// Times the account's order limits turned a new order away. A retry on the next event counts again.
+    #[serde(default)]
+    pub orders_refused: u32,
     pub maker_fills: u32,
     pub unwind_fills: u32,
     pub position_end: Fx,

@@ -56,7 +56,10 @@ fn calm_does_not_start_over_when_its_pair_goes_quiet() {
 
 fn quoting_share(share: f64, symbols: &[&str]) -> (f64, SessionResult) {
     let tape = generate(symbols, 3000, 4);
-    let config = format!(r#"{{"strategy": "coin", "coin_share": {share}, "seed": 11}}"#);
+    // The generated tape moves the touch far more often than a real one, so the order limits are lifted.
+    let config = format!(
+        r#"{{"strategy": "coin", "coin_share": {share}, "seed": 11, "orders_per_10s": 1000000, "orders_per_day": 1000000}}"#
+    );
     let json = replay(&config, "t", vec![(Venue::Us, owned(tape.us)), (Venue::Com, owned(tape.com))]).unwrap();
     let result: SessionResult = serde_json::from_str(&json).unwrap();
     let span = (result.end_us - result.start_us) as f64;

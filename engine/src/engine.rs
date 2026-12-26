@@ -1,5 +1,7 @@
 //! The simulated exchange and the robot's account. Deterministic: the only clock is the time on the events.
 
+use std::collections::VecDeque;
+
 use crate::book::Book;
 use crate::config::{Config, QueueRule};
 use crate::error::{Error, Result};
@@ -58,6 +60,7 @@ struct MinuteAcc {
     ask_us: Ts,
     stale_us: Ts,
     orders: u32,
+    refused: u32,
     fills: u32,
     unwinds: u32,
 }
@@ -82,6 +85,8 @@ struct Pair {
     unwind_due: Option<Ts>,
     last_trade_id: Option<u64>,
     holes: u64,
+    /// The last mid this pair had, kept through a lost feed so an open position can still be valued.
+    last_mid: Option<Fx>,
     pending: Vec<Pending>,
     last_adv: Ts,
     minute: MinuteAcc,
@@ -113,6 +118,49 @@ enum Due {
     Stale,
 }
 
+/// The account's order limits (Binance.US allows 100 new orders per 10 seconds and 200,000 per day), shared by
+/// every pair. Cancels do not count.
+#[derive(Default)]
+struct OrderBudget {
+    last_10s: VecDeque<Ts>,
+    last_day: VecDeque<Ts>,
+}
+
+impl OrderBudget {
+    fn try_spend(&mut self, now: Ts, config: &Config) -> bool {
+        while self.last_10s.front().is_some_and(|&t| now - t >= 10 * SECOND) {
+            self.last_10s.pop_front();
+        }
+        while self.last_day.front().is_some_and(|&t| now - t >= DAY) {
+            self.last_day.pop_front();
+        }
+        if self.last_10s.len() >= config.orders_per_10s as usize
+            || self.last_day.len() >= config.orders_per_day as usize
+        {
+            return false;
+        }
+        self.last_10s.push_back(now);
+        self.last_day.push_back(now);
+        true
+    }
+}
+
+struct NewFill {
+    side: Side,
+    kind: FillKind,
+    px: Fx,
+    qty: Fx,
+    through: bool,
+}
+
+impl NewFill {
+    fn unwind(side: Side, px: Fx, qty: Fx) -> NewFill {
+        NewFill { side, kind: FillKind::Unwind, px, qty, through: false }
+    }
+}
+
+const DAY: Ts = 24 * 60 * MINUTE;
+
 #[derive(Default)]
 struct FeedAcc {
     messages: u64,
@@ -141,6 +189,7 @@ pub struct Engine {
     fill_leader_mid: Vec<Option<f64>>,
     minutes: Vec<MinuteRow>,
     feed: [FeedAcc; 2],
+    budget: OrderBudget,
     /// The last Binance.US message before the event being handled.
     us_before: Option<Ts>,
     bad_lines: u64,
@@ -204,6 +253,7 @@ impl Engine {
                 unwind_due: None,
                 last_trade_id: None,
                 holes: 0,
+                last_mid: None,
                 pending: Vec::new(),
                 last_adv: 0,
                 minute: MinuteAcc::default(),
@@ -221,6 +271,7 @@ impl Engine {
             fill_leader_mid: Vec::new(),
             minutes: Vec::new(),
             feed: [FeedAcc::default(), FeedAcc::default()],
+            budget: OrderBudget::default(),
             us_before: None,
             bad_lines: 0,
             start: None,
@@ -267,7 +318,6 @@ impl Engine {
             return;
         }
         self.now = ts;
-        let latency = self.config.latency_us;
         let venue_of = |event: &Event| match event {
             Event::Depth { .. } | Event::Bbo { .. } | Event::Trade { .. } => Some(Venue::Us),
             Event::Leader { .. } => Some(Venue::Com),
@@ -296,7 +346,7 @@ impl Engine {
                 self.with_pair(pair, ts, |p, ledger| {
                     p.note_trade_id(id);
                     p.strategy.on_trade(ts, px, qty, buyer_is_maker);
-                    p.hit(ts, px, qty, buyer_is_maker, latency, ledger);
+                    p.hit(ts, px, qty, buyer_is_maker, ledger);
                 });
                 self.decide(pair);
             }
@@ -354,6 +404,7 @@ impl Engine {
             fills: &mut self.fills,
             leader_mid: &mut self.fill_leader_mid,
             minutes: &mut self.minutes,
+            budget: &mut self.budget,
             config: &self.config,
             us_before: self.us_before,
             us_last: self.feed[0].last,
@@ -365,7 +416,7 @@ impl Engine {
 
     fn decide(&mut self, index: usize) {
         let Some(pair) = self.pairs[index].as_mut() else { return };
-        pair.decide_for(self.now, &self.instruments.list[index], &self.config);
+        pair.decide_for(self.now, &self.instruments.list[index], &self.config, &mut self.budget);
     }
 
     /// Ends the session and writes the result. Positions still open are valued as if sold into the last book.
@@ -379,6 +430,7 @@ impl Engine {
                     fills: &mut self.fills,
                     leader_mid: &mut self.fill_leader_mid,
                     minutes: &mut self.minutes,
+                    budget: &mut self.budget,
                     config: &self.config,
                     us_before: self.us_before,
                     us_last: self.feed[0].last,
@@ -452,6 +504,7 @@ struct Ledger<'a> {
     fills: &'a mut Vec<FillRow>,
     leader_mid: &'a mut Vec<Option<f64>>,
     minutes: &'a mut Vec<MinuteRow>,
+    budget: &'a mut OrderBudget,
     config: &'a Config,
     /// When the last Binance.US message of any pair came before the event being handled.
     us_before: Option<Ts>,
@@ -478,6 +531,7 @@ impl Pair {
     /// have been behind the order. Pro rata assumes a drop that no trade explains left from everywhere in the
     /// queue alike, so the part ahead shrinks in the same proportion.
     fn observe_book(&mut self, ts: Ts) {
+        self.last_mid = self.book.mid().or(self.last_mid);
         for side in SIDES {
             let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { continue };
             let Some(visible) = self.book.qty_at(side, order.px) else { continue };
@@ -519,6 +573,17 @@ impl Pair {
         let alive = ledger.us_last.is_some_and(|last| ts - last <= ledger.config.stale_after_us);
         if !self.fresh && self.has_depth && alive && self.book.mid().is_some() {
             self.fresh = true;
+            self.unwind_if_full(ts, ledger.config);
+        }
+    }
+
+    /// A position within half an order of the cap is sold (or bought) back in full once the order has had time to
+    /// arrive. Within half an order counts as full, so rounding in lot sizes cannot leave it just short.
+    fn unwind_if_full(&mut self, ts: Ts, config: &Config) {
+        let Some(mid) = self.book.mid() else { return };
+        let full = i128::from(config.cap_quote.0 - config.order_quote.0 / 2) * i128::from(SCALE);
+        if self.position.abs().times(mid) >= full && self.unwind_due.is_none() {
+            self.unwind_due = Some(ts + config.latency_us);
         }
     }
 
@@ -630,6 +695,7 @@ impl Pair {
             ask_quote_us: m.ask_us,
             stale_us: m.stale_us,
             orders_sent: m.orders,
+            orders_refused: m.refused,
             maker_fills: m.fills,
             unwind_fills: m.unwinds,
             position_end: self.position,
@@ -639,11 +705,11 @@ impl Pair {
     }
 
     /// Asks the strategy what it wants now and moves the resting orders towards it.
-    fn decide(&mut self, now: Ts, ledger: &Ledger) {
-        self.decide_for(now, &ledger.instruments.list[self.index], ledger.config);
+    fn decide(&mut self, now: Ts, ledger: &mut Ledger) {
+        self.decide_for(now, &ledger.instruments.list[self.index], ledger.config, ledger.budget);
     }
 
-    fn decide_for(&mut self, now: Ts, instrument: &Instrument, config: &Config) {
+    fn decide_for(&mut self, now: Ts, instrument: &Instrument, config: &Config, budget: &mut OrderBudget) {
         let view = View {
             now,
             instrument,
@@ -658,11 +724,14 @@ impl Pair {
         };
         let decision = self.strategy.decide(&view);
         self.reason = decision.reason;
-        self.place(decision, now, config.latency_us);
+        self.place(decision, now, config, budget);
     }
 
     /// Moves the resting orders towards what the strategy asked for.
-    fn place(&mut self, decision: Decision, now: Ts, latency: Ts) {
+    /// The old order is cancelled at once, but a new one goes out only if the account's order limits allow it. If
+    /// they do not, the next decision asks again.
+    fn place(&mut self, decision: Decision, now: Ts, config: &Config, budget: &mut OrderBudget) {
+        let latency = config.latency_us;
         for (side, want) in [(Side::Buy, decision.bid), (Side::Sell, decision.ask)] {
             let slot = &mut self.slots[slot_index(side)];
             if want.map(|q| q.px) == slot.intended() {
@@ -673,6 +742,10 @@ impl Pair {
                 cur.cancel_at.get_or_insert(now + latency);
             }
             if let Some(quote) = want {
+                if !budget.try_spend(now, config) {
+                    self.minute.refused += 1;
+                    continue;
+                }
                 slot.next = Some(Order {
                     px: quote.px,
                     rem: quote.qty,
@@ -689,7 +762,7 @@ impl Pair {
     }
 
     /// A trade printed. Strict rule: only trades move an order up its queue.
-    fn hit(&mut self, ts: Ts, px: Fx, qty: Fx, buyer_is_maker: bool, latency: Ts, ledger: &mut Ledger) {
+    fn hit(&mut self, ts: Ts, px: Fx, qty: Fx, buyer_is_maker: bool, ledger: &mut Ledger) {
         // The aggressor sold into the bids when the buyer was the resting side.
         let side = if buyer_is_maker { Side::Buy } else { Side::Sell };
         let Some(order) = self.slots[slot_index(side)].cur.as_mut() else { return };
@@ -726,16 +799,12 @@ impl Pair {
         if order.rem == Fx::ZERO {
             self.slots[slot_index(side)].cur = None;
         }
-        self.record_fill(ts, side, FillKind::Maker, fill_px, filled, ledger);
-        let mid = self.book.mid().unwrap_or(fill_px);
-        // Within half an order of the cap counts as full, so rounding in lot sizes cannot leave it just short.
-        let full = i128::from(ledger.config.cap_quote.0 - ledger.config.order_quote.0 / 2) * i128::from(SCALE);
-        if self.position.abs().times(mid) >= full && self.unwind_due.is_none() {
-            self.unwind_due = Some(ts + latency);
-        }
+        self.record_fill(ts, NewFill { side, kind: FillKind::Maker, px: fill_px, qty: filled, through }, ledger);
+        self.unwind_if_full(ts, ledger.config);
     }
 
-    fn record_fill(&mut self, ts: Ts, side: Side, kind: FillKind, px: Fx, qty: Fx, ledger: &mut Ledger) {
+    fn record_fill(&mut self, ts: Ts, fill: NewFill, ledger: &mut Ledger) {
+        let NewFill { side, kind, px, qty, through } = fill;
         let notional = px.times(qty);
         let (ppm, fee_total) = match kind {
             FillKind::Maker => (self.maker_ppm, &mut self.maker_fee),
@@ -763,6 +832,7 @@ impl Pair {
             kind,
             price: px,
             qty,
+            through,
             fee_quote: decimal(fee, 16),
             position_after: self.position,
             markout_own_bp: [None; 5],
@@ -804,12 +874,12 @@ impl Pair {
         for level in levels {
             let take = left.min(level.qty);
             if take > Fx::ZERO {
-                self.record_fill(ts, side, FillKind::Unwind, level.px, take, ledger);
+                self.record_fill(ts, NewFill::unwind(side, level.px, take), ledger);
                 left = left - take;
             }
         }
         if left > Fx::ZERO {
-            self.record_fill(ts, side, FillKind::Unwind, last.px, left, ledger);
+            self.record_fill(ts, NewFill::unwind(side, last.px, left), ledger);
         }
     }
 
@@ -817,6 +887,11 @@ impl Pair {
     fn closing_value(&self) -> i128 {
         let (hit_side, sign) = if self.position > Fx::ZERO { (Side::Buy, 1) } else { (Side::Sell, -1) };
         let levels: Vec<Level> = self.book.levels(hit_side);
+        if levels.is_empty() {
+            // The book was forgotten after a lost feed: value the position at the last mid that was seen.
+            let notional = self.last_mid.map_or(0, |mid| self.position.abs().times(mid));
+            return i128::from(sign) * (notional - fee_of(notional, self.taker_ppm));
+        }
         let mut left = self.position.abs();
         let mut notional = 0i128;
         for level in &levels {
