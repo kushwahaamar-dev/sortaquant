@@ -9,6 +9,7 @@ docs/exploratory.json and the captured command output in docs/examples. Nothing 
 
 import argparse
 import datetime as dt
+import itertools
 import json
 import re
 import sys
@@ -98,7 +99,7 @@ def wander_table() -> str:
 
 def lag1(xs: list[float]) -> float:
     a = [x - sum(xs) / len(xs) for x in xs]
-    return sum(u * v for u, v in zip(a, a[1:], strict=False)) / sum(u * u for u in a)
+    return sum(u * v for u, v in itertools.pairwise(a)) / sum(u * u for u in a)
 
 
 def mde(power: dict[str, Any], days: int) -> str:
@@ -134,6 +135,8 @@ def values() -> dict[str, str]:
     wander = load("coverage-wander.json")
     site = json.loads((ROOT / "site/example/exploratory.json").read_text())
     rule_cells = [c for c in wander["cells"] if c["method"] == "t_allow"]
+    traded = sum(c["traded_quote"] for c in expl["chunks"])
+    fills_made = sum(c["maker_fills"] for c in expl["chunks"])
     out = {
         "tape_delay_ms": f"{5 * round(notes['delay_median_ms_us'] / 5)}",
         "follow_median_max": f"{notes['follow_median_ms_max']:.0f}",
@@ -152,7 +155,7 @@ def values() -> dict[str, str]:
         "wander_mid": f"{100 * max(c['covered'] for c in rule_cells if c['phi'] == 0.5):.0f}",
         "chunk_lag1": f"{lag1(chunk_bp):.2f}",
         "exploratory_bursts": f"{site['all']['bursts']:,}",
-        "avg_fill": f"{sum(c['traded_quote'] for c in expl['chunks']) / sum(c['maker_fills'] for c in expl['chunks']):.1f}",
+        "avg_fill": f"{traded / fills_made:.1f}",
         "latest_tag": dt.date.fromisoformat(rule.LATEST_TAG_DAY).strftime("%-d %B %Y"),
         "late_days": str(late_days),
         "late_margin": str(late_days - rule.MIN_DAYS),

@@ -41,7 +41,8 @@ def test_the_exploratory_record_the_page_ships_has_the_shape_of_the_results_bran
     assert shipped["format"] == pagerecord.FORMAT and shipped["kind"] == "exploratory"
     assert {"sessions", "units", "all", "pairs", "fills"} <= set(shipped)
     assert all({"symbol", "fills", "bursts", "estimate", "result"} <= set(p) for p in shipped["pairs"])
-    assert all("t_us" in f and len(f["markout_own_bp"]) == 5 for rows in shipped["fills"].values() for f in rows)
+    sampled = [f for rows in shipped["fills"].values() for f in rows]
+    assert all("t_us" in f and len(f["markout_own_bp"]) == 5 for f in sampled)
 
 
 def test_the_captured_output_shows_the_four_commands_and_a_passing_check() -> None:
