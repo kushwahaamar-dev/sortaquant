@@ -83,10 +83,10 @@ main > section, footer { padding-inline: var(--pad); }
 .notice { background: var(--fine); padding: 1rem; border-left: 4px solid var(--ink); margin: 1rem var(--pad); }
 
 .hero { padding-inline: 0; max-width: 1760px; margin-inline: auto; }
-.hero-text { padding: clamp(1.2rem, 3vw, 2.4rem) var(--pad) clamp(1rem, 2vw, 1.6rem); display: grid; gap: 1.1rem 3rem; align-items: start; }
-@media (min-width: 1000px) { .hero-text { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .what { display: block; } }
+.hero-text { padding: clamp(1rem, 2vw, 1.7rem) var(--pad) clamp(0.9rem, 1.4vw, 1.1rem); display: grid; gap: 1.1rem 3rem; align-items: start; }
+@media (min-width: 1000px) { .hero-text { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 .hero h1 { max-width: 22ch; }
-.what { display: none; color: var(--quiet); font-size: 1.05rem; max-width: 30rem; margin: 1rem 0 0; }
+.what { color: var(--quiet); font-size: 1.05rem; max-width: 30rem; margin: 0.4rem 0 0; }
 .answer { font-size: clamp(1.3rem, 1rem + 0.9vw, 1.85rem); font-weight: 500; line-height: 1.22; letter-spacing: -0.015em; margin: 0 0 0.6rem; }
 .answer .lead { font-weight: 820; }
 .answer.study .lead { display: block; font-size: clamp(2rem, 1.2rem + 2.2vw, 3.2rem); line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 0.5rem; }
@@ -100,7 +100,7 @@ main > section, footer { padding-inline: var(--pad); }
 
 .fan-figure { margin: 0; }
 #fan { display: block; width: 100%; height: clamp(300px, 42vh, 560px); background: var(--paper); border-block: 2px solid var(--ink); touch-action: pan-y; }
-.readout { min-height: 1.5em; margin: 0.4rem var(--pad) 0.4rem; font-weight: 600; font-size: 0.95rem; }
+.readout { min-height: 1.5em; max-width: 62rem; margin: 0.4rem var(--pad) 0.4rem; font-size: 0.95rem; }
 figcaption { margin: 0.7rem var(--pad) 0; color: var(--quiet); font-size: 0.95rem; }
 .how-chart { margin: 0 var(--pad); }
 .how-body { max-width: 46rem; font-size: 0.97rem; padding-bottom: 0.5rem; }
@@ -116,8 +116,9 @@ figcaption { margin: 0.7rem var(--pad) 0; color: var(--quiet); font-size: 0.95re
 
 .controls { margin: 1.1rem var(--pad) 0; }
 .choose { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); line-height: 2.5; margin: 0 0 0.3rem; font-weight: 500; letter-spacing: -0.01em; }
-select { font: inherit; font-weight: 750; color: var(--ink); background-color: transparent; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 0.3rem 1.6rem 0.2rem 0.1rem; min-height: 2.75rem; max-width: 100%; cursor: pointer; appearance: none; -webkit-appearance: none; field-sizing: content; background-repeat: no-repeat; background-position: right 0.15rem center; background-size: 0.8rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23808f90' stroke-width='1.6'/%3E%3C/svg%3E"); }
+select { font: inherit; font-weight: 750; color: var(--ink); background-color: transparent; border: 0; border-radius: 0; padding: 0.3rem 1.6rem 0.2rem 0.1rem; min-height: 2.75rem; max-width: 100%; cursor: pointer; appearance: none; -webkit-appearance: none; field-sizing: content; background-repeat: no-repeat; background-position: left 0 top calc(50% + 0.78em), right 0.15rem center; background-size: 100% 2px, 0.8rem; background-image: linear-gradient(var(--ink), var(--ink)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23808f90' stroke-width='1.6'/%3E%3C/svg%3E"); }
 select:hover { background-color: var(--fine); }
+@media (forced-colors: active) { select { border-bottom: 2px solid; } }
 select option { font-weight: 500; background: var(--paper); color: var(--ink); }
 .how-controls select { font-size: 1rem; }
 .field { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.9rem; color: var(--quiet); }
