@@ -1,16 +1,16 @@
 ```
 Interim, not the verdict. The verdict is written once, when the study window has closed.
 
-sessions counted 2 of 2
+sessions counted 3 of 3
 days 2 (2026-12-26 to 2026-12-27)
 
-Can't tell. Over 2 days the plain maker made -2.26 basis points of the money it traded (95% interval -9.51 to +4.99), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 27 December 2026, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.
+Can't tell. Over 2 days the plain maker made -2.11 basis points of the money it traded (95% interval -4.72 to +0.50), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 27 December 2026, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.
 
-with the generous (touch) queue rule:   -2.19  [-5.63, +1.25] basis points
+with the generous (touch) queue rule:   -1.97  [-2.42, -1.53] basis points
 
-all pairs except the Bitcoin and Ethereum pairs:   -4.07  [-21.50, +13.37] basis points
+all pairs except the Bitcoin and Ethereum pairs:   -3.32  [-5.31, -1.33] basis points
 
-under January's fees, all pairs:  -15.39  [-48.85, +18.07] basis points (cant_tell)
+under January's fees, all pairs:  -16.71  [-51.96, +18.55] basis points (cant_tell)
 
 pair by pair, free making (basis points, 95% interval; result after correcting for all pairs)
   ADAUSD                                 too thin
@@ -24,7 +24,7 @@ pair by pair, free making (basis points, 95% interval; result after correcting f
   BTCUSDC                                too thin
   BTCUSDT                                too thin
   DASHUSDT                               no fills
-  DOGEUSD                                no fills
+  DOGEUSD                                too thin
   DOGEUSDT                               too thin
   ETHUSD                                 too thin
   ETHUSDT                                too thin
@@ -62,7 +62,7 @@ pair by pair, January fees (basis points, 95% interval; result after correcting 
   BTCUSDC                                too thin
   BTCUSDT                                too thin
   DASHUSDT                               no fills
-  DOGEUSD                                no fills
+  DOGEUSD                                too thin
   DOGEUSDT                               too thin
   ETHUSD                                 too thin
   ETHUSDT                                too thin
@@ -87,8 +87,8 @@ pair by pair, January fees (basis points, 95% interval; result after correcting 
   XRPUSDT                                too thin
   ZECUSD                                 no fills
   ZECUSDT                                too thin
-leader-strict-free minus plain-strict-free:   -0.02  [-2.04, +2.00] not distinguishable
-brain-strict-free minus plain-strict-free:   -0.04  [-1.47, +1.38] not distinguishable
-brain-strict-free minus calm-strict-free:   -0.05  [-0.62, +0.52] not distinguishable
-brain-strict-free minus coin-strict-free:   -0.16  [-0.93, +0.61] not distinguishable
+leader-strict-free minus plain-strict-free:   +0.01  [-1.42, +1.44] not distinguishable
+brain-strict-free minus plain-strict-free:   +0.04  [-1.81, +1.90] not distinguishable
+brain-strict-free minus calm-strict-free:   -0.06  [-0.54, +0.42] not distinguishable
+brain-strict-free minus coin-strict-free:   -0.14  [-0.30, +0.03] not distinguishable
 ```
