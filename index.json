@@ -41,6 +41,14 @@
    "code_hash": "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab",
    "config_hash": "2643b0630dddb164d75827538a979a87b6231897dc65f54bd0a52001d73048cf",
    "maker_fills": 3697
+  },
+  {
+   "path": "sessions/2026/12/28/1114.json",
+   "start_us": 1798456467542861,
+   "end_us": 1798459467088887,
+   "code_hash": "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab",
+   "config_hash": "2643b0630dddb164d75827538a979a87b6231897dc65f54bd0a52001d73048cf",
+   "maker_fills": 2314
   }
  ]
 }

@@ -1,21 +1,21 @@
 ```
 Interim, not the verdict. The verdict is written once, when the study window has closed.
 
-sessions counted 5 of 5
+sessions counted 6 of 6
 days 3 (2026-12-26 to 2026-12-28)
 
-Can't tell. Over 3 days the plain maker made -2.17 basis points of the money it traded (95% interval -2.61 to -1.72), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 28 December 2026, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.
+Can't tell. Over 3 days the plain maker made -2.33 basis points of the money it traded (95% interval -3.42 to -1.25), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 28 December 2026, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.
 
-with the generous (touch) queue rule:   -1.96  [-2.15, -1.76] basis points
+with the generous (touch) queue rule:   -2.01  [-2.14, -1.89] basis points
 
-all pairs except the Bitcoin and Ethereum pairs:   -3.56  [-5.41, -1.71] basis points
+all pairs except the Bitcoin and Ethereum pairs:   -4.52  [-11.24, +2.20] basis points
 
-under January's fees, all pairs:  -17.37  [-27.93, -6.81] basis points (cant_tell)
+under January's fees, all pairs:  -18.09  [-24.71, -11.48] basis points (cant_tell)
 
 pair by pair, free making (basis points, 95% interval; result after correcting for all pairs)
   ADAUSD                                 too thin
   ADAUSDT                                too thin
-  ALGOUSDT                               no fills
+  ALGOUSDT                               too thin
   AVAXUSD                                too thin
   AVAXUSDT                               too thin
   BNBUSD                                 no fills
@@ -39,7 +39,7 @@ pair by pair, free making (basis points, 95% interval; result after correcting f
   SOLUSDT                                too thin
   SUIUSD                                 too thin
   SUIUSDT                                too thin
-  USDCUSD                                no fills
+  USDCUSD                                too thin
   USDCUSDT                               no fills
   USDTUSD                                too thin
   VETUSDT                                no fills
@@ -53,7 +53,7 @@ pair by pair, free making (basis points, 95% interval; result after correcting f
 pair by pair, January fees (basis points, 95% interval; result after correcting for all pairs)
   ADAUSD                                 too thin
   ADAUSDT                                too thin
-  ALGOUSDT                               no fills
+  ALGOUSDT                               too thin
   AVAXUSD                                too thin
   AVAXUSDT                               too thin
   BNBUSD                                 no fills
@@ -77,7 +77,7 @@ pair by pair, January fees (basis points, 95% interval; result after correcting 
   SOLUSDT                                too thin
   SUIUSD                                 too thin
   SUIUSDT                                too thin
-  USDCUSD                                no fills
+  USDCUSD                                too thin
   USDCUSDT                               no fills
   USDTUSD                                too thin
   VETUSDT                                no fills
@@ -87,8 +87,8 @@ pair by pair, January fees (basis points, 95% interval; result after correcting 
   XRPUSDT                                too thin
   ZECUSD                                 too thin
   ZECUSDT                                too thin
-leader-strict-free minus plain-strict-free:   -0.02  [-0.52, +0.48] not distinguishable
-brain-strict-free minus plain-strict-free:   +0.10  [-0.29, +0.49] not distinguishable
-brain-strict-free minus calm-strict-free:   +0.05  [-0.57, +0.67] not distinguishable
-brain-strict-free minus coin-strict-free:   -0.05  [-0.37, +0.26] not distinguishable
+leader-strict-free minus plain-strict-free:   +0.04  [-0.65, +0.74] not distinguishable
+brain-strict-free minus plain-strict-free:   +0.10  [-0.21, +0.40] not distinguishable
+brain-strict-free minus calm-strict-free:   -0.06  [-0.09, -0.03] not distinguishable
+brain-strict-free minus coin-strict-free:   -0.03  [-0.20, +0.14] not distinguishable
 ```
