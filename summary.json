@@ -1,58 +1,58 @@
 {
- "sessions": 11,
- "sessions_counted": 11,
+ "sessions": 12,
+ "sessions_counted": 12,
  "sessions_dropped": {},
  "code_hashes": {
-  "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab": 11
+  "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab": 12
  },
  "code_hash": "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab",
- "days": 5,
+ "days": 6,
  "first_day": "2026-12-26",
- "last_day": "2026-12-30",
+ "last_day": "2026-12-31",
  "failures": [],
  "headline": "plain-strict-free",
  "pooled": {
-  "bp": -2.42,
-  "lo": -2.805,
-  "hi": -2.035,
-  "se": 0.139,
-  "days": 5
+  "bp": -2.404,
+  "lo": -2.732,
+  "hi": -2.075,
+  "se": 0.128,
+  "days": 6
  },
  "verdict": "cant_tell",
- "verdict_text": "Can't tell. Over 5 days the plain maker made -2.42 basis points of the money it traded (95% interval -2.81 to -2.03), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 30 December 2026, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.",
+ "verdict_text": "Can't tell. Over 6 days the plain maker made -2.40 basis points of the money it traded (95% interval -2.73 to -2.08), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 31 December 2026, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.",
  "generous": {
-  "bp": -2.009,
-  "lo": -2.067,
-  "hi": -1.951,
-  "se": 0.021,
-  "days": 5
+  "bp": -2.0,
+  "lo": -2.06,
+  "hi": -1.94,
+  "se": 0.023,
+  "days": 6
  },
  "pooled_without_btc_eth": {
-  "bp": -4.813,
-  "lo": -7.588,
-  "hi": -2.037,
-  "se": 1.0,
-  "days": 5
+  "bp": -4.692,
+  "lo": -7.015,
+  "hi": -2.368,
+  "se": 0.904,
+  "days": 6
  },
  "days_needed": 10,
  "january": {
-  "bp": -18.919,
-  "lo": -21.324,
-  "hi": -16.514,
-  "se": 0.866,
-  "days": 5
+  "bp": -19.119,
+  "lo": -21.177,
+  "hi": -17.061,
+  "se": 0.801,
+  "days": 6
  },
  "january_verdict": "cant_tell",
  "january_pairs": [
   {
    "pair": "ADAUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ADAUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ALGOUSDT",
@@ -77,32 +77,32 @@
   {
    "pair": "BNBUSDT",
    "result": "too thin",
-   "active_days": 2
+   "active_days": 3
   },
   {
    "pair": "BTCUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "BTCUSDC",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "BTCUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "DASHUSDT",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "DOGEUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "DOGEUSDT",
@@ -112,27 +112,27 @@
   {
    "pair": "ETHUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ETHUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "HBARUSD",
    "result": "too thin",
-   "active_days": 3
+   "active_days": 4
   },
   {
    "pair": "HBARUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "HYPEUSD",
    "result": "too thin",
-   "active_days": 2
+   "active_days": 3
   },
   {
    "pair": "LINKUSD",
@@ -147,22 +147,22 @@
   {
    "pair": "LTCUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "PUMPUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "SOLUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "SOLUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "SUIUSD",
@@ -177,7 +177,7 @@
   {
    "pair": "USDCUSD",
    "result": "too thin",
-   "active_days": 2
+   "active_days": 3
   },
   {
    "pair": "USDCUSDT",
@@ -187,7 +187,7 @@
   {
    "pair": "USDTUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "VETUSDT",
@@ -197,7 +197,7 @@
   {
    "pair": "XLMUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "XLMUSDT",
@@ -207,34 +207,34 @@
   {
    "pair": "XRPUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "XRPUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ZECUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "ZECUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   }
  ],
  "pairs": [
   {
    "pair": "ADAUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ADAUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ALGOUSDT",
@@ -259,32 +259,32 @@
   {
    "pair": "BNBUSDT",
    "result": "too thin",
-   "active_days": 2
+   "active_days": 3
   },
   {
    "pair": "BTCUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "BTCUSDC",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "BTCUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "DASHUSDT",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "DOGEUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "DOGEUSDT",
@@ -294,27 +294,27 @@
   {
    "pair": "ETHUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ETHUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "HBARUSD",
    "result": "too thin",
-   "active_days": 3
+   "active_days": 4
   },
   {
    "pair": "HBARUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "HYPEUSD",
    "result": "too thin",
-   "active_days": 2
+   "active_days": 3
   },
   {
    "pair": "LINKUSD",
@@ -329,22 +329,22 @@
   {
    "pair": "LTCUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "PUMPUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "SOLUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "SOLUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "SUIUSD",
@@ -359,7 +359,7 @@
   {
    "pair": "USDCUSD",
    "result": "too thin",
-   "active_days": 2
+   "active_days": 3
   },
   {
    "pair": "USDCUSDT",
@@ -369,7 +369,7 @@
   {
    "pair": "USDTUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "VETUSDT",
@@ -379,7 +379,7 @@
   {
    "pair": "XLMUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "XLMUSDT",
@@ -389,22 +389,22 @@
   {
    "pair": "XRPUSD",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "XRPUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "ZECUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "ZECUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   }
  ],
  "comparisons": [
@@ -412,52 +412,52 @@
    "a": "leader-strict-free",
    "b": "plain-strict-free",
    "estimate": {
-    "bp": 0.015,
-    "lo": -0.222,
-    "hi": 0.251,
-    "se": 0.085,
-    "days": 5
+    "bp": 0.007,
+    "lo": -0.19,
+    "hi": 0.204,
+    "se": 0.077,
+    "days": 6
    },
-   "p_two_sided": 0.8702444094393142,
+   "p_two_sided": 0.9312327387747481,
    "result": "not distinguishable"
   },
   {
    "a": "brain-strict-free",
    "b": "plain-strict-free",
    "estimate": {
-    "bp": 0.064,
-    "lo": -0.061,
-    "hi": 0.19,
-    "se": 0.045,
-    "days": 5
+    "bp": 0.037,
+    "lo": -0.112,
+    "hi": 0.187,
+    "se": 0.058,
+    "days": 6
    },
-   "p_two_sided": 0.22776340056858402,
+   "p_two_sided": 0.549501437212744,
    "result": "not distinguishable"
   },
   {
    "a": "brain-strict-free",
    "b": "calm-strict-free",
    "estimate": {
-    "bp": -0.118,
-    "lo": -0.69,
-    "hi": 0.454,
-    "se": 0.206,
-    "days": 5
+    "bp": -0.148,
+    "lo": -0.626,
+    "hi": 0.329,
+    "se": 0.186,
+    "days": 6
    },
-   "p_two_sided": 0.5975708976774332,
+   "p_two_sided": 0.46071474668042134,
    "result": "not distinguishable"
   },
   {
    "a": "brain-strict-free",
    "b": "coin-strict-free",
    "estimate": {
-    "bp": -0.034,
-    "lo": -0.472,
-    "hi": 0.404,
-    "se": 0.158,
-    "days": 5
+    "bp": -0.073,
+    "lo": -0.46,
+    "hi": 0.314,
+    "se": 0.151,
+    "days": 6
    },
-   "p_two_sided": 0.839847786260761,
+   "p_two_sided": 0.6475202402730105,
    "result": "not distinguishable"
   }
  ]
