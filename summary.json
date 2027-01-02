@@ -1,63 +1,373 @@
 {
- "sessions": 15,
- "sessions_counted": 15,
+ "sessions": 16,
+ "sessions_counted": 16,
  "sessions_dropped": {},
  "code_hashes": {
-  "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab": 15
+  "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab": 16
  },
  "code_hash": "e39d4fcf830c646e18e8dcb1675d7a1dbd7174ab",
- "days": 7,
+ "days": 8,
  "first_day": "2026-12-26",
- "last_day": "2027-01-01",
+ "last_day": "2027-01-02",
  "failures": [],
  "headline": "plain-strict-free",
  "pooled": {
-  "bp": -2.39,
-  "lo": -2.648,
-  "hi": -2.132,
-  "se": 0.105,
-  "days": 7
+  "bp": -2.352,
+  "lo": -2.625,
+  "hi": -2.078,
+  "se": 0.116,
+  "days": 8
  },
  "verdict": "cant_tell",
- "verdict_text": "Can't tell. Over 7 days the plain maker made -2.39 basis points of the money it traded (95% interval -2.65 to -2.13), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 1 January 2027, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.",
+ "verdict_text": "Can't tell. Over 8 days the plain maker made -2.35 basis points of the money it traded (95% interval -2.63 to -2.08), and that interval rests on fewer than 10 days. About 10 days like these would settle it if the estimate holds. This is paper money on Binance.US from 26 December 2026 to 2 January 2027, in 4 sessions of 50 minutes a day (at 03:07, 09:07, 15:07 and 21:07 UTC, about 14% of the day), with the strict queue rule, orders of 50 dollars, and making free of fees. It is a slow maker: its orders reach the exchange 100 milliseconds after it decides, and the prices it reads are already late when they arrive (about 85 milliseconds on the tape recorded on one Mac, about 70 and 55 on two GitHub runners in a rehearsal), so it says nothing about a fast maker.",
  "generous": {
-  "bp": -2.018,
-  "lo": -2.073,
-  "hi": -1.962,
-  "se": 0.023,
-  "days": 7
+  "bp": -2.014,
+  "lo": -2.065,
+  "hi": -1.963,
+  "se": 0.022,
+  "days": 8
  },
  "pooled_without_btc_eth": {
-  "bp": -4.503,
-  "lo": -6.31,
-  "hi": -2.695,
-  "se": 0.739,
-  "days": 7
+  "bp": -4.425,
+  "lo": -6.104,
+  "hi": -2.747,
+  "se": 0.71,
+  "days": 8
  },
  "days_needed": 10,
  "january": {
-  "bp": -19.414,
-  "lo": -21.281,
-  "hi": -17.547,
-  "se": 0.763,
-  "days": 7
+  "bp": -19.146,
+  "lo": -21.083,
+  "hi": -17.209,
+  "se": 0.819,
+  "days": 8
  },
  "january_verdict": "cant_tell",
  "january_pairs": [
   {
    "pair": "ADAUSD",
-   "result": "too thin",
-   "active_days": 7
+   "estimate": {
+    "bp": -84.864,
+    "lo": -105.452,
+    "hi": -64.275,
+    "se": 8.707,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -84.864,
+    "lo": -123.246,
+    "hi": -46.481,
+    "se": 8.707,
+    "days": 8
+   },
+   "p_two_sided": 2.5327352740855957e-05,
+   "generous_family_hi": -55.579,
+   "result": "cant_tell"
   },
   {
    "pair": "ADAUSDT",
-   "result": "too thin",
-   "active_days": 7
+   "estimate": {
+    "bp": -89.174,
+    "lo": -113.312,
+    "hi": -65.036,
+    "se": 10.208,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -89.174,
+    "lo": -134.174,
+    "hi": -44.174,
+    "se": 10.208,
+    "days": 8
+   },
+   "p_two_sided": 5.17578583718592e-05,
+   "generous_family_hi": -53.354,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "BTCUSD",
+   "estimate": {
+    "bp": -3.692,
+    "lo": -3.914,
+    "hi": -3.471,
+    "se": 0.094,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -3.692,
+    "lo": -4.105,
+    "hi": -3.279,
+    "se": 0.094,
+    "days": 8
+   },
+   "p_two_sided": 1.7614962821710378e-09,
+   "generous_family_hi": -3.305,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "BTCUSDC",
+   "estimate": {
+    "bp": -8.423,
+    "lo": -15.922,
+    "hi": -0.923,
+    "se": 3.172,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -8.423,
+    "lo": -22.404,
+    "hi": 5.559,
+    "se": 3.172,
+    "days": 8
+   },
+   "p_two_sided": 0.03267144414729528,
+   "generous_family_hi": 0.269,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "BTCUSDT",
+   "estimate": {
+    "bp": -3.456,
+    "lo": -3.619,
+    "hi": -3.293,
+    "se": 0.069,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -3.456,
+    "lo": -3.76,
+    "hi": -3.152,
+    "se": 0.069,
+    "days": 8
+   },
+   "p_two_sided": 3.305717921620044e-10,
+   "generous_family_hi": -3.278,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "ETHUSD",
+   "estimate": {
+    "bp": -33.405,
+    "lo": -35.948,
+    "hi": -30.862,
+    "se": 1.076,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -33.405,
+    "lo": -38.146,
+    "hi": -28.663,
+    "se": 1.076,
+    "days": 8
+   },
+   "p_two_sided": 9.261322819753559e-09,
+   "generous_family_hi": -28.267,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "ETHUSDT",
+   "estimate": {
+    "bp": -31.497,
+    "lo": -33.614,
+    "hi": -29.379,
+    "se": 0.895,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -31.497,
+    "lo": -35.445,
+    "hi": -27.549,
+    "se": 0.895,
+    "days": 8
+   },
+   "p_two_sided": 3.896394318303464e-09,
+   "generous_family_hi": -33.918,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "HBARUSDT",
+   "estimate": {
+    "bp": -89.097,
+    "lo": -102.49,
+    "hi": -75.704,
+    "se": 5.664,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -89.097,
+    "lo": -114.066,
+    "hi": -64.128,
+    "se": 5.664,
+    "days": 8
+   },
+   "p_two_sided": 1.015910255031116e-06,
+   "generous_family_hi": -41.284,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "LTCUSDT",
+   "estimate": {
+    "bp": -99.886,
+    "lo": -134.476,
+    "hi": -65.296,
+    "se": 14.628,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -99.886,
+    "lo": -164.372,
+    "hi": -35.4,
+    "se": 14.628,
+    "days": 8
+   },
+   "p_two_sided": 0.00024676725489536366,
+   "generous_family_hi": -54.829,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "PUMPUSDT",
+   "estimate": {
+    "bp": -58.832,
+    "lo": -61.719,
+    "hi": -55.945,
+    "se": 1.221,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -58.832,
+    "lo": -64.214,
+    "hi": -53.449,
+    "se": 1.221,
+    "days": 8
+   },
+   "p_two_sided": 4.3366932267474567e-10,
+   "generous_family_hi": -50.598,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "SOLUSD",
+   "estimate": {
+    "bp": -43.268,
+    "lo": -53.355,
+    "hi": -33.18,
+    "se": 4.266,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -43.268,
+    "lo": -62.073,
+    "hi": -24.462,
+    "se": 4.266,
+    "days": 8
+   },
+   "p_two_sided": 1.9484352801635296e-05,
+   "generous_family_hi": -26.524,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "SOLUSDT",
+   "estimate": {
+    "bp": -37.217,
+    "lo": -43.309,
+    "hi": -31.125,
+    "se": 2.576,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -37.217,
+    "lo": -48.574,
+    "hi": -25.86,
+    "se": 2.576,
+    "days": 8
+   },
+   "p_two_sided": 1.8147695226566896e-06,
+   "generous_family_hi": -27.382,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "USDTUSD",
+   "estimate": {
+    "bp": -0.031,
+    "lo": -0.1,
+    "hi": 0.038,
+    "se": 0.029,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -0.031,
+    "lo": -0.159,
+    "hi": 0.097,
+    "se": 0.029,
+    "days": 8
+   },
+   "p_two_sided": 0.31934016805762466,
+   "generous_family_hi": 0.055,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "XRPUSD",
+   "estimate": {
+    "bp": -36.734,
+    "lo": -43.712,
+    "hi": -29.757,
+    "se": 2.951,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -36.734,
+    "lo": -49.742,
+    "hi": -23.726,
+    "se": 2.951,
+    "days": 8
+   },
+   "p_two_sided": 4.966612873857912e-06,
+   "generous_family_hi": -28.182,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "XRPUSDT",
+   "estimate": {
+    "bp": -36.516,
+    "lo": -43.183,
+    "hi": -29.848,
+    "se": 2.82,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -36.516,
+    "lo": -48.946,
+    "hi": -24.085,
+    "se": 2.82,
+    "days": 8
+   },
+   "p_two_sided": 3.807770391661691e-06,
+   "generous_family_hi": -26.831,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "ZECUSDT",
+   "estimate": {
+    "bp": -76.178,
+    "lo": -83.971,
+    "hi": -68.384,
+    "se": 3.296,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -76.178,
+    "lo": -90.707,
+    "hi": -61.648,
+    "se": 3.296,
+    "days": 8
+   },
+   "p_two_sided": 7.197649742884948e-08,
+   "generous_family_hi": -56.939,
+   "result": "cant_tell"
   },
   {
    "pair": "ALGOUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "AVAXUSD",
@@ -80,24 +390,9 @@
    "active_days": 3
   },
   {
-   "pair": "BTCUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "BTCUSDC",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "BTCUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "DASHUSDT",
    "result": "too thin",
-   "active_days": 6
+   "active_days": 7
   },
   {
    "pair": "DOGEUSD",
@@ -107,17 +402,7 @@
   {
    "pair": "DOGEUSDT",
    "result": "too thin",
-   "active_days": 5
-  },
-  {
-   "pair": "ETHUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "ETHUSDT",
-   "result": "too thin",
-   "active_days": 7
+   "active_days": 6
   },
   {
    "pair": "HBARUSD",
@@ -125,14 +410,9 @@
    "active_days": 4
   },
   {
-   "pair": "HBARUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "HYPEUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "LINKUSD",
@@ -143,26 +423,6 @@
    "pair": "LINKUSDT",
    "result": "too thin",
    "active_days": 5
-  },
-  {
-   "pair": "LTCUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "PUMPUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "SOLUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "SOLUSDT",
-   "result": "too thin",
-   "active_days": 7
   },
   {
    "pair": "SUIUSD",
@@ -185,11 +445,6 @@
    "active_days": 2
   },
   {
-   "pair": "USDTUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "VETUSDT",
    "result": "too thin",
    "active_days": 2
@@ -205,41 +460,336 @@
    "active_days": 6
   },
   {
-   "pair": "XRPUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "XRPUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "ZECUSD",
    "result": "too thin",
    "active_days": 6
-  },
-  {
-   "pair": "ZECUSDT",
-   "result": "too thin",
-   "active_days": 7
   }
  ],
  "pairs": [
   {
    "pair": "ADAUSD",
-   "result": "too thin",
-   "active_days": 7
+   "estimate": {
+    "bp": -4.016,
+    "lo": -8.177,
+    "hi": 0.146,
+    "se": 1.76,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -4.016,
+    "lo": -11.773,
+    "hi": 3.742,
+    "se": 1.76,
+    "days": 8
+   },
+   "p_two_sided": 0.05647937372231082,
+   "generous_family_hi": 1.873,
+   "result": "cant_tell"
   },
   {
    "pair": "ADAUSDT",
-   "result": "too thin",
-   "active_days": 7
+   "estimate": {
+    "bp": -5.128,
+    "lo": -9.828,
+    "hi": -0.428,
+    "se": 1.988,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -5.128,
+    "lo": -13.891,
+    "hi": 3.635,
+    "se": 1.988,
+    "days": 8
+   },
+   "p_two_sided": 0.03648084850421274,
+   "generous_family_hi": 1.97,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "BTCUSD",
+   "estimate": {
+    "bp": -2.053,
+    "lo": -2.264,
+    "hi": -1.842,
+    "se": 0.089,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -2.053,
+    "lo": -2.446,
+    "hi": -1.66,
+    "se": 0.089,
+    "days": 8
+   },
+   "p_two_sided": 7.427235027002155e-08,
+   "generous_family_hi": -1.682,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "BTCUSDC",
+   "estimate": {
+    "bp": -6.623,
+    "lo": -14.097,
+    "hi": 0.851,
+    "se": 3.161,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -6.623,
+    "lo": -20.556,
+    "hi": 7.31,
+    "se": 3.161,
+    "days": 8
+   },
+   "p_two_sided": 0.07436902038822546,
+   "generous_family_hi": 1.786,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "BTCUSDT",
+   "estimate": {
+    "bp": -1.83,
+    "lo": -1.992,
+    "hi": -1.667,
+    "se": 0.069,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -1.83,
+    "lo": -2.133,
+    "hi": -1.526,
+    "se": 0.069,
+    "days": 8
+   },
+   "p_two_sided": 2.7273716618481103e-08,
+   "generous_family_hi": -1.644,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "ETHUSD",
+   "estimate": {
+    "bp": -2.208,
+    "lo": -2.864,
+    "hi": -1.553,
+    "se": 0.277,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -2.208,
+    "lo": -3.43,
+    "hi": -0.987,
+    "se": 0.277,
+    "days": 8
+   },
+   "p_two_sided": 9.337849950452615e-05,
+   "generous_family_hi": -0.622,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "ETHUSDT",
+   "estimate": {
+    "bp": -1.683,
+    "lo": -2.032,
+    "hi": -1.334,
+    "se": 0.148,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -1.683,
+    "lo": -2.334,
+    "hi": -1.032,
+    "se": 0.148,
+    "days": 8
+   },
+   "p_two_sided": 9.025485433911129e-06,
+   "generous_family_hi": -1.523,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "HBARUSDT",
+   "estimate": {
+    "bp": -9.482,
+    "lo": -14.126,
+    "hi": -4.838,
+    "se": 1.964,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -9.482,
+    "lo": -18.14,
+    "hi": -0.824,
+    "se": 1.964,
+    "days": 8
+   },
+   "p_two_sided": 0.0019036352253363198,
+   "generous_family_hi": 1.336,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "LTCUSDT",
+   "estimate": {
+    "bp": -5.672,
+    "lo": -17.555,
+    "hi": 6.211,
+    "se": 5.025,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -5.672,
+    "lo": -27.826,
+    "hi": 16.481,
+    "se": 5.025,
+    "days": 8
+   },
+   "p_two_sided": 0.2962077573598807,
+   "generous_family_hi": 0.701,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "PUMPUSDT",
+   "estimate": {
+    "bp": -4.084,
+    "lo": -5.537,
+    "hi": -2.631,
+    "se": 0.614,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -4.084,
+    "lo": -6.793,
+    "hi": -1.376,
+    "se": 0.614,
+    "days": 8
+   },
+   "p_two_sided": 0.00029135914427036447,
+   "generous_family_hi": 0.285,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "SOLUSD",
+   "estimate": {
+    "bp": -3.291,
+    "lo": -5.412,
+    "hi": -1.171,
+    "se": 0.897,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -3.291,
+    "lo": -7.244,
+    "hi": 0.662,
+    "se": 0.897,
+    "days": 8
+   },
+   "p_two_sided": 0.007959769591235233,
+   "generous_family_hi": 0.18,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "SOLUSDT",
+   "estimate": {
+    "bp": -2.697,
+    "lo": -4.752,
+    "hi": -0.641,
+    "se": 0.869,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -2.697,
+    "lo": -6.529,
+    "hi": 1.135,
+    "se": 0.869,
+    "days": 8
+   },
+   "p_two_sided": 0.017264719351171465,
+   "generous_family_hi": -1.508,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "USDTUSD",
+   "estimate": {
+    "bp": -0.873,
+    "lo": -1.464,
+    "hi": -0.282,
+    "se": 0.25,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -0.873,
+    "lo": -1.975,
+    "hi": 0.229,
+    "se": 0.25,
+    "days": 8
+   },
+   "p_two_sided": 0.010084427974127674,
+   "generous_family_hi": -0.007,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "XRPUSD",
+   "estimate": {
+    "bp": -2.105,
+    "lo": -3.884,
+    "hi": -0.325,
+    "se": 0.752,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -2.105,
+    "lo": -5.422,
+    "hi": 1.212,
+    "se": 0.752,
+    "days": 8
+   },
+   "p_two_sided": 0.02663576397276235,
+   "generous_family_hi": 0.989,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "XRPUSDT",
+   "estimate": {
+    "bp": -2.395,
+    "lo": -5.772,
+    "hi": 0.983,
+    "se": 1.428,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -2.395,
+    "lo": -8.691,
+    "hi": 3.902,
+    "se": 1.428,
+    "days": 8
+   },
+   "p_two_sided": 0.13751611738891545,
+   "generous_family_hi": -0.957,
+   "result": "cant_tell"
+  },
+  {
+   "pair": "ZECUSDT",
+   "estimate": {
+    "bp": -5.475,
+    "lo": -7.147,
+    "hi": -3.804,
+    "se": 0.707,
+    "days": 8
+   },
+   "family_interval": {
+    "bp": -5.475,
+    "lo": -8.592,
+    "hi": -2.359,
+    "se": 0.707,
+    "days": 8
+   },
+   "p_two_sided": 0.00011195023199928045,
+   "generous_family_hi": -1.567,
+   "result": "cant_tell"
   },
   {
    "pair": "ALGOUSDT",
    "result": "too thin",
-   "active_days": 5
+   "active_days": 6
   },
   {
    "pair": "AVAXUSD",
@@ -262,24 +812,9 @@
    "active_days": 3
   },
   {
-   "pair": "BTCUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "BTCUSDC",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "BTCUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "DASHUSDT",
    "result": "too thin",
-   "active_days": 6
+   "active_days": 7
   },
   {
    "pair": "DOGEUSD",
@@ -289,17 +824,7 @@
   {
    "pair": "DOGEUSDT",
    "result": "too thin",
-   "active_days": 5
-  },
-  {
-   "pair": "ETHUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "ETHUSDT",
-   "result": "too thin",
-   "active_days": 7
+   "active_days": 6
   },
   {
    "pair": "HBARUSD",
@@ -307,14 +832,9 @@
    "active_days": 4
   },
   {
-   "pair": "HBARUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "HYPEUSD",
    "result": "too thin",
-   "active_days": 4
+   "active_days": 5
   },
   {
    "pair": "LINKUSD",
@@ -325,26 +845,6 @@
    "pair": "LINKUSDT",
    "result": "too thin",
    "active_days": 5
-  },
-  {
-   "pair": "LTCUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "PUMPUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "SOLUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "SOLUSDT",
-   "result": "too thin",
-   "active_days": 7
   },
   {
    "pair": "SUIUSD",
@@ -367,11 +867,6 @@
    "active_days": 2
   },
   {
-   "pair": "USDTUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "VETUSDT",
    "result": "too thin",
    "active_days": 2
@@ -387,24 +882,9 @@
    "active_days": 6
   },
   {
-   "pair": "XRPUSD",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
-   "pair": "XRPUSDT",
-   "result": "too thin",
-   "active_days": 7
-  },
-  {
    "pair": "ZECUSD",
    "result": "too thin",
    "active_days": 6
-  },
-  {
-   "pair": "ZECUSDT",
-   "result": "too thin",
-   "active_days": 7
   }
  ],
  "comparisons": [
@@ -412,52 +892,52 @@
    "a": "leader-strict-free",
    "b": "plain-strict-free",
    "estimate": {
-    "bp": 0.037,
-    "lo": -0.115,
-    "hi": 0.19,
+    "bp": 0.023,
+    "lo": -0.122,
+    "hi": 0.169,
     "se": 0.062,
-    "days": 7
+    "days": 8
    },
-   "p_two_sided": 0.5722445161559975,
+   "p_two_sided": 0.7146905950936826,
    "result": "not distinguishable"
   },
   {
    "a": "brain-strict-free",
    "b": "plain-strict-free",
    "estimate": {
-    "bp": 0.023,
-    "lo": -0.101,
-    "hi": 0.147,
+    "bp": 0.01,
+    "lo": -0.111,
+    "hi": 0.131,
     "se": 0.051,
-    "days": 7
+    "days": 8
    },
-   "p_two_sided": 0.6622437606757903,
+   "p_two_sided": 0.8465330739428665,
    "result": "not distinguishable"
   },
   {
    "a": "brain-strict-free",
    "b": "calm-strict-free",
    "estimate": {
-    "bp": -0.168,
-    "lo": -0.543,
-    "hi": 0.208,
-    "se": 0.153,
-    "days": 7
+    "bp": -0.164,
+    "lo": -0.499,
+    "hi": 0.171,
+    "se": 0.142,
+    "days": 8
    },
-   "p_two_sided": 0.3164052439301872,
+   "p_two_sided": 0.28460048800694526,
    "result": "not distinguishable"
   },
   {
    "a": "brain-strict-free",
    "b": "coin-strict-free",
    "estimate": {
-    "bp": -0.056,
-    "lo": -0.33,
-    "hi": 0.217,
-    "se": 0.112,
-    "days": 7
+    "bp": -0.044,
+    "lo": -0.294,
+    "hi": 0.205,
+    "se": 0.105,
+    "days": 8
    },
-   "p_two_sided": 0.6322664150010393,
+   "p_two_sided": 0.6857958141335936,
    "result": "not distinguishable"
   }
  ]
